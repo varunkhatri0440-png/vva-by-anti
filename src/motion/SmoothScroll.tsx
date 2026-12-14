@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
-import Lenis from "lenis";
+import type Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { registerLenis } from "@/motion/lenisStore";
 import { registerGsap } from "@/motion/registerGsap";
+import { MOTION_CONFIG } from "@/motion/tokens";
 
 interface SmoothScrollProps {
   children: React.ReactNode;
@@ -17,9 +18,10 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
     registerGsap();
     document.documentElement.dataset.motionReady = "true";
 
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mediaQuery = window.matchMedia(MOTION_CONFIG.reducedMotionQuery);
     let lenis: Lenis | null = null;
     let tick: ((timeSeconds: number) => void) | null = null;
+    let cancelled = false;
 
     const teardown = () => {
       if (tick) {
@@ -35,7 +37,7 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
       document.documentElement.dataset.lenisActive = "false";
     };
 
-    const setup = () => {
+    const setup = async () => {
       teardown();
 
       if (mediaQuery.matches) {
@@ -44,6 +46,9 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
       }
 
       document.documentElement.classList.add("js-motion");
+
+      const { default: Lenis } = await import("lenis");
+      if (cancelled || mediaQuery.matches) return;
 
       lenis = new Lenis({
         lerp: 0.1,
@@ -64,11 +69,16 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
       document.documentElement.dataset.lenisActive = "true";
     };
 
-    setup();
-    mediaQuery.addEventListener("change", setup);
+    const onPreferenceChange = () => {
+      void setup();
+    };
+
+    void setup();
+    mediaQuery.addEventListener("change", onPreferenceChange);
 
     return () => {
-      mediaQuery.removeEventListener("change", setup);
+      cancelled = true;
+      mediaQuery.removeEventListener("change", onPreferenceChange);
       teardown();
     };
   }, []);

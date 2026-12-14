@@ -15,6 +15,11 @@ test.describe("Phase 1: Foundation", () => {
     });
 
     await page.goto("/", { waitUntil: "networkidle" });
+    await page.waitForFunction(
+      () => document.documentElement.dataset.introState === "done",
+      undefined,
+      { timeout: 10_000 },
+    );
 
     // Fonts & runtime motion bootstrap flags
     const flags = await page.evaluate(async () => {
@@ -86,6 +91,11 @@ test.describe("Phase 1: Foundation", () => {
     const page = await context.newPage();
 
     await page.goto("/", { waitUntil: "networkidle" });
+    await page.waitForFunction(
+      () => document.documentElement.dataset.introState === "done",
+      undefined,
+      { timeout: 10_000 },
+    );
 
     const state = await page.evaluate(() => {
       const root = document.documentElement;

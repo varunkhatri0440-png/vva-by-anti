@@ -9,6 +9,13 @@ import type { SplitText as SplitTextType } from "gsap/SplitText";
 import { registerEases } from "@/motion/tokens";
 
 let coreRegistered = false;
+
+declare global {
+  interface Window {
+    __vvaGetScrollTriggerCount?: () => number;
+  }
+}
+
 let splitTextPromise: Promise<typeof SplitTextType> | null = null;
 let flipPromise: Promise<typeof FlipType> | null = null;
 let drawSvgPromise: Promise<typeof DrawSVGPluginType> | null = null;
@@ -20,6 +27,7 @@ export function registerGsap(): void {
   gsap.registerPlugin(ScrollTrigger, CustomEase, useGSAP);
   registerEases();
   ScrollTrigger.config({ ignoreMobileResize: true });
+  window.__vvaGetScrollTriggerCount = () => ScrollTrigger.getAll().length;
 
   coreRegistered = true;
 }

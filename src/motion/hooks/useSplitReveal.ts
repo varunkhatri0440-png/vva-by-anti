@@ -1,0 +1,113 @@
+"use client";
+
+import { type RefObject } from "react";
+import { useGSAP } from "@gsap/react";
+import { gsap } from "gsap";
+import type { SplitText as SplitTextType } from "gsap/SplitText";
+import { usePageReady } from "@/motion/hooks/usePageReady";
+import { ensureSplitText, registerGsap } from "@/motion/registerGsap";
+import { DUR, EASE, MOTION_CONFIG, STAGGER, TRIGGER_START } from "@/motion/tokens";
+
+export interface UseSplitRevealOptions {
+  trigger?: "scroll" | "ready";
+  delay?: number;
+  start?: string;
+}
+
+export function useSplitReveal(
+  ref: RefObject<HTMLElement | null>,
+  {
+    trigger = "scroll",
+    delay = 0,
+    start = TRIGGER_START.text,
+  }: UseSplitRevealOptions = {},
+): void {
+  const pageReady = usePageReady();
+  const canAnimate = trigger === "scroll" || pageReady;
+
+  useGSAP(
+    () => {
+      registerGsap();
+      const el = ref.current;
+      if (!el || !canAnimate) return;
+
+      let cancelled = false;
+      let split: SplitTextType | null = null;
+      let tween: gsap.core.Tween | null = null;
+      let hasPlayed = false;
+
+      const mm = gsap.matchMedia();
+      mm.add(
+        {
+          reduced: MOTION_CONFIG.reducedMotionQuery,
+          motion: "(prefers-reduced-motion: no-preference)",
+        },
+        (ctx) => {
+          const { reduced } = ctx.conditions as { reduced: boolean };
+          if (reduced) {
+            gsap.set(el, { opacity: 1 });
+            return;
+          }
+
+          const init = async () => {
+            const SplitText = await ensureSplitText();
+            if ("fonts" in document) {
+              await document.fonts.ready;
+            }
+            if (cancelled || !ref.current) return;
+
+            split = SplitText.create(el, {
+              type: "lines",
+              mask: "lines",
+              autoSplit: true,
+              onSplit: (self) => {
+                gsap.set(el, { opacity: 1 });
+                if (hasPlayed) {
+                  gsap.set(self.lines, { yPercent: 0 });
+                  return;
+                }
+
+                tween = gsap.from(self.lines, {
+                  yPercent: 110,
+                  duration: DUR.reveal,
+                  stagger: STAGGER.lines,
+                  ease: EASE.out,
+                  delay,
+                  onComplete: () => {
+                    hasPlayed = true;
+                  },
+                  ...(trigger === "scroll"
+                    ? {
+                        scrollTrigger: {
+                          trigger: el,
+                          start,
+                          once: true,
+                        },
+                      }
+                    : {}),
+                });
+
+                return tween;
+              },
+            });
+          };
+
+          void init();
+        },
+      );
+
+      return () => {
+        cancelled = true;
+        tween?.scrollTrigger?.kill();
+        tween?.kill();
+        split?.revert();
+        mm.revert();
+      };
+    },
+    {
+      scope: ref,
+      dependencies: [canAnimate, trigger, delay, start],
+      revertOnUpdate: true,
+    },
+  );
+}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FoundationScrollProbe } from "@/components/primitives/FoundationScrollProbe";
 import { PageShell } from "@/components/primitives/PageShell";
 import { PlaceholderImage } from "@/components/primitives/PlaceholderImage";
@@ -21,6 +22,29 @@ export default function HomePage() {
               <p className="text-body mt-8 max-w-[60ch]">
                 Creating Timeless Spaces Through Design, Architecture &amp; Construction.
               </p>
+              <nav
+                aria-label="Primary routes preview"
+                className="mt-8 flex flex-wrap gap-4"
+              >
+                <Link
+                  href="/interior-design"
+                  className="border-forest/30 border px-5 py-3 text-xs tracking-[0.16em] uppercase"
+                >
+                  Interior Design
+                </Link>
+                <Link
+                  href="/projects"
+                  className="border-forest/30 border px-5 py-3 text-xs tracking-[0.16em] uppercase"
+                >
+                  Our Projects
+                </Link>
+                <Link
+                  href="/contact"
+                  className="bg-forest px-5 py-3 text-xs tracking-[0.16em] text-white uppercase"
+                >
+                  Book a Private Consultation
+                </Link>
+              </nav>
             </div>
             <div className="col-span-4 md:col-span-3 lg:col-span-6">
               <PlaceholderImage aspect="16:9" slot="home-hero-visual" />

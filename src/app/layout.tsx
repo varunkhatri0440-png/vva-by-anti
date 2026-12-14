@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import { SkipLink } from "@/components/global/SkipLink";
 import { SmoothScroll } from "@/motion/SmoothScroll";
+import { BlueprintIntro } from "@/motion/transitions/BlueprintIntro";
+import { TransitionOverlay } from "@/motion/transitions/TransitionOverlay";
+import { TransitionProvider } from "@/motion/transitions/TransitionProvider";
 import "@/styles/globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -86,8 +89,12 @@ export default function RootLayout({
         </noscript>
       </head>
       <body className="text-forest bg-white font-sans antialiased">
-        <SkipLink />
-        <SmoothScroll>{children}</SmoothScroll>
+        <TransitionProvider>
+          <SkipLink />
+          <SmoothScroll>{children}</SmoothScroll>
+          <BlueprintIntro />
+          <TransitionOverlay />
+        </TransitionProvider>
       </body>
     </html>
   );

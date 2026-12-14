@@ -112,4 +112,14 @@ html.motion-failed [data-reveal] {
     transform: none !important;
     clip-path: none !important;
   }
+
+  [data-blueprint-intro] {
+    display: none !important;
+  }
+}
+
+html:not(.js-motion) [data-blueprint-intro],
+html.motion-failed [data-blueprint-intro],
+html[data-intro-state="done"] [data-blueprint-intro] {
+  display: none !important;
 }
