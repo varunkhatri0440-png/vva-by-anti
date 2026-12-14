@@ -1,0 +1,19 @@
+# Dependencies
+node_modules
+.pnpm-store
+
+# Next.js
+.next
+out
+build
+next-env.d.ts
+
+# Env & secrets
+.env
+.env*.local
+
+# Testing & diagnostics
+playwright-report
+test-results
+.lighthouseci
+*.tsbuildinfo

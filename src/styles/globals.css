@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #173f30;
+  --color-white: #ffffff;
+  --color-beige: #e8e2d6;
+  --color-gold: #b49a72;
+
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --text-display: clamp(3.25rem, 9vw, 10rem);
+  --text-h1: clamp(2.75rem, 6.5vw, 7rem);
+  --text-h2: clamp(2.25rem, 4.5vw, 4.75rem);
+  --text-h3: clamp(1.5rem, 2.2vw, 2.25rem);
+  --text-body: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  --text-label: 0.75rem;
+
+  --space-section: clamp(6rem, 12vw, 12.5rem);
+  --gutter: clamp(1.25rem, 3vw, 3rem);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-white);
+    color: var(--color-forest);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-white);
+    color: var(--color-forest);
+    font-size: var(--text-body);
+    line-height: 1.65;
+    overflow-x: clip;
+  }
+
+  /* Persistent 2 px keyboard focus indicator calibrated to surface contrast */
+  :focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 3px;
+  }
+
+  [data-surface="forest"] :focus-visible,
+  [data-surface="forest"]:focus-visible {
+    outline-color: var(--color-white);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+}
+
+.vva-container {
+  margin-inline: auto;
+  max-width: 1440px;
+  padding-inline: var(--gutter);
+  width: 100%;
+}
+
+.vva-grid {
+  display: grid;
+  gap: var(--gutter);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (min-width: 768px) {
+  .vva-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .vva-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+.vva-section {
+  padding-block: var(--space-section);
+}
+
+.vva-screen-h {
+  min-height: 100svh;
+}
+
+/* Pre-hydration anti-flash hide: active ONLY when js-motion is enabled and failsafe has not fired */
+html.js-motion:not(.motion-failed) [data-split],
+html.js-motion:not(.motion-failed) [data-reveal] {
+  opacity: 0;
+}
+
+html.motion-failed [data-split],
+html.motion-failed [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js-motion [data-split],
+  html.js-motion [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}
