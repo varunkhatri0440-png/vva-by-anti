@@ -1,43 +1,40 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Phase 7: Projects Catalogue & Case Study", () => {
-  test("filters project slots cleanly and opens shared-frame case study", async ({
-    page,
-  }) => {
-    await page.addInitScript(() => {
-      window.sessionStorage.setItem("vva-intro-played", "1");
-    });
+test("the unpublished portfolio routes visitors to matching services and remembers the division", async ({
+  page,
+}) => {
+  await page.goto("/projects");
+  await expect(page.locator("main h1")).toHaveText("Our Projects");
+  const panel = page.locator(".finder");
+  const matches = panel.locator(".finder-list a:visible");
+  await expect(panel.getByRole("button", { name: "Homes" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  for (const type of ["Commercial", "Renovation", "Turnkey"]) {
+    await panel.getByRole("button", { name: type }).click();
+    await expect(matches.first()).toContainText(type);
+  }
+  await panel.getByRole("link", { name: /Turnkey Construction/ }).click();
+  await expect(page).toHaveURL(/construction\/turnkey-construction$/);
+  await expect(page.locator("main h1")).toBeFocused();
+  await page.getByRole("link", { name: "Book a Private Consultation" }).click();
+  await expect(page.locator("#quick-division")).toHaveValue("construction");
+  await page.getByRole("tab", { name: "Guided Project Brief" }).click();
+  await expect(page.locator("#brief-division")).toHaveValue("construction");
+});
 
-    await page.goto("/projects", { waitUntil: "load" });
-    await page.waitForFunction(
-      () => document.documentElement.dataset.introState === "done",
-    );
-
-    await expect(page.locator("main h1")).toHaveText("Our Projects");
-
-    // Initially all 4 category slots appear
-    await expect(page.locator("[data-flip-item]")).toHaveCount(4);
-
-    // Filter to Architecture -> narrows visible items smoothly via Flip
-    await page.getByRole("tab", { name: "Architecture" }).click();
-    await expect(page.locator("[data-flip-item]")).toHaveCount(1);
-
-    // Reset to All Commissions
-    await page.getByRole("tab", { name: "All Commissions" }).click();
-    await expect(page.locator("[data-flip-item]")).toHaveCount(4);
-
-    // T3 Shared Frame transition to case study
-    await page.locator('[data-flip-card="sample-slot"]').click();
-    await expect(page).toHaveURL(/\/projects\/sample-slot$/);
-    await page.waitForFunction(
-      () => !document.documentElement.hasAttribute("data-transitioning"),
-      undefined,
-      { timeout: 8000 },
-    );
-    await expect(page.locator("[data-flip-hero]")).toBeVisible();
-    await expect(page.getByText("Materials & Palette")).toBeVisible();
-    await expect(page.locator('[data-draft="true"]')).toContainText(
-      "DRAFT: needs VVA approval",
-    );
-  });
+test("stage navigation works without a scroll trap", async ({ page }, info) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 }),
+  );
+  await page.goto("/process");
+  const link = page.getByRole("link", { name: /Costing/ });
+  await link.click();
+  await expect(page.locator("#stage-05 h2")).toBeInViewport();
+  if (info.project.name === "desktop-chrome")
+    await expect(link).toHaveAttribute("aria-current", "step");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".process-guide nav")).toHaveCSS("position", "static");
+  await expect(page.locator(".process-guide article")).toHaveCount(8);
 });

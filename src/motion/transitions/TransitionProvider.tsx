@@ -1,459 +1,221 @@
 "use client";
-
-import { useCallback, useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
+import { useCallback, useRef } from "react";
 import { TransitionRouter } from "next-transition-router";
+import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { setPageReady } from "@/motion/hooks/usePageReady";
 import { scrollToTarget, startLenis, stopLenis } from "@/motion/lenisStore";
-import { ensureScrollTrigger, registerGsap } from "@/motion/registerGsap";
-import { DIST, DUR, EASE, MOTION_CONFIG, STAGGER } from "@/motion/tokens";
+import { registerGsap, scheduleScrollTriggerRefresh } from "@/motion/registerGsap";
+import { DUR, EASE, MOTION_CONFIG, STUDIO } from "@/motion/tokens";
 import {
   clearTransitionVariant,
-  consumePopstate,
-  eyebrowForRoute,
+  getSharedFrame,
   getTransitionVariant,
-  isContactRoute,
-  isDivisionRoute,
-  markPopstate,
-  runMenuResetIfRegistered,
-  setTransitionVariant,
+  setSharedFrame,
   titleForRoute,
-} from "@/motion/transitions/transitionStore";
+} from "./transitionStore";
+import { runSharedFrameEnter, runSharedFrameLeave } from "./sharedFrame";
 
-interface TransitionProviderProps {
-  children: React.ReactNode;
+type Cut = keyof typeof STUDIO.routeMask;
+function cutFor(href: string): Cut {
+  const path = new URL(href, window.location.href).pathname;
+  if (path.split("/").filter(Boolean).length > 1) return "detail";
+  switch (path) {
+    case "/":
+      return "home";
+    case "/interior-design":
+      return "interior";
+    case "/architecture":
+      return "architecture";
+    case "/construction":
+      return "construction";
+    case "/process":
+      return "process";
+    case "/contact":
+      return "contact";
+    case "/projects":
+      return "archive";
+    case "/insights":
+      return "journal";
+    case "/sustainability":
+      return "light";
+    default:
+      return "studio";
+  }
 }
-
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined") return false;
+function focusHeading() {
+  const target =
+    document.querySelector<HTMLElement>("main h1") ?? document.querySelector("main");
+  if (target) {
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
+}
+function scrollToTop() {
+  const fragment = window.location.hash.slice(1);
+  scrollToTarget(fragment ? (document.getElementById(fragment) ?? 0) : 0, {
+    immediate: true,
+  });
+}
+function reduced() {
   return window.matchMedia(MOTION_CONFIG.reducedMotionQuery).matches;
 }
-
-function isMotionLite(): boolean {
-  if (typeof document === "undefined") return false;
-  return document.documentElement.classList.contains("motion-lite");
-}
-
-function lockPage(): void {
-  stopLenis();
-  const root = document.documentElement;
-  root.setAttribute("data-transitioning", "true");
-  const overlay = document.querySelector<HTMLElement>(".vva-overlay");
-  if (overlay) {
-    overlay.style.pointerEvents = "auto";
-  }
-  const panels = document.querySelectorAll<HTMLElement>(".vva-panel");
-  panels.forEach((panel) => {
-    panel.style.willChange = "transform";
-  });
-}
-
-function unlockPage(): void {
-  const root = document.documentElement;
-  root.removeAttribute("data-transitioning");
-  const overlay = document.querySelector<HTMLElement>(".vva-overlay");
-  if (overlay) {
-    overlay.style.pointerEvents = "none";
-  }
-  const panels = document.querySelectorAll<HTMLElement>(".vva-panel");
-  panels.forEach((panel) => {
-    panel.style.willChange = "auto";
-    gsap.set(panel, { scaleY: 0, opacity: 0 });
-  });
-  gsap.set(".vva-wing-left", { scaleX: 0, opacity: 0 });
-  gsap.set(".vva-wing-right", { scaleX: 0, opacity: 0 });
-  gsap.set(".vva-monolith", {
-    clipPath: "inset(100% 0% 0% 0%)",
-    opacity: 0,
-  });
-  gsap.set(".vva-hairline", { scaleX: 0, opacity: 0 });
-  gsap.set(".vva-overlay-eyebrow", { opacity: 0, color: "#E8E2D6" });
-  gsap.set(".vva-title", { yPercent: 110, opacity: 0, color: "#FFFFFF" });
-  gsap.set("main", { clearProps: "transform,opacity" });
+function release() {
+  const html = document.documentElement;
+  delete html.dataset.transitioning;
+  delete html.dataset.cut;
+  document.querySelector<HTMLElement>(".vva-curtain")?.removeAttribute("style");
+  document.querySelector<HTMLElement>("main")?.style.removeProperty("opacity");
   clearTransitionVariant();
-  startLenis();
+  setSharedFrame(null);
+  setPageReady(true);
+  if (!html.dataset.menuOpen) startLenis();
 }
-
-function scrollToTopNow(): void {
-  if (consumePopstate()) return;
-  scrollToTarget(0, { immediate: true });
-}
-
-function focusMainHeading(): void {
-  const heading = document.querySelector<HTMLElement>("main h1");
-  if (heading) {
-    if (!heading.hasAttribute("tabindex")) {
-      heading.setAttribute("tabindex", "-1");
-    }
-    heading.focus({ preventScroll: true });
-    return;
-  }
-
-  const mainEl = document.querySelector<HTMLElement>("main");
-  if (mainEl) {
-    mainEl.focus({ preventScroll: true });
-  }
-}
-
-function configureOverlayTheme(to?: string): "contact" | "division" | "default" {
-  const eyebrowEl = document.querySelector<HTMLElement>(".vva-overlay-eyebrow");
-  const titleEl = document.querySelector<HTMLElement>(".vva-title");
-  const hairlineEl = document.querySelector<HTMLElement>(".vva-hairline");
-
-  const contact = isContactRoute(to);
-  const division = !contact && isDivisionRoute(to);
-  const mode = contact ? "contact" : division ? "division" : "default";
-
-  setTransitionVariant(mode);
-
-  if (eyebrowEl) {
-    eyebrowEl.textContent = eyebrowForRoute(to);
-    eyebrowEl.style.color = division ? "#173F30" : "#E8E2D6";
-  }
-  if (titleEl) {
-    titleEl.textContent = titleForRoute(to);
-    titleEl.style.color = division ? "#173F30" : "#FFFFFF";
-  }
-  if (hairlineEl) {
-    hairlineEl.style.height = contact ? "2px" : "1px";
-    hairlineEl.style.backgroundColor = division ? "#173F30" : "#B49A72";
-  }
-
-  return mode;
-}
-
-export function TransitionProvider({ children }: TransitionProviderProps) {
-  const pathname = usePathname();
-  const prevPathnameRef = useRef<string>(pathname);
-  const routerTransitionActiveRef = useRef<boolean>(false);
-
-  useEffect(() => {
+export function TransitionProvider({ children }: { children: React.ReactNode }) {
+  const active = useRef<gsap.core.Animation | null>(null);
+  const safety = useRef<number>(0);
+  const { contextSafe } = useGSAP(() => {
     registerGsap();
-    gsap.set(".vva-panel", { scaleY: 0, opacity: 0 });
-    gsap.set(".vva-wing-left", { scaleX: 0, opacity: 0 });
-    gsap.set(".vva-wing-right", { scaleX: 0, opacity: 0 });
-    gsap.set(".vva-monolith", {
-      clipPath: "inset(100% 0% 0% 0%)",
-      opacity: 0,
-    });
-    gsap.set(".vva-hairline", { scaleX: 0, opacity: 0 });
-    gsap.set(".vva-overlay-eyebrow", { opacity: 0 });
-    gsap.set(".vva-title", { yPercent: 110, opacity: 0 });
-
-    const onDocumentClick = (event: MouseEvent) => {
-      if (!document.documentElement.hasAttribute("data-transitioning")) return;
-      const target = event.target as HTMLElement | null;
-      if (target?.closest("a[href]")) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
+    const onHistory = () => {
+      window.clearTimeout(safety.current);
+      active.current?.kill();
+      release();
+      scheduleScrollTriggerRefresh();
     };
-
-    const onPopstate = () => {
-      markPopstate();
-    };
-
-    document.addEventListener("click", onDocumentClick, true);
-    window.addEventListener("popstate", onPopstate);
-
+    window.addEventListener("popstate", onHistory);
     return () => {
-      document.removeEventListener("click", onDocumentClick, true);
-      window.removeEventListener("popstate", onPopstate);
+      window.removeEventListener("popstate", onHistory);
+      window.clearTimeout(safety.current);
+      active.current?.kill();
+      release();
     };
   }, []);
-
-  useEffect(() => {
-    if (prevPathnameRef.current === pathname) return;
-    prevPathnameRef.current = pathname;
-
-    if (routerTransitionActiveRef.current) return;
-
-    const wasPopstate = consumePopstate();
-    if (!wasPopstate) return;
-
-    setPageReady(true);
-    focusMainHeading();
-
-    if (prefersReducedMotion()) {
-      void ensureScrollTrigger().then((ScrollTrigger) => {
-        window.requestAnimationFrame(() =>
-          window.requestAnimationFrame(() => ScrollTrigger.refresh()),
-        );
-      });
-      return;
-    }
-
-    const tween = gsap.fromTo(
-      "main",
-      { opacity: 0.7 },
-      {
-        opacity: 1,
-        duration: DUR.ui,
-        ease: EASE.out,
-        clearProps: "opacity",
-        onComplete: () => {
-          void ensureScrollTrigger().then((ScrollTrigger) => {
-            window.requestAnimationFrame(() =>
-              window.requestAnimationFrame(() => ScrollTrigger.refresh()),
+  const leave = useCallback(
+    (next: () => void, _from?: string, to = "/") => {
+      const html = document.documentElement;
+      const cut = cutFor(to);
+      html.dataset.transitioning = "true";
+      html.dataset.cut = cut;
+      stopLenis();
+      window.clearTimeout(safety.current);
+      safety.current = window.setTimeout(() => {
+        if (html.dataset.transitioning) {
+          active.current?.kill();
+          release();
+          if (new URL(to, location.href).pathname !== location.pathname)
+            location.assign(to);
+        }
+      }, DUR.failsafeMs);
+      if (!reduced() && getTransitionVariant() === "frame" && getSharedFrame()) {
+        return contextSafe(() => runSharedFrameLeave(next, stopLenis))();
+      }
+      const title = document.querySelector<HTMLElement>(".vva-title");
+      const rule = document.querySelector<HTMLElement>(".vva-hairline");
+      if (title) title.textContent = cut === "home" ? "VVA" : titleForRoute(to);
+      if (rule) rule.style.height = cut === "contact" ? "2px" : "1px";
+      return contextSafe(() => {
+        const swap = () => {
+          setPageReady(false);
+          next();
+        };
+        const tl = gsap.timeline({ onComplete: swap });
+        active.current = tl;
+        if (reduced()) {
+          tl.to("main", { opacity: 0, duration: DUR.reducedFade, ease: EASE.soft });
+        } else {
+          const [from] = STUDIO.routeMask[cut];
+          tl.fromTo(
+            ".vva-curtain",
+            { clipPath: from, opacity: 1 },
+            {
+              clipPath: from.startsWith("circle") ? STUDIO.fullCircle : STUDIO.viewTo,
+              duration: STUDIO.routeCover,
+              ease: EASE.inOut,
+            },
+          )
+            .fromTo(
+              ".vva-label",
+              { opacity: 0 },
+              { opacity: 1, duration: DUR.micro, ease: EASE.soft },
+              DUR.micro,
+            )
+            .fromTo(
+              ".vva-hairline",
+              { scaleX: 0 },
+              { scaleX: 1, duration: DUR.micro, ease: EASE.out },
+              DUR.micro,
             );
-          });
-        },
-      },
-    );
+        }
+        return () => {
+          tl.kill();
+        };
+      })();
+    },
+    [contextSafe],
+  );
 
-    return () => {
-      tween.kill();
-    };
-  }, [pathname]);
-
-  const leave = useCallback(async (next: () => void, _from?: string, to?: string) => {
-    registerGsap();
-    routerTransitionActiveRef.current = true;
-
-    if (prefersReducedMotion()) {
-      lockPage();
-      const tween = gsap.to("main", {
-        opacity: 0,
-        duration: DUR.reducedFade,
-        ease: EASE.soft,
-        onComplete: next,
-      });
-      return () => tween.kill();
-    }
-
-    if (getTransitionVariant() === "frame") {
-      const { runSharedFrameLeave } = await import("@/motion/transitions/sharedFrame");
-      return runSharedFrameLeave(next, lockPage);
-    }
-
-    lockPage();
-    const mode = configureOverlayTheme(to);
-    const lite = isMotionLite();
-    const tl = gsap.timeline({ onComplete: next });
-
-    tl.to(
-      "main",
-      {
-        y: DIST.leaveY,
-        opacity: 0.45,
-        duration: DUR.stepOut,
-        ease: EASE.leave,
-      },
-      0,
-    );
-
-    if (mode === "division") {
-      tl.fromTo(
-        [".vva-wing-left", ".vva-wing-right"],
-        { scaleX: 0, opacity: 1 },
-        {
-          scaleX: 1,
-          duration: lite ? DUR.ui : DUR.panelShutter,
-          ease: EASE.inOut,
-          stagger: 0.04,
-        },
-        0,
-      );
-    } else if (mode === "contact") {
-      tl.fromTo(
-        ".vva-monolith",
-        { clipPath: "inset(100% 0% 0% 0%)", opacity: 1 },
-        {
-          clipPath: "inset(0% 0% 0% 0%)",
-          duration: lite ? DUR.ui : DUR.panelShutter,
-          ease: EASE.inOut,
-        },
-        0,
-      );
-    } else {
-      tl.set(".vva-panel", { transformOrigin: "50% 100%", opacity: 1 }, 0).fromTo(
-        ".vva-panel",
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          duration: lite ? DUR.ui : DUR.panelShutter,
-          ease: EASE.inOut,
-          stagger: lite ? 0 : { each: STAGGER.shutters, from: "center" },
-        },
-        0,
-      );
-    }
-
-    tl.fromTo(
-      ".vva-hairline",
-      { scaleX: 0, opacity: 1, transformOrigin: "0% 50%" },
-      { scaleX: 1, opacity: 1, duration: DUR.ui, ease: EASE.out },
-      0.35,
-    )
-      .fromTo(
-        ".vva-overlay-eyebrow",
-        { opacity: 0 },
-        { opacity: 1, duration: DUR.ui, ease: EASE.out },
-        0.35,
-      )
-      .fromTo(
-        ".vva-title",
-        { yPercent: 110, opacity: 1 },
-        { yPercent: 0, opacity: 1, duration: DUR.ui, ease: EASE.out },
-        0.35,
-      );
-
-    return () => {
-      tl.kill();
-    };
-  }, []);
-
-  const enter = useCallback(async (next: () => void) => {
-    registerGsap();
-
-    const finish = () => {
-      routerTransitionActiveRef.current = false;
-      unlockPage();
-      focusMainHeading();
-      next();
-      void ensureScrollTrigger().then((ScrollTrigger) => {
-        window.requestAnimationFrame(() => ScrollTrigger.refresh());
-      });
-    };
-
-    if (prefersReducedMotion()) {
-      scrollToTopNow();
-      runMenuResetIfRegistered();
-      setPageReady(true);
-      void ensureScrollTrigger().then((ScrollTrigger) => {
-        window.requestAnimationFrame(() =>
-          window.requestAnimationFrame(() => ScrollTrigger.refresh()),
-        );
-      });
-      const tween = gsap.fromTo(
-        "main",
-        { opacity: 0 },
-        {
-          opacity: 1,
-          duration: DUR.reducedFade,
-          ease: EASE.soft,
-          clearProps: "opacity",
-          onComplete: finish,
-        },
-      );
-      return () => {
-        tween.kill();
+  const enter = useCallback(
+    (next: () => void) => {
+      const cut = document.documentElement.dataset.cut as Cut | undefined;
+      const finish = () => {
+        window.clearTimeout(safety.current);
+        release();
+        focusHeading();
+        scheduleScrollTriggerRefresh();
+        next();
       };
-    }
-
-    const activeMode = getTransitionVariant();
-
-    const runT2Enter = (): (() => void) => {
-      const lite = isMotionLite();
-      setPageReady(false);
-
-      const tl = gsap.timeline({ onComplete: finish });
-      tl.call(
-        () => {
-          runMenuResetIfRegistered();
-          scrollToTopNow();
-          gsap.set("main", { clearProps: "transform,opacity" });
-        },
-        [],
-        0,
-      )
-        .to(
-          ".vva-title",
-          {
-            yPercent: -125,
+      const runEnter = contextSafe(() => {
+        scrollToTop();
+        setPageReady(true);
+        const tl = gsap.timeline({ onComplete: finish });
+        active.current = tl;
+        if (
+          reduced() ||
+          !cut ||
+          !document.querySelector<HTMLElement>(".vva-curtain")?.style.opacity
+        ) {
+          document.querySelector<HTMLElement>(".vva-curtain")?.removeAttribute("style");
+          tl.fromTo(
+            "main",
+            { opacity: 0 },
+            { opacity: 1, duration: DUR.reducedFade, ease: EASE.soft },
+          );
+        } else {
+          tl.to(".vva-label", {
             opacity: 0,
-            duration: DUR.panelTextOut,
-            ease: EASE.inOut,
-          },
-          0,
-        )
-        .to(
-          ".vva-overlay-eyebrow",
-          {
-            opacity: 0,
-            duration: DUR.panelTextOut,
-            ease: EASE.inOut,
-          },
-          0,
-        )
-        .set(".vva-hairline", { transformOrigin: "100% 50%" }, 0)
-        .to(
-          ".vva-hairline",
-          {
-            scaleX: 0,
-            duration: DUR.panelTextOut,
-            ease: EASE.inOut,
-          },
-          0,
-        );
-
-      if (activeMode === "division") {
-        tl.to(
-          [".vva-wing-left", ".vva-wing-right"],
-          {
-            scaleX: 0,
-            duration: lite ? DUR.ui : DUR.panelShutter,
-            ease: EASE.inOut,
-            stagger: 0.04,
-          },
-          0.22,
-        );
-      } else if (activeMode === "contact") {
-        tl.to(
-          ".vva-monolith",
-          {
-            clipPath: "inset(0% 0% 100% 0%)",
-            duration: lite ? DUR.ui : DUR.panelShutter,
-            ease: EASE.inOut,
-          },
-          0.22,
-        );
-      } else {
-        tl.set(".vva-panel", { transformOrigin: "50% 0%" }, 0.2).to(
-          ".vva-panel",
-          {
-            scaleY: 0,
-            duration: lite ? DUR.ui : DUR.panelShutter,
-            ease: EASE.inOut,
-            stagger: lite ? 0 : { each: STAGGER.shutters, from: "edges" },
-          },
-          0.25,
-        );
+            duration: DUR.reducedFade,
+            ease: EASE.leave,
+          }).to(
+            ".vva-curtain",
+            {
+              clipPath: STUDIO.routeMask[cut][1],
+              duration: STUDIO.routeOpen,
+              ease: EASE.inOut,
+            },
+            0,
+          );
+        }
+        return () => {
+          tl.kill();
+        };
+      });
+      if (getSharedFrame() && getTransitionVariant() === "frame" && !reduced()) {
+        return contextSafe(() =>
+          runSharedFrameEnter(finish, {
+            scrollToTopNow: scrollToTop,
+            unlockPage: release,
+            setPageReady,
+            focusMainHeading: focusHeading,
+            fallbackEnter: runEnter,
+          }),
+        )();
       }
-
-      tl.call(
-        () => {
-          setPageReady(true);
-        },
-        [],
-        0.38,
-      );
-
-      return () => {
-        tl.kill();
-      };
-    };
-
-    if (activeMode === "frame") {
-      const { runSharedFrameEnter } = await import("@/motion/transitions/sharedFrame");
-      return runSharedFrameEnter(finish, {
-        scrollToTopNow,
-        unlockPage: () => {
-          routerTransitionActiveRef.current = false;
-          unlockPage();
-        },
-        setPageReady,
-        focusMainHeading,
-        fallbackEnter: runT2Enter,
-      });
-    }
-
-    return runT2Enter();
-  }, []);
-
+      return runEnter();
+    },
+    [contextSafe],
+  );
   return (
-    <TransitionRouter auto leave={leave} enter={enter}>
+    <TransitionRouter leave={leave} enter={enter}>
       {children}
     </TransitionRouter>
   );

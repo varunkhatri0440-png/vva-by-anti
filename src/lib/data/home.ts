@@ -1,8 +1,8 @@
 export const HOME_COPY = {
   hero: {
     eyebrow: "VVA INTERIORS & ARCHITECTS",
-    headingLead: "Spaces That Inspire. Designs ",
-    headingItalic: "That Last.",
+    headingLead: "Spaces That Inspire. ",
+    headingItalic: "Designs That Last.",
     subcopy:
       "From extraordinary interiors to architectural excellence and complete construction solutions, we bring your vision to life with creativity, precision and purpose.",
     primaryCta: "Book a Consultation",

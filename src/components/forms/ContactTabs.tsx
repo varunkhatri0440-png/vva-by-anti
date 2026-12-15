@@ -1,4 +1,5 @@
 "use client";
+import type { ServiceDivisionId } from "@/lib/data/services";
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
@@ -14,9 +15,10 @@ const ProjectBriefForm = dynamic(() =>
 
 interface ContactTabsProps {
   turnstileSiteKey?: string;
+  initialDivision?: ServiceDivisionId;
 }
 
-export function ContactTabs({ turnstileSiteKey }: ContactTabsProps) {
+export function ContactTabs({ turnstileSiteKey, initialDivision }: ContactTabsProps) {
   const [activeTab, setActiveTab] = useState<"quick" | "brief">("quick");
 
   return (
@@ -62,9 +64,15 @@ export function ContactTabs({ turnstileSiteKey }: ContactTabsProps) {
       </div>
 
       {activeTab === "quick" ? (
-        <QuickEnquiryForm turnstileSiteKey={turnstileSiteKey} />
+        <QuickEnquiryForm
+          turnstileSiteKey={turnstileSiteKey}
+          initialDivision={initialDivision}
+        />
       ) : (
-        <ProjectBriefForm turnstileSiteKey={turnstileSiteKey} />
+        <ProjectBriefForm
+          turnstileSiteKey={turnstileSiteKey}
+          initialDivision={initialDivision}
+        />
       )}
     </div>
   );

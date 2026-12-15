@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Phase 3: Transitions", () => {
-  test("T1 Blueprint Intro plays once per session and skips on repeat visits", async ({
+  test("T1 masthead rule plays once without blocking the first page", async ({
     page,
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -80,7 +80,7 @@ test.describe("Phase 3: Transitions", () => {
     expect(overlayText).toBe("Let's Create Something Exceptional.");
     expect(hairlineHeight).toBe("2px");
 
-    await expect(page).toHaveURL(/\/contact$/);
+    await expect(page).toHaveURL(/\/contact\?division=interior-design$/);
     await page.waitForFunction(
       () => !document.documentElement.hasAttribute("data-transitioning"),
     );
@@ -91,7 +91,7 @@ test.describe("Phase 3: Transitions", () => {
     await expect(page).toHaveURL(/\/interior-design$/);
     await expect(page.locator("main h1")).toBeVisible();
     await page.goForward();
-    await expect(page).toHaveURL(/\/contact$/);
+    await expect(page).toHaveURL(/\/contact\?division=interior-design$/);
 
     // Mid-transition refresh recovers cleanly
     await page.getByRole("link", { name: "Home" }).first().click();
@@ -105,30 +105,13 @@ test.describe("Phase 3: Transitions", () => {
     expect(errors).toEqual([]);
   });
 
-  test("T3 Shared Frame morphs project card to detail hero and falls back on reload", async ({
+  test("T3 is reserved for published projects and sample links stay out of the catalogue", async ({
     page,
   }) => {
-    await page.addInitScript(() => {
-      window.sessionStorage.setItem("vva-intro-played", "1");
-    });
-
-    await page.goto("/projects", { waitUntil: "load" });
-    await page.waitForFunction(
-      () => document.documentElement.dataset.introState === "done",
-    );
-
-    await page.locator('[data-flip-card="sample-slot"]').click();
-    await expect(page).toHaveURL(/\/projects\/sample-slot$/);
-    await page.waitForFunction(
-      () => !document.documentElement.hasAttribute("data-transitioning"),
-      undefined,
-      { timeout: 8000 },
-    );
-    await expect(page.locator("[data-flip-hero]")).toBeVisible();
-
-    // Direct URL / refresh still shows hero without stored Flip state
-    await page.reload({ waitUntil: "load" });
-    await expect(page.locator("[data-flip-hero]")).toBeVisible();
+    await page.goto("/projects");
+    await expect(page.locator('a[href="/projects/sample-slot"]')).toHaveCount(0);
+    await expect(page.locator("[data-flip-clone]")).toHaveCount(0);
+    await expect(page.locator(".finder-list a:visible").first()).toBeVisible();
   });
 
   test("T7 reduced motion uses fast crossfade without shutters", async ({ browser }) => {
@@ -175,7 +158,9 @@ test.describe("Phase 3: Transitions", () => {
       () => document.documentElement.dataset.introState === "done",
     );
     await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(400);
+    await expect(page.locator(".division-tour")).toHaveAttribute("data-pinned", "true");
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(800);
 
     const baselineCount = await page.evaluate(
       () => window.__vvaGetScrollTriggerCount?.() ?? -1,
@@ -203,7 +188,9 @@ test.describe("Phase 3: Transitions", () => {
     }
 
     await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(400);
+    await expect(page.locator(".division-tour")).toHaveAttribute("data-pinned", "true");
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(800);
 
     const finalCount = await page.evaluate(
       () => window.__vvaGetScrollTriggerCount?.() ?? -1,

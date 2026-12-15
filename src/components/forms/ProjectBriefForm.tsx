@@ -1,4 +1,5 @@
 "use client";
+import type { ServiceDivisionId } from "@/lib/data/services";
 
 import { useEffect, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,11 +17,15 @@ import {
 
 interface ProjectBriefFormProps {
   turnstileSiteKey?: string;
+  initialDivision?: ServiceDivisionId;
 }
 
 const TOTAL_STEPS = 3;
 
-export function ProjectBriefForm({ turnstileSiteKey }: ProjectBriefFormProps) {
+export function ProjectBriefForm({
+  turnstileSiteKey,
+  initialDivision,
+}: ProjectBriefFormProps) {
   const mountedAtRef = useRef<number>(0);
   const startedTrackedRef = useRef(false);
   const [step, setStep] = useState(1);
@@ -40,7 +45,7 @@ export function ProjectBriefForm({ turnstileSiteKey }: ProjectBriefFormProps) {
     resolver: zodResolver(enquirySchema),
     defaultValues: {
       formType: "brief",
-      division: "integrated",
+      division: initialDivision ?? "integrated",
       propertyType: PROPERTY_TYPES[0],
       approxAreaSqFt: "",
       timelineNote: "",

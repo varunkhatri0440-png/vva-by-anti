@@ -10,11 +10,19 @@ interface LoadedOverlays {
     restoreFocusTo: React.RefObject<HTMLButtonElement | null>;
   }>;
   Cursor: ComponentType;
-  FloatingContact: ComponentType;
-  ConsentBanner: ComponentType;
+  FloatingContact: ComponentType<{ phone?: string; whatsapp?: string }>;
+  ConsentBanner: ComponentType<{ requestConsent: boolean }>;
 }
 
-export function GlobalChrome() {
+export function GlobalChrome({
+  phone,
+  whatsapp,
+  requestConsent,
+}: {
+  phone?: string;
+  whatsapp?: string;
+  requestConsent: boolean;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [overlays, setOverlays] = useState<LoadedOverlays | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -60,8 +68,8 @@ export function GlobalChrome() {
             restoreFocusTo={menuButtonRef}
           />
           <overlays.Cursor />
-          <overlays.FloatingContact />
-          <overlays.ConsentBanner />
+          <overlays.FloatingContact phone={phone} whatsapp={whatsapp} />
+          <overlays.ConsentBanner requestConsent={requestConsent} />
         </>
       ) : null}
     </>

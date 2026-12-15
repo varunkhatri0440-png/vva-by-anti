@@ -60,6 +60,7 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
         lerp: 0.1,
         smoothWheel: true,
         syncTouch: false,
+        anchors: true,
       });
 
       scrollHandler = () => ScrollTrigger.update();

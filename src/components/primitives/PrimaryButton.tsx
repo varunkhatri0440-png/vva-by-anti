@@ -1,7 +1,7 @@
 "use client";
 
 import { trackEvent, type VvaAnalyticsEvent } from "@/lib/analytics";
-import { MagneticButton } from "@/motion/components/MagneticButton";
+import { LineIcon } from "@/components/primitives/LineIcon";
 import { TransitionLink } from "@/motion/transitions/TransitionLink";
 
 interface PrimaryButtonProps {
@@ -25,18 +25,18 @@ export function PrimaryButton({
   onClick,
   disabled = false,
   inverted = false,
-  magnetic = true,
   className = "",
   analyticsEvent,
   ctaLocation = "primary-cta",
   pageName = "site",
 }: PrimaryButtonProps) {
-  const paletteClass = inverted
-    ? "bg-white text-forest border border-transparent hover:border-gold"
-    : "bg-forest text-white border border-transparent hover:border-gold";
-
-  const baseClass = `inline-flex h-14 min-w-44 items-center justify-center rounded-none px-7 font-sans text-xs font-medium tracking-[0.16em] uppercase transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-50 ${paletteClass} ${className}`;
-
+  const baseClass = `primary-action ${inverted ? "is-light" : ""} ${className}`;
+  const division = pageName.split("/")[0] ?? "";
+  const target =
+    href === "/contact" &&
+    ["architecture", "construction", "interior-design"].includes(division)
+      ? `/contact?division=${division}`
+      : href;
   const handleClick = () => {
     if (analyticsEvent) {
       trackEvent(analyticsEvent, { page: pageName, ctaLocation });
@@ -44,15 +44,15 @@ export function PrimaryButton({
     onClick?.();
   };
 
-  if (href) {
+  if (target) {
     return (
       <TransitionLink
-        href={href}
+        href={target}
         onClick={handleClick}
         data-cursor="link"
         className={baseClass}
       >
-        <MagneticButton label={label} enabled={magnetic} />
+        {label} <LineIcon name="arrow-up-right" className="size-5 shrink-0" />
       </TransitionLink>
     );
   }
@@ -65,7 +65,7 @@ export function PrimaryButton({
       data-cursor="link"
       className={baseClass}
     >
-      <MagneticButton label={label} enabled={magnetic} />
+      {label} <LineIcon name="arrow-up-right" className="size-5 shrink-0" />
     </button>
   );
 }

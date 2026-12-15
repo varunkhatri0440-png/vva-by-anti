@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import { useRef } from "react";
 import { gsap } from "gsap";
 import { usePageReady } from "@/motion/hooks/usePageReady";
 import { useParallax } from "@/motion/hooks/useParallax";
 import { ensureScrollTrigger, registerGsap } from "@/motion/registerGsap";
-import { DUR, EASE, MOTION_CONFIG, TRIGGER_START } from "@/motion/tokens";
+import { DUR, EASE, MOTION_CONFIG, STUDIO, TRIGGER_START } from "@/motion/tokens";
 
 interface ImageRevealProps {
   children: React.ReactNode;
@@ -40,65 +41,69 @@ export function ImageReveal({
     percent: parallaxPercent,
   });
 
-  useEffect(() => {
-    registerGsap();
-    const wrapper = wrapperRef.current;
-    const inner = innerRef.current;
-    if (!wrapper || !inner || !canAnimate) return;
-
-    let cancelled = false;
-    let tl: gsap.core.Timeline | null = null;
-    const mm = gsap.matchMedia();
-
-    mm.add(
-      {
-        reduced: MOTION_CONFIG.reducedMotionQuery,
-        motion: "(prefers-reduced-motion: no-preference)",
-      },
-      (ctx) => {
-        const { reduced } = ctx.conditions as { reduced: boolean };
-
-        if (reduced) {
-          gsap.set(wrapper, { clipPath: "inset(0% 0% 0% 0%)", opacity: 1 });
-          gsap.set(inner, { scale: 1 });
-          return;
-        }
-
-        const run = async () => {
-          if (trigger === "scroll") {
-            await ensureScrollTrigger();
-          }
-          if (cancelled) return;
-
-          tl = gsap.timeline({
+  useGSAP(
+    (_, safe) => {
+      registerGsap();
+      const wrapper = wrapperRef.current,
+        inner = innerRef.current;
+      if (
+        !canAnimate ||
+        !safe ||
+        !wrapper ||
+        !inner ||
+        document.documentElement.matches(".motion-failed,.motion-lite")
+      )
+        return;
+      let disposed = false;
+      const mm = gsap.matchMedia();
+      const setup = safe(() => {
+        mm.add(STUDIO.motion, () => {
+          const tl = gsap.timeline({
             delay,
-            ...(trigger === "scroll"
-              ? {
-                  scrollTrigger: {
-                    trigger: wrapper,
-                    start,
-                    once: true,
-                  },
-                }
-              : {}),
+            defaults: { ease: EASE.out, duration: DUR.hero },
+            scrollTrigger:
+              trigger === "scroll" ? { trigger: wrapper, start, once: true } : undefined,
           });
-
+          const study = inner.querySelector<HTMLElement>("[data-study]");
+          const depth = study?.querySelector(".study-depth");
+          if (study && depth) {
+            const sun = study.querySelector(".study-sun");
+            switch (study.dataset.study) {
+              case "interior":
+                tl.from(depth, { clipPath: STUDIO.openFrom });
+                break;
+              case "elevation":
+                tl.from(depth, {
+                  scale: STUDIO.studyScale,
+                  transformOrigin: "center bottom",
+                });
+                break;
+              case "structure":
+                tl.from(depth, { yPercent: STUDIO.studyRise, clipPath: STUDIO.riseFrom });
+                break;
+              case "sun":
+                tl.from(depth, { xPercent: STUDIO.studyShift });
+                break;
+              default:
+                tl.from(depth, { clipPath: STUDIO.viewFrom });
+            }
+            if (sun)
+              tl.from(
+                sun,
+                { opacity: 0, yPercent: STUDIO.studyRise, duration: DUR.themeShift },
+                DUR.ui,
+              );
+            return;
+          }
           tl.fromTo(
             wrapper,
+            { clipPath: trigger === "ready" ? STUDIO.heroCrop : STUDIO.riseFrom },
             {
-              clipPath:
-                trigger === "ready" ? "inset(0% 0% 12% 0%)" : "inset(0% 0% 100% 0%)",
-              opacity: 1,
-            },
-            {
-              clipPath: "inset(0% 0% 0% 0%)",
+              clipPath: STUDIO.viewTo,
               duration: trigger === "ready" ? DUR.ui : DUR.hero,
-              ease: EASE.out,
             },
             0,
-          );
-
-          tl.fromTo(
+          ).fromTo(
             inner,
             {
               scale: heroScale
@@ -108,23 +113,27 @@ export function ImageReveal({
             {
               scale: parallax ? MOTION_CONFIG.parallaxScale : 1,
               duration: heroScale ? DUR.heroMedia : DUR.hero,
-              ease: EASE.out,
             },
             0,
           );
-        };
-
-        void run();
-      },
-    );
-
-    return () => {
-      cancelled = true;
-      tl?.scrollTrigger?.kill();
-      tl?.kill();
-      mm.revert();
-    };
-  }, [canAnimate, trigger, delay, parallax, start, heroScale]);
+        });
+      });
+      if (trigger === "ready") setup();
+      else
+        void ensureScrollTrigger().then(() => {
+          if (!disposed) setup();
+        });
+      return () => {
+        disposed = true;
+        mm.revert();
+      };
+    },
+    {
+      scope: wrapperRef,
+      dependencies: [canAnimate, trigger, delay, parallax, start, heroScale],
+      revertOnUpdate: true,
+    },
+  );
 
   return (
     <div ref={wrapperRef} className={`overflow-hidden ${className}`}>

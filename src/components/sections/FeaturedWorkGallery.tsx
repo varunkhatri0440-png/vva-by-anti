@@ -1,6 +1,5 @@
 "use client";
 
-import { DraftNotice } from "@/components/primitives/DraftNotice";
 import { PlaceholderImage } from "@/components/primitives/PlaceholderImage";
 import { PrimaryButton } from "@/components/primitives/PrimaryButton";
 import { Section } from "@/components/primitives/Section";
@@ -30,37 +29,10 @@ interface FeaturedWorkGalleryProps {
   projects?: readonly FeaturedProjectCardData[];
 }
 
-const PLACEHOLDER_PROJECT_SLOTS: readonly FeaturedProjectCardData[] = [
-  {
-    slug: "sample-slot",
-    title: "Residence Folios — Spatial Interior Curation",
-    category: "Interior Design",
-    slot: "featured-project-01",
-  },
-  {
-    slug: "sample-slot",
-    title: "Courtyard Volumes — Private Villa Architecture",
-    category: "Architecture",
-    slot: "featured-project-02",
-  },
-  {
-    slug: "sample-slot",
-    title: "Structural Craft — Turnkey Civil Execution",
-    category: "Construction",
-    slot: "featured-project-03",
-  },
-  {
-    slug: "sample-slot",
-    title: "Executive Suites — Commercial Environments",
-    category: "Interior Design",
-    slot: "featured-project-04",
-  },
-];
-
 export function FeaturedWorkGallery({ copy, projects = [] }: FeaturedWorkGalleryProps) {
   const featuredWork = copy;
-  const items = projects.length > 0 ? projects : PLACEHOLDER_PROJECT_SLOTS;
-  const hasRealProjects = projects.length > 0;
+  const items = projects;
+  if (!items.length) return null;
 
   return (
     <Section
@@ -86,12 +58,6 @@ export function FeaturedWorkGallery({ copy, projects = [] }: FeaturedWorkGallery
                 </p>
               </Reveal>
             </div>
-            {!hasRealProjects ? (
-              <DraftNotice area="Featured projects gallery">
-                Curated folio structure awaiting live VVA project photography in Sanity
-                CMS.
-              </DraftNotice>
-            ) : null}
           </div>
         }
         footer={<PrimaryButton label={featuredWork.cta} href="/projects" />}
@@ -106,9 +72,9 @@ export function FeaturedWorkGallery({ copy, projects = [] }: FeaturedWorkGallery
             >
               <TransitionLink
                 href={href}
-                variant={idx === 0 ? "frame" : "default"}
-                flipId={idx === 0 ? "sample-slot" : undefined}
-                data-flip-card={idx === 0 ? "sample-slot" : undefined}
+                variant="frame"
+                flipId={item.slug}
+                data-flip-card={item.slug}
                 data-cursor="view"
                 className="group focus-visible:outline-forest block focus-visible:outline-2 focus-visible:outline-offset-4"
               >

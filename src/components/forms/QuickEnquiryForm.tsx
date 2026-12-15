@@ -1,4 +1,5 @@
 "use client";
+import type { ServiceDivisionId } from "@/lib/data/services";
 
 import { useEffect, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,9 +12,13 @@ import { DIVISION_OPTIONS, enquirySchema, type EnquiryInput } from "@/lib/enquir
 
 interface QuickEnquiryFormProps {
   turnstileSiteKey?: string;
+  initialDivision?: ServiceDivisionId;
 }
 
-export function QuickEnquiryForm({ turnstileSiteKey }: QuickEnquiryFormProps) {
+export function QuickEnquiryForm({
+  turnstileSiteKey,
+  initialDivision,
+}: QuickEnquiryFormProps) {
   const mountedAtRef = useRef<number>(0);
   const startedTrackedRef = useRef(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -35,7 +40,7 @@ export function QuickEnquiryForm({ turnstileSiteKey }: QuickEnquiryFormProps) {
       email: "",
       phone: "",
       city: "",
-      division: "interior-design",
+      division: initialDivision ?? "interior-design",
       message: "",
       websiteUrl: "",
       startedAt: 1,

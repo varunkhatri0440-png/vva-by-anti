@@ -62,7 +62,7 @@ export function BeforeAfterSlider({
     <div className={`relative ${className}`}>
       <div
         ref={stageRef}
-        className="border-forest/20 relative aspect-video w-full touch-pan-y overflow-hidden border select-none"
+        className="border-forest/20 [container-type:inline-size] relative aspect-video w-full touch-pan-y overflow-hidden border select-none"
       >
         <div className="absolute inset-0">
           <PlaceholderImage
@@ -94,7 +94,7 @@ export function BeforeAfterSlider({
         <span
           aria-hidden="true"
           className="border-gold bg-forest pointer-events-none absolute top-1/2 left-0 -ml-5 flex h-10 w-10 -translate-y-1/2 items-center justify-center border text-xs tracking-tighter text-white will-change-transform"
-          style={{ left: `${percent}%` }}
+          style={{ transform: "translateX(" + percent + "cqw)" }}
         >
           &#8596;
         </span>

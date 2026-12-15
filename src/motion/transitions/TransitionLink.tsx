@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "next-transition-router";
 import { type ComponentProps, useRef } from "react";
 import { captureFlipCardElement } from "@/motion/transitions/sharedFrame";
 import {
@@ -29,6 +29,15 @@ export function TransitionLink({
       return;
     }
 
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0 ||
+      event.currentTarget.target === "_blank"
+    )
+      return;
     if (variant === "frame" && flipId) {
       setTransitionVariant("frame");
       captureFlipCardElement(flipId, linkRef.current);

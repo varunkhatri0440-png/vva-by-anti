@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { applyConsentChoice, getStoredConsent } from "@/lib/analytics";
 
 let bannerDismissed = false;
@@ -22,14 +23,14 @@ function shouldShowBannerClient(): boolean {
   return getStoredConsent() === null;
 }
 
-export function ConsentBanner() {
+export function ConsentBanner({ requestConsent }: { requestConsent: boolean }) {
   const visible = useSyncExternalStore(
     subscribeConsent,
     shouldShowBannerClient,
     () => false,
   );
   const [manageOpen, setManageOpen] = useState(false);
-  const [analyticsEnabled, setAnalyticsEnabled] = useState(true);
+  const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
   const [marketingEnabled, setMarketingEnabled] = useState(false);
 
   if (!visible) return null;
@@ -46,20 +47,16 @@ export function ConsentBanner() {
     notifyConsentStore();
   };
 
-  return (
+  const banner = (
     <aside
       role="region"
       aria-label="Privacy and cookie preferences"
       data-inert-when-menu=""
       data-lenis-prevent=""
-      className="border-forest/20 text-forest fixed right-4 bottom-20 left-4 z-30 max-w-md border bg-white p-5 lg:right-auto lg:bottom-6 lg:left-6"
+      className={`consent-box ${requestConsent ? "consent-active" : ""}`}
     >
-      <p className="font-sans text-xs font-medium tracking-[0.16em] uppercase">
-        Privacy Preferences
-      </p>
-      <p className="text-forest/85 mt-2 text-xs leading-relaxed">
-        VVA uses essential storage for page transitions and optional analytics cookies
-        only with your consent.
+      <p className="text-forest/85 mt-1 text-xs leading-relaxed">
+        Allow optional analytics and marketing cookies?
       </p>
 
       {manageOpen ? (
@@ -92,7 +89,7 @@ export function ConsentBanner() {
         </div>
       ) : null}
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-2 flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => commit(true, true)}
@@ -118,4 +115,6 @@ export function ConsentBanner() {
       </div>
     </aside>
   );
+  const slot = document.getElementById("consent-slot");
+  return !requestConsent && slot ? createPortal(banner, slot) : banner;
 }

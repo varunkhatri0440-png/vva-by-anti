@@ -47,10 +47,12 @@ export default function SustainabilityPage() {
               The quietest sustainability measure in architecture is building things once
               with climate logic, repairable stone and timber, and honest craftsmanship.
             </p>
-            <DraftNotice area="Sustainability specifications" className="mt-6">
-              Brand sustainability targets and supplier disclosures are pending VVA
-              verification prior to commercial launch.
-            </DraftNotice>
+            <DraftNotice area="Sustainability specifications" className="mt-6" />
+            <div className="actions">
+              <a className="quiet-link" href="#sustainability-pillars">
+                Explore the four principles &darr;
+              </a>
+            </div>
           </div>
 
           <div className="lg:col-span-6">
@@ -68,10 +70,7 @@ export default function SustainabilityPage() {
 
         <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
           {SUSTAINABILITY_PILLARS.map((pillar) => (
-            <article
-              key={pillar.numeral}
-              className="border-forest/20 border bg-white p-8"
-            >
+            <article key={pillar.numeral} className="border-forest/25 border-t pt-7 pb-4">
               <span className="text-forest/80 font-serif text-sm tracking-[0.2em]">
                 {pillar.numeral}
               </span>

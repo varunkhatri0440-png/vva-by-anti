@@ -10,15 +10,11 @@ import { PlaceholderImage } from "@/components/primitives/PlaceholderImage";
 import { PrimaryButton } from "@/components/primitives/PrimaryButton";
 import { Section } from "@/components/primitives/Section";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
-import { TextLink } from "@/components/primitives/TextLink";
+import { DivisionIndex } from "@/components/sections/DivisionIndex";
 import { ServiceFaqAccordion } from "@/components/sections/ServiceFaqAccordion";
-import { getDivisionSubpages, SERVICE_HUBS } from "@/lib/data/services";
+import { SERVICE_HUBS } from "@/lib/data/services";
 import { buildFaqSchema, buildServiceSchema } from "@/lib/schema";
 import { buildPageMetadata } from "@/lib/seo";
-import {
-  HoverPreviewList,
-  type HoverPreviewItem,
-} from "@/motion/components/HoverPreviewList";
 import { ImageReveal } from "@/motion/components/ImageReveal";
 import { Reveal } from "@/motion/components/Reveal";
 import { SplitHeading } from "@/motion/components/SplitHeading";
@@ -28,7 +24,6 @@ const BeforeAfterSlider = dynamic(() =>
 );
 
 const hub = SERVICE_HUBS["interior-design"];
-const subpages = getDivisionSubpages("interior-design");
 
 export const metadata: Metadata = buildPageMetadata({
   title: hub.title,
@@ -37,14 +32,6 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function InteriorDesignPage() {
-  const previewItems: readonly HoverPreviewItem[] = subpages.map((item) => ({
-    id: item.slug,
-    label: item.title,
-    href: `/interior-design/${item.slug}`,
-    slot: `interior-${item.slug}`,
-    subtitle: item.subtitle,
-  }));
-
   return (
     <PageShell page="interior-design" className="pt-20">
       <JsonLd
@@ -66,7 +53,7 @@ export default function InteriorDesignPage() {
         <div className="mt-8 space-y-10">
           <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <Eyebrow withRule>{hub.eyebrow}</Eyebrow>
+              <Eyebrow withRule>Division {hub.number}</Eyebrow>
               <SplitHeading
                 as="h1"
                 id="hero-heading"
@@ -92,7 +79,9 @@ export default function InteriorDesignPage() {
                   ctaLocation="interior_hub_hero"
                   pageName="interior-design"
                 />
-                <TextLink href="/projects" label="Our Projects" />
+                <a className="quiet-link" href="#interior-services">
+                  Explore Services &darr;
+                </a>
               </Reveal>
             </div>
           </div>
@@ -131,33 +120,23 @@ export default function InteriorDesignPage() {
         </div>
       </Section>
 
-      <Section surface="white" id="interior-services">
-        <SectionHeading eyebrow="Specialisations">
-          Eight Focused <em className="font-light italic">Interior Practices.</em>
-        </SectionHeading>
-        <p className="text-forest/75 mt-4 max-w-[60ch] text-sm">
-          Explore individual room and property capabilities—each documented with scope
-          boundaries and detailing criteria.
-        </p>
-
-        <div className="mt-10">
-          <HoverPreviewList items={previewItems} />
-        </div>
-      </Section>
+      <DivisionIndex id="interior-design" />
 
       <Section surface="beige" id="interior-transformation">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <SectionHeading eyebrow="Spatial Renewal">
-              Before &amp; After <em className="font-light italic">Resolution.</em>
+              Line &amp; <em>Form</em>
             </SectionHeading>
             <p className="text-forest/85 mt-5 text-sm leading-relaxed">
-              Drag the gold hairline—or use keyboard range controls—to compare bare
-              existing conditions against finished interior spaces.
+              Drag the divider or use the arrow keys to compare the outline and the
+              finished form.
             </p>
           </div>
           <div className="lg:col-span-8">
             <BeforeAfterSlider
+              beforeLabel="Outline"
+              afterLabel="Form"
               beforeSlot="interior-before-condition"
               afterSlot="interior-after-completion"
             />
@@ -168,8 +147,8 @@ export default function InteriorDesignPage() {
       <Section surface="white" id="interior-faq">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <SectionHeading eyebrow="Questions">
-              Interior <em className="font-light italic">Clarity.</em>
+            <SectionHeading eyebrow={hub.title}>
+              Frequently Asked <em>Questions</em>
             </SectionHeading>
           </div>
           <div className="lg:col-span-8">

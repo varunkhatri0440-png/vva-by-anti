@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Breadcrumbs } from "@/components/global/Breadcrumbs";
-import { NextChapter } from "@/components/global/NextChapter";
+import { ServiceFaqAccordion } from "@/components/sections/ServiceFaqAccordion";
+import { SERVICE_HUBS } from "@/lib/data/services";
 import { DraftNotice } from "@/components/primitives/DraftNotice";
 import { Eyebrow } from "@/components/primitives/Eyebrow";
 import { PageShell } from "@/components/primitives/PageShell";
@@ -19,33 +20,6 @@ export const metadata: Metadata = buildPageMetadata({
     "Perspectives on spatial proportion, residential architecture, construction craft, and interior materiality from VVA Interiors & Architects.",
   path: "/insights",
 });
-
-const EDITORIAL_PLACEHOLDERS = [
-  {
-    slug: "sample-article",
-    category: "Editorial Slot · Architecture",
-    title: "Insight Slot 01 — Proportion, Daylight & Passive Thermal Mass",
-    excerpt:
-      "DRAFT: needs VVA approval. Editorial essay frame prepared for VVA architectural perspectives.",
-    slot: "insights-card-01",
-  },
-  {
-    slug: "sample-article",
-    category: "Editorial Slot · Interiors",
-    title: "Insight Slot 02 — Specifying Natural Stone & Timber Joinery",
-    excerpt:
-      "DRAFT: needs VVA approval. Editorial essay frame prepared for material and millwork notes.",
-    slot: "insights-card-02",
-  },
-  {
-    slug: "sample-article",
-    category: "Editorial Slot · Construction",
-    title: "Insight Slot 03 — Aligning Site Structure Ahead of Fit-Out",
-    excerpt:
-      "DRAFT: needs VVA approval. Editorial essay frame prepared for construction sequencing insights.",
-    slot: "insights-card-03",
-  },
-] as const;
 
 export default async function InsightsPage() {
   const articles = await getPublishedInsights();
@@ -83,10 +57,19 @@ export default async function InsightsPage() {
 
       <Section surface="beige" id="insights-list">
         {articles.length === 0 ? (
-          <DraftNotice area="Journal & Insights" className="mb-10">
-            Structural article layout slots displayed until verified VVA essays are
-            published in Sanity CMS.
-          </DraftNotice>
+          <>
+            <DraftNotice area="Journal & Insights">
+              No articles have been published yet.
+            </DraftNotice>
+            <div className="paired mt-12">
+              <h2 className="text-h2">
+                Frequently Asked <em>Questions</em>
+              </h2>
+              <ServiceFaqAccordion
+                items={Object.values(SERVICE_HUBS).flatMap((h) => h.faqs)}
+              />
+            </div>
+          </>
         ) : null}
 
         <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
@@ -121,24 +104,7 @@ export default async function InsightsPage() {
                   </TransitionLink>
                 </article>
               ))
-            : EDITORIAL_PLACEHOLDERS.map((item) => (
-                <article key={item.slot} className="flex flex-col">
-                  <TransitionLink
-                    href={`/insights/${item.slug}`}
-                    data-cursor="view"
-                    className="group focus-visible:outline-forest block space-y-4 focus-visible:outline-2 focus-visible:outline-offset-4"
-                  >
-                    <PlaceholderImage aspect="3:2" slot={item.slot} />
-                    <p className="text-forest/80 text-[length:var(--text-label)] tracking-[0.16em] uppercase">
-                      {item.category}
-                    </p>
-                    <h2 className="font-serif text-2xl font-light">{item.title}</h2>
-                    <p className="text-forest/85 text-sm leading-relaxed">
-                      {item.excerpt}
-                    </p>
-                  </TransitionLink>
-                </article>
-              ))}
+            : null}
         </div>
 
         <div className="mt-12">
@@ -151,8 +117,6 @@ export default async function InsightsPage() {
           />
         </div>
       </Section>
-
-      <NextChapter currentPath="/insights" />
     </PageShell>
   );
 }

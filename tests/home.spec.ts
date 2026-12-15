@@ -24,14 +24,15 @@ test.describe("Phase 5: Home Flagship Page", () => {
       }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Book a Consultation" }).first(),
+      page
+        .locator("main")
+        .getByRole("link", { name: "Book a Private Consultation" })
+        .first(),
     ).toHaveAttribute("href", "/contact");
 
     // 2. Verbatim section headings across Home
     await expect(page.getByRole("heading", { name: /Beyond Design\./i })).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: /Our Work Speaks Through Every Detail\./i }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Our Services/i })).toBeVisible();
     await expect(
       page.getByRole("heading", {
         name: /Designed With Purpose\. Built With Precision\./i,
@@ -47,28 +48,23 @@ test.describe("Phase 5: Home Flagship Page", () => {
     // 3. No fake testimonials rendered when CMS has zero permission-confirmed records
     await expect(page.locator("#testimonials")).toHaveCount(0);
 
-    // 4. Draft notices present on unapproved sustainability & insights previews
-    await expect(page.locator('[data-draft="true"]').first()).toContainText(
-      "DRAFT: needs VVA approval",
-    );
-
+    await expect(page.locator("#featured-work, #insights, main img")).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText("Replace with VVA");
     // 5. Three service divisions link to their division hubs
     await expect(page.locator('#services a[href="/interior-design"]')).toBeVisible();
     await expect(page.locator('#services a[href="/architecture"]')).toBeVisible();
     await expect(page.locator('#services a[href="/construction"]')).toBeVisible();
 
-    // 6. Scroll triggers lock & update progress on FeaturedWork HScroll and Why VVA PinSection
-    const featuredSection = page.locator("#featured-work");
-    await featuredSection.scrollIntoViewIfNeeded();
-    if (testInfo.project.name === "desktop-chrome") {
-      await page.mouse.wheel(0, 600);
-      await expect
-        .poll(async () =>
-          featuredSection.locator('[style*="transform"], [style*="matrix"]').count(),
-        )
-        .toBeGreaterThan(0);
-    }
-
+    const roof = page.locator('[data-level="roof"]');
+    const atRest = await roof.evaluate((el) => el.getBoundingClientRect().y);
+    await page.getByRole("button", { name: "Separate floors" }).click();
+    await expect
+      .poll(() => roof.evaluate((el) => el.getBoundingClientRect().y))
+      .toBeLessThan(atRest - 10);
+    await page.getByRole("button", { name: "Assemble floors" }).click();
+    await expect
+      .poll(() => roof.evaluate((el) => el.getBoundingClientRect().y))
+      .toBeCloseTo(atRest, 0);
     const probe = page.locator("[data-scroll-probe]");
     await probe.scrollIntoViewIfNeeded();
     await page.mouse.wheel(0, 650);

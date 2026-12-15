@@ -113,9 +113,9 @@ export function BlueprintDraw({
     >
       <div
         aria-hidden="true"
-        className="text-gold/80 pointer-events-none absolute top-4 left-5 z-10 flex items-center gap-3 font-sans text-[10px] tracking-[0.22em] uppercase"
+        className="text-beige pointer-events-none absolute top-4 left-5 z-10 flex items-center gap-3 font-sans text-[10px] tracking-[0.22em] uppercase"
       >
-        <span>Architectural Masterplan &middot; Scale 1:100</span>
+        <span>Concept plan</span>
       </div>
 
       <svg

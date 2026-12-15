@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "./layout.css";
+@import "./studies.css";
+@import "./studio.css";
+@import "./inside.css";
 
 @theme {
   --color-forest: #173f30;

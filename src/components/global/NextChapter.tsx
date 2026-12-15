@@ -7,8 +7,8 @@ import { Eyebrow } from "@/components/primitives/Eyebrow";
 import { LineIcon } from "@/components/primitives/LineIcon";
 import { NEXT_CHAPTER_MAP } from "@/lib/siteConfig";
 import { SplitHeading } from "@/motion/components/SplitHeading";
-import { registerGsap } from "@/motion/registerGsap";
-import { EASE, MOTION_CONFIG } from "@/motion/tokens";
+import { ensureScrollTrigger } from "@/motion/registerGsap";
+import { EASE, STUDIO } from "@/motion/tokens";
 import { TransitionLink } from "@/motion/transitions/TransitionLink";
 
 interface NextChapterProps {
@@ -27,43 +27,38 @@ export function NextChapter({ currentPath, eyebrow, title, href }: NextChapterPr
   const resolvedTitle = title ?? mapped?.title ?? "Let's Create Something Exceptional.";
 
   useGSAP(
-    () => {
-      registerGsap();
+    (_, safe) => {
       const el = blockRef.current;
-      if (!el) return;
-
+      if (!el || !safe || document.documentElement.matches(".motion-lite,.motion-failed"))
+        return;
+      let disposed = false;
       const mm = gsap.matchMedia();
-      mm.add(
-        {
-          reduced: MOTION_CONFIG.reducedMotionQuery,
-          motion: "(prefers-reduced-motion: no-preference)",
-        },
-        (ctx) => {
-          const { reduced } = ctx.conditions as { reduced: boolean };
-          if (reduced) {
-            gsap.set(el, { clipPath: "inset(0% 0% 0% 0%)" });
-            return;
-          }
-
+      const init = safe(() => {
+        mm.add(STUDIO.motion, () => {
           gsap.fromTo(
             el,
-            { clipPath: "inset(8% 8% 8% 8%)" },
+            { clipPath: STUDIO.chapterInset },
             {
-              clipPath: "inset(0% 0% 0% 0%)",
+              clipPath: STUDIO.viewTo,
               ease: EASE.scrub,
               scrollTrigger: {
                 trigger: el,
-                start: "top 95%",
-                end: "top 40%",
+                start: STUDIO.chapterStart,
+                end: STUDIO.chapterEnd,
                 scrub: true,
                 invalidateOnRefresh: true,
               },
             },
           );
-        },
-      );
-
-      return () => mm.revert();
+        });
+      });
+      void ensureScrollTrigger().then(() => {
+        if (!disposed) init();
+      });
+      return () => {
+        disposed = true;
+        mm.revert();
+      };
     },
     { scope: blockRef },
   );

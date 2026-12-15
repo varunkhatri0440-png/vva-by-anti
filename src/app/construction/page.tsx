@@ -10,23 +10,21 @@ import { PlaceholderImage } from "@/components/primitives/PlaceholderImage";
 import { PrimaryButton } from "@/components/primitives/PrimaryButton";
 import { Section } from "@/components/primitives/Section";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
-import { TextLink } from "@/components/primitives/TextLink";
+import { DivisionIndex } from "@/components/sections/DivisionIndex";
 import { ServiceFaqAccordion } from "@/components/sections/ServiceFaqAccordion";
-import { getDivisionSubpages, SERVICE_HUBS } from "@/lib/data/services";
+import { SERVICE_HUBS } from "@/lib/data/services";
 import { buildFaqSchema, buildServiceSchema } from "@/lib/schema";
 import { buildPageMetadata } from "@/lib/seo";
 import type { PinStepItem } from "@/motion/components/PinSection";
 import { ImageReveal } from "@/motion/components/ImageReveal";
 import { Reveal } from "@/motion/components/Reveal";
 import { SplitHeading } from "@/motion/components/SplitHeading";
-import { TransitionLink } from "@/motion/transitions/TransitionLink";
 
 const PinSection = dynamic(() =>
   import("@/motion/components/PinSection").then((mod) => mod.PinSection),
 );
 
 const hub = SERVICE_HUBS.construction;
-const subpages = getDivisionSubpages("construction");
 
 const CONSTRUCTION_STAGES: readonly PinStepItem[] = [
   {
@@ -88,7 +86,7 @@ export default function ConstructionPage() {
 
         <div className="mt-8 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <Eyebrow withRule>{hub.eyebrow}</Eyebrow>
+            <Eyebrow withRule>Division {hub.number}</Eyebrow>
             <SplitHeading
               as="h1"
               id="hero-heading"
@@ -115,7 +113,9 @@ export default function ConstructionPage() {
                 ctaLocation="construction_hub_hero"
                 pageName="construction"
               />
-              <TextLink href="/projects" label="Our Projects" />
+              <a className="quiet-link" href="#construction-services">
+                Explore Services &darr;
+              </a>
             </Reveal>
           </div>
 
@@ -133,10 +133,7 @@ export default function ConstructionPage() {
             <SectionHeading eyebrow="Execution Governance">
               Zero Shortcuts. <em className="font-light italic">Honest Reporting.</em>
             </SectionHeading>
-            <DraftNotice area="Construction scope overview" className="mt-6">
-              No synthetic site durations or fixed price claims are published here; formal
-              BOQs follow approved working drawings and site surveys.
-            </DraftNotice>
+            <DraftNotice area="Construction scope overview" className="mt-6" />
           </div>
 
           <div className="lg:col-span-7">
@@ -177,41 +174,13 @@ export default function ConstructionPage() {
         />
       </Section>
 
-      <Section surface="white" id="construction-services">
-        <SectionHeading eyebrow="Capabilities">
-          Seven Execution <em className="font-light italic">Specialisations.</em>
-        </SectionHeading>
-
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {subpages.map((item, idx) => (
-            <TransitionLink
-              key={item.slug}
-              href={`/construction/${item.slug}`}
-              data-cursor="explore"
-              className="group border-forest/20 bg-beige/40 hover:border-forest focus-visible:outline-forest flex flex-col justify-between border p-7 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
-              <div>
-                <span className="text-forest/80 font-serif text-sm tracking-[0.2em]">
-                  {String(idx + 1).padStart(2, "0")}
-                </span>
-                <h3 className="text-h3 mt-3 font-serif font-light">{item.title}</h3>
-                <p className="text-forest/80 mt-3 text-sm leading-relaxed">
-                  {item.subtitle}
-                </p>
-              </div>
-              <span className="text-forest mt-6 inline-block text-xs tracking-[0.16em] uppercase group-hover:underline">
-                View Scope &rarr;
-              </span>
-            </TransitionLink>
-          ))}
-        </div>
-      </Section>
+      <DivisionIndex id="construction" />
 
       <Section surface="beige" id="construction-faq">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <SectionHeading eyebrow="Questions">
-              Execution <em className="font-light italic">Clarity.</em>
+            <SectionHeading eyebrow={hub.title}>
+              Frequently Asked <em>Questions</em>
             </SectionHeading>
           </div>
           <div className="lg:col-span-8">
@@ -220,7 +189,12 @@ export default function ConstructionPage() {
         </div>
       </Section>
 
-      <NextChapter currentPath="/construction" />
+      <NextChapter
+        currentPath="/construction"
+        eyebrow="Our Process"
+        title="From Brief to Built Reality."
+        href="/process"
+      />
     </PageShell>
   );
 }

@@ -14,7 +14,6 @@ import { SectionHeading } from "@/components/primitives/SectionHeading";
 import { getTeamMembers } from "@/lib/cms/repository";
 import { ABOUT_COPY } from "@/lib/data/about";
 import { BRAND_FACTS, SERVICE_DIVISIONS } from "@/lib/siteConfig";
-import { ImageReveal } from "@/motion/components/ImageReveal";
 import { RevealBatch } from "@/motion/components/RevealBatch";
 import { SplitHeading } from "@/motion/components/SplitHeading";
 import { TransitionLink } from "@/motion/transitions/TransitionLink";
@@ -43,41 +42,30 @@ export default async function AboutPage() {
           ]}
         />
 
-        <div className="mt-8 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-6">
-            <Eyebrow withRule>{ABOUT_COPY.eyebrow}</Eyebrow>
-            <SplitHeading
-              as="h1"
-              id="hero-heading"
-              tabIndex={-1}
-              trigger="ready"
-              className="text-h1 mt-5 font-serif leading-[1.04] font-light outline-none"
-            >
-              {ABOUT_COPY.headingLead}
-              <em className="font-light italic">{ABOUT_COPY.headingItalic}</em>
-            </SplitHeading>
-            <p className="text-forest/85 text-body mt-6 max-w-[58ch] leading-relaxed">
-              {BRAND_FACTS.brandLine}
-            </p>
-            <DraftNotice area="About studio narrative" className="mt-6">
-              Company heritage dates, principal credentials, and studio statistics remain
-              omitted until VVA confirms verified records.
-            </DraftNotice>
-            <div className="mt-8">
-              <PrimaryButton
-                label="Book a Private Consultation"
-                href="/contact"
-                analyticsEvent="book_consultation_click"
-                ctaLocation="about_hero"
-                pageName="about"
-              />
-            </div>
-          </div>
-
-          <div className="lg:col-span-6">
-            <ImageReveal trigger="ready" heroScale className="w-full">
-              <PlaceholderImage aspect="3:2" slot="about-studio-hero" />
-            </ImageReveal>
+        <div className="about-intro">
+          <Eyebrow>{ABOUT_COPY.eyebrow}</Eyebrow>
+          <SplitHeading
+            as="h1"
+            id="hero-heading"
+            tabIndex={-1}
+            trigger="ready"
+            className="text-h1 mt-5 font-serif leading-[1.04] font-light outline-none"
+          >
+            {ABOUT_COPY.headingLead}
+            <em className="font-light italic">{ABOUT_COPY.headingItalic}</em>
+          </SplitHeading>
+          <p className="text-forest/85 text-body mt-6 max-w-[58ch] leading-relaxed">
+            {BRAND_FACTS.brandLine}
+          </p>
+          <DraftNotice area="About studio narrative" className="mt-6" />
+          <div className="mt-8">
+            <PrimaryButton
+              label="Book a Private Consultation"
+              href="/contact"
+              analyticsEvent="book_consultation_click"
+              ctaLocation="about_hero"
+              pageName="about"
+            />
           </div>
         </div>
       </Section>
@@ -154,36 +142,12 @@ export default async function AboutPage() {
         </div>
       </Section>
 
-      <Section surface="beige" id="about-leadership">
-        <SectionHeading eyebrow="Leadership &amp; Team">
-          Principals &amp; <em className="font-light italic">Practice Leads.</em>
-        </SectionHeading>
+      {teamMembers.length > 0 && (
+        <Section surface="beige" id="about-leadership">
+          <SectionHeading eyebrow="Leadership &amp; Team">
+            Principals &amp; <em className="font-light italic">Practice Leads.</em>
+          </SectionHeading>
 
-        {teamMembers.length === 0 ? (
-          <>
-            <DraftNotice area="Studio leadership" className="mt-6">
-              Leadership portrait and biography slots await verified names, titles, and
-              studio photography from VVA.
-            </DraftNotice>
-            <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
-              {["01", "02", "03"].map((num) => (
-                <div key={num} className="space-y-4">
-                  <PlaceholderImage
-                    aspect="4:5"
-                    slot={`about-team-portrait-${num}`}
-                    label="Team portrait slot"
-                  />
-                  <div className="border-forest/20 border-t pt-3">
-                    <p className="font-serif text-xl font-light">Leadership Slot {num}</p>
-                    <p className="text-forest/80 mt-1 text-xs tracking-[0.14em] uppercase">
-                      Awaiting verified profile
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </>
-        ) : (
           <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
             {teamMembers.map((member) => (
               <div key={member.id} className="space-y-4">
@@ -215,8 +179,8 @@ export default async function AboutPage() {
               </div>
             ))}
           </div>
-        )}
-      </Section>
+        </Section>
+      )}
 
       <NextChapter currentPath="/about" />
     </PageShell>

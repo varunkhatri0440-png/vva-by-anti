@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const port = Number(process.env.VVA_TEST_PORT ?? 3000);
+const baseURL = `http://127.0.0.1:${port}`;
 const channel = process.env.CI ? undefined : "chrome";
 
 export default defineConfig({
@@ -8,7 +10,7 @@ export default defineConfig({
   fullyParallel: false,
   reporter: "list",
   use: {
-    baseURL: "http://127.0.0.1:3000",
+    baseURL,
     trace: "on-first-retry",
   },
   projects: [
@@ -30,8 +32,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "pnpm exec next start -p 3000",
-    url: "http://127.0.0.1:3000",
+    command: `pnpm exec next start -H 127.0.0.1 -p ${port}`,
+    url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },

@@ -17,7 +17,6 @@ export interface SharedFramePayload {
 let activeVariant: TransitionVariant = "default";
 let sharedFramePayload: SharedFramePayload | null = null;
 let menuCloseHandler: (() => void) | null = null;
-let popstateFlag = false;
 
 const ROUTE_TITLES: Record<string, string> = {
   "/": "VVA Interiors & Architects",
@@ -68,38 +67,12 @@ export function runMenuResetIfRegistered(): void {
   menuCloseHandler?.();
 }
 
-export function markPopstate(): void {
-  popstateFlag = true;
-}
-
-export function consumePopstate(): boolean {
-  const wasPopstate = popstateFlag;
-  popstateFlag = false;
-  return wasPopstate;
-}
-
-export function isContactRoute(to?: string): boolean {
-  if (!to) return false;
-  const cleanPath = to.split("?")[0]?.split("#")[0] ?? "";
-  return cleanPath === "/contact" || cleanPath.startsWith("/contact/");
-}
-
-export function isDivisionRoute(to?: string): boolean {
-  if (!to) return false;
-  const cleanPath = to.split("?")[0]?.split("#")[0] ?? "";
-  return (
-    cleanPath.startsWith("/interior-design") ||
-    cleanPath.startsWith("/architecture") ||
-    cleanPath.startsWith("/construction")
-  );
-}
-
 export function eyebrowForRoute(to?: string): string {
   if (!to) return "VVA Interiors & Architects";
   const cleanPath = to.split("?")[0]?.split("#")[0] ?? "";
-  if (cleanPath.startsWith("/interior-design")) return "Division 01 · Interior Design";
-  if (cleanPath.startsWith("/architecture")) return "Division 02 · Architecture";
-  if (cleanPath.startsWith("/construction")) return "Division 03 · Construction";
+  if (cleanPath.startsWith("/interior-design")) return "Division 01";
+  if (cleanPath.startsWith("/architecture")) return "Division 02";
+  if (cleanPath.startsWith("/construction")) return "Division 03";
   if (cleanPath.startsWith("/contact")) return "Private Consultation";
   if (cleanPath.startsWith("/projects")) return "Selected Portfolio";
   if (cleanPath.startsWith("/process")) return "Studio Methodology";

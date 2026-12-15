@@ -10,22 +10,20 @@ import { PlaceholderImage } from "@/components/primitives/PlaceholderImage";
 import { PrimaryButton } from "@/components/primitives/PrimaryButton";
 import { Section } from "@/components/primitives/Section";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
-import { TextLink } from "@/components/primitives/TextLink";
+import { DivisionIndex } from "@/components/sections/DivisionIndex";
 import { ServiceFaqAccordion } from "@/components/sections/ServiceFaqAccordion";
-import { getDivisionSubpages, SERVICE_HUBS } from "@/lib/data/services";
+import { SERVICE_HUBS } from "@/lib/data/services";
 import { buildFaqSchema, buildServiceSchema } from "@/lib/schema";
 import { buildPageMetadata } from "@/lib/seo";
 import { ImageReveal } from "@/motion/components/ImageReveal";
 import { Reveal } from "@/motion/components/Reveal";
 import { SplitHeading } from "@/motion/components/SplitHeading";
-import { TransitionLink } from "@/motion/transitions/TransitionLink";
 
 const BlueprintDraw = dynamic(() =>
   import("@/motion/components/BlueprintDraw").then((mod) => mod.BlueprintDraw),
 );
 
 const hub = SERVICE_HUBS.architecture;
-const subpages = getDivisionSubpages("architecture");
 
 export const metadata: Metadata = buildPageMetadata({
   title: hub.title,
@@ -56,7 +54,7 @@ export default function ArchitecturePage() {
         <div className="mt-8 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <Eyebrow surface="forest" withRule>
-              {hub.eyebrow}
+              Division {hub.number}
             </Eyebrow>
             <SplitHeading
               as="h1"
@@ -85,7 +83,9 @@ export default function ArchitecturePage() {
                 ctaLocation="architecture_hub_hero"
                 pageName="architecture"
               />
-              <TextLink href="/projects" label="Our Projects" surface="forest" />
+              <a className="quiet-link" href="#architecture-services">
+                Explore Services &darr;
+              </a>
             </Reveal>
           </div>
 
@@ -133,56 +133,24 @@ export default function ArchitecturePage() {
               Architectural Plan <em className="font-light italic">Resolution.</em>
             </SectionHeading>
           </div>
-          <p className="text-forest/80 text-sm leading-relaxed lg:col-span-5">
-            Vector technical lines trace structural bays and courtyard voids before
-            resolving smoothly into finished built imagery.
-          </p>
         </div>
 
         <div className="mt-10">
           <BlueprintDraw
             slot="architecture-plan-to-photo"
             aspect="16:9"
-            resolveIntoPhoto
+            resolveIntoPhoto={false}
           />
         </div>
       </Section>
 
-      <Section surface="beige" id="architecture-services">
-        <SectionHeading eyebrow="Capabilities">
-          Seven Architectural <em className="font-light italic">Disciplines.</em>
-        </SectionHeading>
-
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {subpages.map((item, idx) => (
-            <TransitionLink
-              key={item.slug}
-              href={`/architecture/${item.slug}`}
-              data-cursor="explore"
-              className="group border-forest/20 hover:border-forest focus-visible:outline-forest flex flex-col justify-between border bg-white/75 p-7 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
-              <div>
-                <span className="text-forest/80 font-serif text-sm tracking-[0.2em]">
-                  {String(idx + 1).padStart(2, "0")}
-                </span>
-                <h3 className="text-h3 mt-3 font-serif font-light">{item.title}</h3>
-                <p className="text-forest/80 mt-3 text-sm leading-relaxed">
-                  {item.subtitle}
-                </p>
-              </div>
-              <span className="text-forest mt-6 inline-block text-xs tracking-[0.16em] uppercase group-hover:underline">
-                Explore Discipline &rarr;
-              </span>
-            </TransitionLink>
-          ))}
-        </div>
-      </Section>
+      <DivisionIndex id="architecture" />
 
       <Section surface="white" id="architecture-faq">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <SectionHeading eyebrow="Questions">
-              Planning <em className="font-light italic">Clarity.</em>
+            <SectionHeading eyebrow={hub.title}>
+              Frequently Asked <em>Questions</em>
             </SectionHeading>
           </div>
           <div className="lg:col-span-8">

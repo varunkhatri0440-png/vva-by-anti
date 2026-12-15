@@ -44,16 +44,15 @@ test.describe("Phase 1: Foundation", () => {
     expect(flags.lenisActive).toBe("true");
     expect(flags.overflowX).toBe(false);
 
-    // Core brand & placeholder elements
+    // Brand and the server-rendered architectural drawing
     const h1 = page.getByRole("heading", { level: 1, name: /Spaces That Inspire/i });
     await expect(h1).toBeVisible();
     const h1Size = await h1.evaluate((el) =>
       Number.parseFloat(getComputedStyle(el).fontSize),
     );
     expect(h1Size).toBeGreaterThanOrEqual(44);
-    await expect(
-      page.locator('main [data-placeholder="vva-image"]').first(),
-    ).toContainText("Replace with VVA project image");
+    await expect(page.locator(".residence [data-level]")).toHaveCount(3);
+    await expect(page.locator("main img")).toHaveCount(0);
 
     // Scroll down with wheel/mouse and verify ScrollTrigger progress updates in sync
     const probe = page.locator("[data-scroll-probe]");
@@ -136,12 +135,9 @@ test.describe("Phase 1: Foundation", () => {
         .getByText(/Design Beyond Spaces/i)
         .first(),
     ).toBeVisible();
-    await expect(
-      page
-        .locator("main")
-        .getByText(/Replace with VVA project image/i)
-        .first(),
-    ).toBeVisible();
+    await expect(page.locator(".residence")).toBeVisible();
+    await expect(page.locator(".model-switch")).toBeHidden();
+    await expect(page.locator(".division-track article")).toHaveCount(3);
 
     await context.close();
   });

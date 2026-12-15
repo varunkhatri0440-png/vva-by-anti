@@ -1,0 +1,138 @@
+/* The openings, treads and cast shadows use only the four brand colours. */
+.study {
+  --pine: var(--color-forest);
+  --stone: var(--color-beige);
+  --light: color-mix(in srgb, var(--stone) 45%, white);
+  --brass: var(--color-gold);
+  --shade: color-mix(in srgb, var(--pine) 76%, var(--brass));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  background: var(--pine);
+  container-type: inline-size;
+}
+.study-field,
+.study-depth,
+.study-stairs {
+  position: absolute;
+  inset: 0;
+}
+.study-field {
+  background: linear-gradient(119deg, var(--shade), var(--pine) 63%);
+}
+.study-depth {
+  bottom: 23%;
+  top: 7%;
+}
+.study-depth i {
+  --edge: calc(8% + var(--i) * 6.55%);
+  position: absolute;
+  inset: calc(1% + var(--i) * 10.3%) var(--edge) 0;
+  border-radius: 100cqw 100cqw 0 0;
+  background: linear-gradient(
+    112deg,
+    color-mix(in srgb, var(--pine) calc(80% - var(--i) * 14%), var(--stone)),
+    var(--pine) 95%
+  );
+  box-shadow:
+    inset 1px 1px color-mix(in srgb, var(--stone) 36%, transparent),
+    0 0 3cqw color-mix(in srgb, var(--pine) 50%, transparent);
+}
+.study-depth i:last-of-type {
+  background: linear-gradient(var(--light), var(--stone));
+}
+.study-sun {
+  position: absolute;
+  top: 65%;
+  left: 45%;
+  width: 10%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--brass);
+}
+.study-stairs {
+  top: 77%;
+  background: linear-gradient(110deg, var(--pine), var(--shade));
+}
+.study-stairs b {
+  position: absolute;
+  inset: calc(var(--i) * 12.5%) calc(40.75% - var(--i) * 4.6%) auto;
+  height: 12.8%;
+  background:
+    linear-gradient(to bottom, var(--light) 0 19%, transparent 20%),
+    linear-gradient(112deg, var(--brass), var(--stone) 80%);
+}
+.study-field::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 0 100%, 100% 100%, 100% 99%);
+  background: color-mix(in srgb, var(--pine) 23%, transparent);
+}
+.study[data-study="interior"] .study-field,
+.study[data-study="sun"] .study-field {
+  background: linear-gradient(125deg, var(--light), var(--brass));
+}
+.study[data-study="interior"] .study-depth i {
+  border-radius: 100cqw 100cqw 0 0;
+  background: linear-gradient(117deg, var(--light), var(--brass));
+  box-shadow: -1.2cqw 0 3cqw color-mix(in srgb, var(--brass) 90%, transparent);
+}
+.study[data-study="interior"] .study-depth i:last-of-type {
+  background: var(--pine);
+}
+.study[data-study="interior"] .study-stairs {
+  background: var(--stone);
+}
+.study[data-study="elevation"] .study-depth i {
+  border-radius: 0;
+  border: 1px solid var(--brass);
+  transform: skewY(-8deg);
+}
+.study[data-study="elevation"] .study-depth {
+  top: 14%;
+}
+.study[data-study="elevation"] .study-stairs b {
+  inset-inline: calc(40.75% - var(--i) * 3%) 0;
+}
+.study[data-study="structure"] .study-depth i {
+  border-radius: 0;
+  inset: calc(76% - var(--i) * 12%) 0 0 calc(6% + var(--i) * 14%);
+  background: linear-gradient(90deg, var(--stone) 0 13%, var(--brass) 13%, var(--light));
+  box-shadow: none;
+}
+.study[data-study="structure"] .study-depth {
+  bottom: 0;
+}
+.study[data-study="structure"] .study-stairs {
+  display: none;
+}
+.study[data-study="structure"] .study-sun {
+  top: 18%;
+  left: 18%;
+  width: 20%;
+}
+.study[data-study="sun"] .study-depth i {
+  border-radius: 100%;
+  inset: calc(4% + var(--i) * 8%) auto auto calc(12% + var(--i) * 6%);
+  width: 48%;
+  aspect-ratio: 1;
+  background: var(--stone);
+}
+.study[data-study="sun"] .study-sun {
+  width: 22%;
+  top: 20%;
+  left: 65%;
+}
+.study[data-study="sun"] .study-stairs b {
+  inset-inline: calc(var(--i) * 5%) 0;
+}
+.study[data-slot="interior-before-condition"] .study-depth i {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--pine);
+}
+.study[data-slot="interior-before-condition"] .study-stairs b {
+  background: transparent;
+  border: 1px solid var(--pine);
+}

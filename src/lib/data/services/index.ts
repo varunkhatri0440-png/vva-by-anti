@@ -32,10 +32,10 @@ export const SERVICE_HUBS: Record<ServiceDivisionId, ServiceHubRecord> = {
     id: "interior-design",
     number: divInterior.number,
     title: divInterior.label,
-    eyebrow: "Division 01 · Interior Design",
+    eyebrow: "Division 01 / Interior Design",
     summary: divInterior.summary,
     approachNote:
-      "Every interior commission pairs spatial flow and custom millwork architecture with sensory warmth—resolved down to hinge sightlines and dimming scenes.",
+      "Every interior commission pairs spatial flow and custom millwork architecture with sensory warmth-resolved down to hinge sightlines and dimming scenes.",
     scopePoints: [
       "Measured space planning and circulation ergonomics across every room",
       "Bespoke cabinetry, wardrobe partitioning, and monolithic kitchen design",
@@ -59,7 +59,7 @@ export const SERVICE_HUBS: Record<ServiceDivisionId, ServiceHubRecord> = {
     id: "architecture",
     number: divArchitecture.number,
     title: divArchitecture.label,
-    eyebrow: "Division 02 · Architecture",
+    eyebrow: "Division 02 / Architecture",
     summary: divArchitecture.summary,
     approachNote:
       "We shape built form around Indian daylight, monsoon weathering, privacy gradients, and honest tectonic structure.",
@@ -86,7 +86,7 @@ export const SERVICE_HUBS: Record<ServiceDivisionId, ServiceHubRecord> = {
     id: "construction",
     number: divConstruction.number,
     title: divConstruction.label,
-    eyebrow: "Division 03 · Construction",
+    eyebrow: "Division 03 / Construction",
     summary: divConstruction.summary,
     approachNote:
       "Disciplined structural supervision, documented stage checklists, and clear bill governance bridge paper design into built permanence.",

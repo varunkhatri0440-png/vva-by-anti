@@ -6,6 +6,8 @@ import { GlobalChrome } from "@/components/global/GlobalChrome";
 import { SkipLink } from "@/components/global/SkipLink";
 import { getSiteUrl } from "@/lib/seo";
 import { SmoothScroll } from "@/motion/SmoothScroll";
+import { getSiteSettings } from "@/lib/cms/repository";
+import { DUR, STUDIO } from "@/motion/tokens";
 import { BlueprintIntro } from "@/motion/transitions/BlueprintIntro";
 import { TransitionOverlay } from "@/motion/transitions/TransitionOverlay";
 import { TransitionProvider } from "@/motion/transitions/TransitionProvider";
@@ -95,18 +97,19 @@ const MOTION_BOOTSTRAP_SCRIPT = `
       if (root.dataset.motionReady !== "true") {
         root.classList.add("motion-failed");
       }
-    }, 4000);
+    }, ${DUR.failsafeMs});
   } catch (e) {
     root.classList.add("motion-failed");
   }
 })();
 `;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const settings = await getSiteSettings();
   const gtmId = process.env.NEXT_PUBLIC_GTM_ID?.trim();
   const validGtmId = gtmId && /^GTM-[A-Z0-9]+$/i.test(gtmId) ? gtmId : undefined;
 
@@ -135,7 +138,17 @@ export default function RootLayout({
           `}</style>
         </noscript>
       </head>
-      <body className="text-forest bg-white font-sans antialiased">
+      <body
+        style={
+          {
+            "--ease-studio": STUDIO.easeCss,
+            "--duration-ui": DUR.ui + "s",
+            "--duration-reveal": DUR.reveal + "s",
+            "--nudge": STUDIO.nudge + "px",
+          } as React.CSSProperties
+        }
+        className="text-forest bg-white font-sans antialiased"
+      >
         {validGtmId ? (
           <Script id="vva-gtm" strategy="afterInteractive">
             {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${validGtmId}');`}
@@ -143,7 +156,11 @@ export default function RootLayout({
         ) : null}
         <TransitionProvider>
           <SkipLink />
-          <GlobalChrome />
+          <GlobalChrome
+            phone={settings?.phone}
+            whatsapp={settings?.whatsappUrl}
+            requestConsent={Boolean(validGtmId)}
+          />
           <SmoothScroll>{children}</SmoothScroll>
           <Footer />
           <BlueprintIntro />

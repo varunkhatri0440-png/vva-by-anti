@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/global/Breadcrumbs";
-import { NextChapter } from "@/components/global/NextChapter";
+import { ProjectFinder } from "@/components/sections/ProjectFinder";
+import { DraftNotice } from "@/components/primitives/DraftNotice";
 import { Eyebrow } from "@/components/primitives/Eyebrow";
 import { PageShell } from "@/components/primitives/PageShell";
 import { PrimaryButton } from "@/components/primitives/PrimaryButton";
@@ -45,16 +46,23 @@ export default async function ProjectsPage() {
             </SplitHeading>
           </div>
           <div className="lg:col-span-5">
-            <p className="text-forest/85 text-body leading-relaxed">
-              Explore our residential, commercial, architectural and construction projects
-              through thoughtfully presented project stories and galleries.
-            </p>
+            {projects.length ? (
+              <p className="text-forest/85 text-body leading-relaxed">
+                Explore our residential, commercial, architectural and construction
+                projects through thoughtfully presented project stories and galleries.
+              </p>
+            ) : (
+              <DraftNotice area="Project portfolio">
+                No project stories are published yet. Explore services for your project
+                below.
+              </DraftNotice>
+            )}
           </div>
         </div>
       </Section>
 
       <Section surface="beige" id="projects-directory">
-        <ProjectsFilterGrid projects={projects} />
+        {projects.length ? <ProjectsFilterGrid projects={projects} /> : <ProjectFinder />}
 
         <div className="border-forest/20 mt-14 flex flex-wrap items-center justify-between gap-6 border-t pt-10">
           <p className="text-forest/80 max-w-lg text-sm leading-relaxed">
@@ -70,8 +78,6 @@ export default async function ProjectsPage() {
           />
         </div>
       </Section>
-
-      <NextChapter currentPath="/projects" />
     </PageShell>
   );
 }
