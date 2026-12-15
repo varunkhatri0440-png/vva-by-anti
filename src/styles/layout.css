@@ -40,16 +40,73 @@ main :is(button, a).h-14 {
   border-bottom: 1px solid var(--color-beige);
 }
 .division-track h3 {
-  font-size: clamp(2.35rem, 5vw, 5rem);
-  margin-top: 1rem;
+  font-size: clamp(2.35rem, 5vw, 4.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  margin-top: 1.1rem;
 }
-.division-track h3 span {
-  font: 400 0.5em var(--font-sans);
+.division-headline {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+.division-arrow {
+  width: 0.48em;
+  height: 0.48em;
+  color: var(--deep);
+  transition: transform var(--duration-ui) var(--ease-studio);
+}
+.division-headline:hover .division-arrow {
+  transform: translate(var(--nudge), calc(-1 * var(--nudge)));
+}
+.division-summary {
+  margin-top: 1rem;
+  max-width: 44ch;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--deep);
+}
+.division-sublinks {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  max-width: 28rem;
+}
+.division-sublinks li a {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding-block: 0.7rem;
+  font-size: 14px;
+  color: var(--color-forest);
+  border-bottom: 1px solid var(--rule);
+  transition: border-color var(--duration-ui) var(--ease-studio);
+}
+.division-sublinks li a span {
+  font: 500 10px/1 var(--font-sans);
+  letter-spacing: 0.14em;
+  color: var(--deep);
+}
+.division-sublinks li a svg {
+  margin-left: auto;
+  color: var(--deep);
+  transition: transform var(--duration-ui) var(--ease-studio);
+}
+.division-sublinks li a:hover {
+  border-color: var(--color-gold);
+}
+.division-sublinks li a:hover svg {
+  transform: translate(var(--nudge), calc(-1 * var(--nudge)));
+}
+.division-visual {
+  width: 100%;
+  display: grid;
+  place-items: center;
 }
 #services {
   padding-bottom: 0;
 }
 .skip-tour,
+.tour-header,
 .tour-tabs {
   display: none;
 }
@@ -91,9 +148,9 @@ main :is(button, a).h-14 {
   }
 }
 @media (min-width: 1024px) {
-  .division-track .study {
-    aspect-ratio: 1.1 !important;
-    max-height: 56svh;
+  .division-track .residence {
+    width: 100%;
+    max-height: 50svh;
   }
   #construction-hero .study {
     aspect-ratio: 0.96 !important;
@@ -109,10 +166,23 @@ main :is(button, a).h-14 {
   html.js-motion:not(.motion-lite, .motion-failed) .skip-tour {
     display: inline-block;
   }
+  .division-tour[data-pinned] .tour-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 0.35rem;
+  }
+  .tour-counter {
+    font: 500 11px/1.4 var(--font-sans);
+    letter-spacing: 0.16em;
+    color: var(--deep);
+  }
   .division-tour[data-pinned] .tour-tabs {
     display: flex;
     gap: 2rem;
-    font-size: 0.85rem;
+    font-size: 14px;
   }
   .tour-tabs button {
     min-height: 44px;

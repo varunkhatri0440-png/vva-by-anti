@@ -8,39 +8,50 @@ import {
   type Point3,
 } from "./projection";
 
-const { brass } = STUDY_INK;
+const { brass, forest, paper, sand, shade } = STUDY_INK;
 const darkWall = "color-mix(in srgb, white 12%, var(--color-forest))";
 const midWall = "color-mix(in srgb, white 22%, var(--color-forest))";
 const roofWash = "color-mix(in srgb, white 18%, var(--color-forest))";
 const ivory = "rgba(255,255,255,0.9)";
 
-/** Axonometric residence massing & site datum calibrated for deep Forest (#173F30) hero ground. */
-export function ArchitectureDatumStudy({ className = "" }: { className?: string }) {
+/** Axonometric residence massing & site datum supporting Forest or light paper grounds. */
+export function ArchitectureDatumStudy({
+  className = "",
+  tone = "forest",
+}: {
+  className?: string;
+  tone?: "forest" | "light";
+}) {
+  const strokeMain = tone === "light" ? forest : ivory;
+  const wallDark = tone === "light" ? shade : darkWall;
+  const wallMid = tone === "light" ? sand : midWall;
+  const wallRoof = tone === "light" ? paper : roofWash;
+
   const iso = (pt: Point3) => isoProject(pt, 435, 362);
   const plinth = isoVolume(-170, -40, -140, 340, 26, 270, {
-    top: roofWash,
-    left: darkWall,
-    right: midWall,
+    top: wallRoof,
+    left: wallDark,
+    right: wallMid,
   });
   const lowerBlock = isoVolume(-135, -14, -105, 195, 118, 200, {
-    top: roofWash,
-    left: darkWall,
-    right: midWall,
+    top: wallRoof,
+    left: wallDark,
+    right: wallMid,
   });
   const studioWing = isoVolume(60, -14, -75, 100, 96, 130, {
-    top: roofWash,
-    left: midWall,
-    right: darkWall,
+    top: wallRoof,
+    left: wallMid,
+    right: wallDark,
   });
   const upperSuite = isoVolume(-108, 104, -85, 175, 102, 165, {
-    top: roofWash,
-    left: darkWall,
-    right: midWall,
+    top: wallRoof,
+    left: wallDark,
+    right: wallMid,
   });
   const roofCanopy = isoVolume(-150, 206, -120, 268, 20, 232, {
-    top: midWall,
-    left: darkWall,
-    right: roofWash,
+    top: wallMid,
+    left: wallDark,
+    right: wallRoof,
   });
 
   return (
@@ -49,8 +60,8 @@ export function ArchitectureDatumStudy({ className = "" }: { className?: string 
       className={`residence ${className}`}
       viewBox="0 0 860 620"
       fill="none"
-      stroke={ivory}
-      strokeWidth="1.1"
+      stroke={strokeMain}
+      strokeWidth={tone === "light" ? "1.15" : "1.1"}
       strokeLinejoin="round"
       aria-hidden="true"
     >
@@ -111,9 +122,9 @@ export function ArchitectureDatumStudy({ className = "" }: { className?: string 
 
       {/* Volume 1: Site Courtyard Plinth & Stepped Entry */}
       <g data-study-layer="true" data-dy="18" style={{ "--dy": "18px" } as CSSProperties}>
-        <path fill={plinth.topD ? roofWash : "none"} d={plinth.topD} />
-        <path fill={darkWall} d={plinth.leftD} />
-        <path fill={midWall} d={plinth.rightD} />
+        <path fill={plinth.topD ? wallRoof : "none"} d={plinth.topD} />
+        <path fill={wallDark} d={plinth.leftD} />
+        <path fill={wallMid} d={plinth.rightD} />
         {/* Reflecting court water outline */}
         <path
           stroke={brass}
@@ -133,12 +144,12 @@ export function ArchitectureDatumStudy({ className = "" }: { className?: string 
 
       {/* Volume 2: Ground Pavilion & Wing */}
       <g data-study-layer="true" data-dy="4" style={{ "--dy": "4px" } as CSSProperties}>
-        <path fill={roofWash} d={lowerBlock.topD} />
-        <path fill={darkWall} d={lowerBlock.leftD} />
-        <path fill={midWall} d={lowerBlock.rightD} />
-        <path fill={roofWash} d={studioWing.topD} />
-        <path fill={darkWall} d={studioWing.leftD} />
-        <path fill={midWall} d={studioWing.rightD} />
+        <path fill={wallRoof} d={lowerBlock.topD} />
+        <path fill={wallDark} d={lowerBlock.leftD} />
+        <path fill={wallMid} d={lowerBlock.rightD} />
+        <path fill={wallRoof} d={studioWing.topD} />
+        <path fill={wallDark} d={studioWing.leftD} />
+        <path fill={wallMid} d={studioWing.rightD} />
         {/* Verandah colonnade mullions */}
         <path
           stroke={brass}
@@ -154,11 +165,11 @@ export function ArchitectureDatumStudy({ className = "" }: { className?: string 
           )}
         />
         {/* Upper recessed sleeping sanctuary */}
-        <path fill={roofWash} d={upperSuite.topD} />
-        <path fill={darkWall} d={upperSuite.leftD} />
-        <path fill={midWall} d={upperSuite.rightD} />
+        <path fill={wallRoof} d={upperSuite.topD} />
+        <path fill={wallDark} d={upperSuite.leftD} />
+        <path fill={wallMid} d={upperSuite.rightD} />
         <path
-          stroke={ivory}
+          stroke={strokeMain}
           strokeWidth=".8"
           d={repeatSvg(5, (i) =>
             polyPath(
@@ -178,9 +189,9 @@ export function ArchitectureDatumStudy({ className = "" }: { className?: string 
         data-dy="-46"
         style={{ "--dy": "-46px" } as CSSProperties}
       >
-        <path fill={midWall} d={roofCanopy.topD} stroke={brass} strokeWidth="1.2" />
-        <path fill={darkWall} d={roofCanopy.leftD} />
-        <path fill={roofWash} d={roofCanopy.rightD} />
+        <path fill={wallMid} d={roofCanopy.topD} stroke={brass} strokeWidth="1.2" />
+        <path fill={wallDark} d={roofCanopy.leftD} />
+        <path fill={wallRoof} d={roofCanopy.rightD} />
         <path
           stroke={brass}
           strokeWidth="1.25"

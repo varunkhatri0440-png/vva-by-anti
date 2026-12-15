@@ -3,27 +3,52 @@
 import { useRef } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
+import { LineIcon } from "@/components/primitives/LineIcon";
+import { ArchitectureDatumStudy } from "@/components/studies/ArchitectureDatumStudy";
+import { ConstructionTectonicStudy } from "@/components/studies/ConstructionTectonicStudy";
+import { InteriorGalleryStudy } from "@/components/studies/InteriorGalleryStudy";
 import { SERVICE_DIVISIONS } from "@/lib/siteConfig";
-import { TransitionLink } from "@/motion/transitions/TransitionLink";
 import { scrollToTarget } from "@/motion/lenisStore";
 import { ensureScrollTrigger, scheduleScrollTriggerRefresh } from "@/motion/registerGsap";
-import { STUDIO, EASE } from "@/motion/tokens";
-import { PlaceholderImage } from "@/components/primitives/PlaceholderImage";
+import { EASE, STUDIO } from "@/motion/tokens";
+import { TransitionLink } from "@/motion/transitions/TransitionLink";
+
+const DIVISION_DISCIPLINES: Record<string, string> = {
+  "interior-design": "Spatial Craft",
+  architecture: "Masterplanning",
+  construction: "Site Engineering",
+};
+
+function DivisionIllustration({ id }: { id: string }) {
+  switch (id) {
+    case "architecture":
+      return <ArchitectureDatumStudy tone="light" />;
+    case "construction":
+      return <ConstructionTectonicStudy />;
+    case "interior-design":
+    default:
+      return <InteriorGalleryStudy />;
+  }
+}
 
 export function ServicesTriptych() {
   const root = useRef<HTMLDivElement>(null);
+
   useGSAP(
     (_, safe) => {
       const el = root.current;
       if (!el || !safe || document.documentElement.matches(".motion-lite,.motion-failed"))
         return;
+
       let disposed = false;
       const mm = gsap.matchMedia();
+
       const init = safe(() => {
         mm.add(STUDIO.pin, () => {
           const stage = el.querySelector<HTMLElement>(".division-stage")!;
           const track = el.querySelector<HTMLElement>(".division-track")!;
           const cards = Array.from(track.children) as HTMLElement[];
+
           el.dataset.pinned = "true";
           if (
             cards.some(
@@ -35,9 +60,12 @@ export function ServicesTriptych() {
             delete el.dataset.pinned;
             return;
           }
+
           const buttons = Array.from(
             el.querySelectorAll<HTMLButtonElement>(".tour-tabs button"),
           );
+          const counter = el.querySelector<HTMLElement>("[data-tour-counter]");
+
           const tl = gsap.timeline({
             defaults: { ease: EASE.scrub },
             scrollTrigger: {
@@ -51,22 +79,50 @@ export function ServicesTriptych() {
                 buttons.forEach((button, i) =>
                   button.setAttribute("aria-pressed", String(i === index)),
                 );
+                if (counter) {
+                  counter.textContent = `${String(index + 1).padStart(2, "0")} / 03`;
+                }
               },
             },
           });
+
           cards.slice(1).forEach((_, i) => {
+            const at = STUDIO.tourRest + i * (STUDIO.tourRest + STUDIO.tourTravel);
             tl.to(
               track,
-              { xPercent: -100 * (i + 1), duration: STUDIO.tourTravel, ease: EASE.inOut },
-              STUDIO.tourRest + i * (STUDIO.tourRest + STUDIO.tourTravel),
+              {
+                xPercent: -100 * (i + 1),
+                duration: STUDIO.tourTravel,
+                ease: EASE.inOut,
+              },
+              at,
             );
+
+            // Subtle architectural layer breathing inside each incoming 3D study
+            const layers = cards[i + 1]?.querySelectorAll<SVGElement>("[data-study-layer]");
+            if (layers && layers.length > 0) {
+              tl.fromTo(
+                layers,
+                { y: 14, opacity: 0.72 },
+                {
+                  y: 0,
+                  opacity: 1,
+                  duration: STUDIO.tourTravel,
+                  stagger: 0.06,
+                  ease: EASE.out,
+                },
+                at + 0.08,
+              );
+            }
           });
+
           tl.fromTo(
             el.querySelector(".division-meter"),
             { scaleX: 1 / cards.length },
             { scaleX: 1, duration: tl.duration() + STUDIO.tourRest },
             0,
           );
+
           const jump = (index: number, immediate: boolean) => {
             const st = tl.scrollTrigger!;
             scrollToTarget(
@@ -74,21 +130,26 @@ export function ServicesTriptych() {
               { immediate },
             );
           };
+
+          const choose = (event: MouseEvent) =>
+            jump(buttons.indexOf(event.currentTarget as HTMLButtonElement), false);
+
+          buttons.forEach((button) => button.addEventListener("click", choose));
+
+          const follow = (e: FocusEvent) => {
+            const index = cards.findIndex((card) => card.contains(e.target as Node));
+            if (index < 0 || !(e.target as Element).matches(":focus-visible")) return;
+            jump(index, true);
+          };
+
+          track.addEventListener("focusin", follow);
           scheduleScrollTriggerRefresh();
           if ("fonts" in document) {
             void document.fonts.ready.then(() => {
               if (!disposed) scheduleScrollTriggerRefresh();
             });
           }
-          const choose = (event: MouseEvent) =>
-            jump(buttons.indexOf(event.currentTarget as HTMLButtonElement), false);
-          buttons.forEach((button) => button.addEventListener("click", choose));
-          const follow = (e: FocusEvent) => {
-            const index = cards.findIndex((card) => card.contains(e.target as Node));
-            if (index < 0 || !(e.target as Element).matches(":focus-visible")) return;
-            jump(index, true);
-          };
-          track.addEventListener("focusin", follow);
+
           return () => {
             buttons.forEach((button) => button.removeEventListener("click", choose));
             track.removeEventListener("focusin", follow);
@@ -96,9 +157,11 @@ export function ServicesTriptych() {
           };
         });
       });
+
       void ensureScrollTrigger().then(() => {
         if (!disposed) init();
       });
+
       return () => {
         disposed = true;
         mm.revert();
@@ -106,44 +169,56 @@ export function ServicesTriptych() {
     },
     { scope: root },
   );
+
   return (
     <div ref={root} className="division-tour">
       <div className="division-stage">
-        <div className="tour-tabs" role="group" aria-label="Jump to a service">
-          {SERVICE_DIVISIONS.map((d, i) => (
-            <button type="button" key={d.id} aria-pressed={i === 0}>
-              {d.label}
-            </button>
-          ))}
+        <div className="tour-header">
+          <div className="tour-tabs" role="group" aria-label="Jump to a service">
+            {SERVICE_DIVISIONS.map((d, i) => (
+              <button type="button" key={d.id} aria-pressed={i === 0}>
+                {d.label}
+              </button>
+            ))}
+          </div>
+          <span className="tour-counter" data-tour-counter aria-hidden="true">
+            01 / 03
+          </span>
         </div>
+
         <div className="division-track">
           {SERVICE_DIVISIONS.map((d) => (
             <article key={d.id}>
-              <div>
-                <p className="kicker">{d.number} / 03</p>
+              <div className="division-copy">
+                <p className="kicker">
+                  {d.number} / 03 <i className="dot" />{" "}
+                  {DIVISION_DISCIPLINES[d.id] ?? "Practice"}
+                </p>
                 <h3>
-                  <TransitionLink href={d.href}>
-                    {d.label} <span aria-hidden="true">&#8599;</span>
+                  <TransitionLink href={d.href} className="division-headline">
+                    {d.label} <LineIcon name="arrow-up-right" className="division-arrow" />
                   </TransitionLink>
                 </h3>
-                <p className="mt-4 max-w-md">{d.summary}</p>
-                <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-sm">
-                  {d.subpages.slice(0, 3).map((s) => (
+                <p className="division-summary">{d.summary}</p>
+                <ul className="division-sublinks" aria-label={`${d.label} disciplines`}>
+                  {d.subpages.slice(0, 3).map((s, idx) => (
                     <li key={s.href}>
-                      <TransitionLink
-                        href={s.href}
-                        className="underline underline-offset-4"
-                      >
+                      <TransitionLink href={s.href}>
+                        <span>{String(idx + 1).padStart(2, "0")}</span>
                         {s.label}
+                        <LineIcon name="arrow-up-right" className="size-4" />
                       </TransitionLink>
                     </li>
                   ))}
                 </ul>
               </div>
-              <PlaceholderImage slot={`home-division-${d.id}`} aspect="3:2" />
+              <div className="division-visual">
+                <DivisionIllustration id={d.id} />
+              </div>
             </article>
           ))}
         </div>
+
         <div className="division-rail" aria-hidden="true">
           <div className="division-meter" />
         </div>
