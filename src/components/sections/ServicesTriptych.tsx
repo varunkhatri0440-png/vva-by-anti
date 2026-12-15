@@ -17,7 +17,10 @@ export function ServicesTriptych() {
   return (
     <div ref={containerRef}>
       <ProjectHoverGrid className="mt-12 md:mt-16">
-        <RevealBatch className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-8 lg:items-start lg:gap-10">
+        <RevealBatch
+          selector="[data-reveal-item]"
+          className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-8 lg:items-start lg:gap-10"
+        >
           {SERVICE_DIVISIONS.map((division, idx) => {
             const isMiddle = idx === 1;
             return (
@@ -26,7 +29,7 @@ export function ServicesTriptych() {
                 ref={isMiddle ? middleCardRef : undefined}
                 data-reveal-item
                 data-project-card
-                className={isMiddle ? "lg:mt-14" : ""}
+                className={isMiddle ? "lg:mt-20" : ""}
               >
                 <TransitionLink
                   href={division.href}

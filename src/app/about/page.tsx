@@ -104,7 +104,10 @@ export default async function AboutPage() {
           Working Values Across <em className="font-light italic">Every Commission.</em>
         </SectionHeading>
 
-        <RevealBatch className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+        <RevealBatch
+          selector="[data-reveal-item]"
+          className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4"
+        >
           {ABOUT_COPY.values.map((val) => (
             <div
               key={val.numeral}

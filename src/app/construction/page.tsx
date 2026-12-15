@@ -78,7 +78,7 @@ export default function ConstructionPage() {
         })}
       />
       <JsonLd data={buildFaqSchema(hub.faqs)} />
-      <Section surface="white" id="construction-hero">
+      <Section surface="beige" id="construction-hero">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
@@ -87,7 +87,7 @@ export default function ConstructionPage() {
         />
 
         <div className="mt-8 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-7">
             <Eyebrow withRule>{hub.eyebrow}</Eyebrow>
             <SplitHeading
               as="h1"
@@ -119,15 +119,15 @@ export default function ConstructionPage() {
             </Reveal>
           </div>
 
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-5">
             <ImageReveal trigger="ready" heroScale className="w-full">
-              <PlaceholderImage aspect="3:2" slot="construction-hub-hero" />
+              <PlaceholderImage aspect="4:5" slot="construction-hub-hero" />
             </ImageReveal>
           </div>
         </div>
       </Section>
 
-      <Section surface="beige" id="construction-scope">
+      <Section surface="white" id="construction-scope">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <SectionHeading eyebrow="Execution Governance">

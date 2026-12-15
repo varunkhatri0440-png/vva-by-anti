@@ -1,9 +1,5 @@
 import { FooterCurtain } from "@/components/global/FooterCurtain";
-import {
-  BRAND_FACTS,
-  DEFAULT_CONTACT_DETAILS,
-  SERVICE_DIVISIONS,
-} from "@/lib/siteConfig";
+import { BRAND_FACTS, SERVICE_DIVISIONS } from "@/lib/siteConfig";
 import { TransitionLink } from "@/motion/transitions/TransitionLink";
 
 const COMPANY_LINKS = [
@@ -77,14 +73,22 @@ export function Footer() {
 
               <div className="space-y-4">
                 <h2 className="text-beige font-sans text-xs tracking-[0.18em] uppercase">
-                  Contact &amp; Studios
+                  Studio Desk
                 </h2>
-                <ul className="space-y-2 text-sm text-white/80">
-                  <li>{DEFAULT_CONTACT_DETAILS.phoneDisplay}</li>
-                  <li>{DEFAULT_CONTACT_DETAILS.emailDisplay}</li>
-                  <li>{DEFAULT_CONTACT_DETAILS.officeAddress}</li>
+                <ul className="space-y-2.5 text-sm text-white/85">
+                  <li>Pan-India Commissions</li>
+                  <li>Private Consultations by Appointment</li>
+                  <li className="pt-1">
+                    <TransitionLink
+                      href="/contact"
+                      data-cursor="link"
+                      className="text-beige underline underline-offset-4 transition-colors hover:text-white"
+                    >
+                      Schedule Studio Desk Call
+                    </TransitionLink>
+                  </li>
                   <li className="pt-2 text-xs text-white/65">
-                    City pages publish once local projects are supplied.
+                    Regional city offices connect through our central consultation desk.
                   </li>
                 </ul>
               </div>

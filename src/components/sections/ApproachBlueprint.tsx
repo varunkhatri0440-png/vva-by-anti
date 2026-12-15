@@ -3,15 +3,19 @@
 import { Section } from "@/components/primitives/Section";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
 import { TextLink } from "@/components/primitives/TextLink";
-import { HOME_COPY } from "@/lib/data/home";
 import { BlueprintDraw } from "@/motion/components/BlueprintDraw";
 import { HairlineRule } from "@/motion/components/HairlineRule";
 import { Reveal } from "@/motion/components/Reveal";
 import { RevealBatch } from "@/motion/components/RevealBatch";
 
-export function ApproachBlueprint() {
-  const { approach } = HOME_COPY;
+export interface ApproachCopy {
+  eyebrow: string;
+  headingLead: string;
+  headingItalic: string;
+  steps: readonly { numeral: string; name: string; detail: string }[];
+}
 
+export function ApproachBlueprint({ approach }: { approach: ApproachCopy }) {
   return (
     <Section surface="white" id="approach">
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
@@ -36,7 +40,10 @@ export function ApproachBlueprint() {
 
       <HairlineRule className="mt-12" />
 
-      <RevealBatch className="mt-10 grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+      <RevealBatch
+        selector="[data-reveal-item]"
+        className="mt-10 grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4"
+      >
         {approach.steps.map((step) => (
           <div
             key={step.numeral}

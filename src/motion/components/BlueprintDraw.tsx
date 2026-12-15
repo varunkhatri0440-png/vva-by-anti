@@ -3,7 +3,12 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { PlaceholderImage } from "@/components/primitives/PlaceholderImage";
-import { ensureDrawSVG, ensureScrollTrigger, registerGsap } from "@/motion/registerGsap";
+import {
+  ensureDrawSVG,
+  ensureScrollTrigger,
+  registerGsap,
+  scheduleScrollTriggerRefresh,
+} from "@/motion/registerGsap";
 import { EASE, MOTION_CONFIG } from "@/motion/tokens";
 
 interface BlueprintDrawProps {
@@ -54,13 +59,15 @@ export function BlueprintDraw({
           await Promise.all([ensureDrawSVG(), ensureScrollTrigger()]);
           if (cancelled || !containerRef.current || !svgRef.current) return;
 
-          const strokes = svgRef.current.querySelectorAll("path, rect, line, circle");
+          const strokes = svgRef.current.querySelectorAll(
+            "path, rect, line, circle, polygon",
+          );
 
           tl = gsap.timeline({
             scrollTrigger: {
               trigger: containerRef.current,
-              start: "top 80%",
-              end: "bottom 45%",
+              start: "top 82%",
+              end: "bottom 42%",
               scrub: MOTION_CONFIG.pinScrubLag,
               invalidateOnRefresh: true,
             },
@@ -69,13 +76,15 @@ export function BlueprintDraw({
           tl.fromTo(
             strokes,
             { drawSVG: "0%" },
-            { drawSVG: "100%", stagger: 0.06, ease: EASE.scrub },
+            { drawSVG: "100%", stagger: 0.04, ease: EASE.scrub },
             0,
           );
 
           if (photo && resolveIntoPhoto) {
-            tl.fromTo(photo, { opacity: 0 }, { opacity: 1, ease: EASE.scrub }, 0.55);
+            tl.fromTo(photo, { opacity: 0 }, { opacity: 1, ease: EASE.scrub }, 0.52);
           }
+
+          scheduleScrollTriggerRefresh();
         };
 
         void run();
@@ -93,58 +102,139 @@ export function BlueprintDraw({
   return (
     <div
       ref={containerRef}
-      className={`border-forest/20 relative overflow-hidden border bg-white ${
+      className={`border-forest/25 relative overflow-hidden border bg-[#0F2A20] ${
         aspect === "16:9" ? "aspect-video" : "aspect-[3/2]"
       } ${className}`}
+      style={{
+        backgroundImage:
+          "radial-gradient(circle at 68% 35%, rgba(180,154,114,0.12), transparent 62%), linear-gradient(rgba(232,226,214,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(232,226,214,0.04) 1px, transparent 1px)",
+        backgroundSize: "100% 100%, 40px 40px, 40px 40px",
+      }}
     >
+      <div
+        aria-hidden="true"
+        className="text-gold/80 pointer-events-none absolute top-4 left-5 z-10 flex items-center gap-3 font-sans text-[10px] tracking-[0.22em] uppercase"
+      >
+        <span>Architectural Masterplan &middot; Scale 1:100</span>
+      </div>
+
       <svg
         ref={svgRef}
         aria-hidden="true"
         viewBox="0 0 800 450"
         fill="none"
-        className="text-gold h-full w-full p-6"
+        className="text-gold h-full w-full p-6 md:p-10"
       >
+        {/* Outer Boundary & Structural Datum Grid */}
         <rect
-          x="32"
-          y="32"
-          width="736"
-          height="386"
+          x="36"
+          y="36"
+          width="728"
+          height="378"
           stroke="currentColor"
           strokeWidth="1.25"
         />
         <line
-          x1="32"
-          y1="185"
-          x2="768"
-          y2="185"
-          stroke="#173F30"
+          x1="36"
+          y1="190"
+          x2="764"
+          y2="190"
+          stroke="#E8E2D6"
           strokeOpacity="0.45"
           strokeWidth="1"
         />
         <line
-          x1="310"
-          y1="32"
-          x2="310"
-          y2="418"
-          stroke="#173F30"
+          x1="305"
+          y1="36"
+          x2="305"
+          y2="414"
+          stroke="#E8E2D6"
           strokeOpacity="0.45"
           strokeWidth="1"
         />
-        <line x1="540" y1="185" x2="540" y2="418" stroke="currentColor" strokeWidth="1" />
-        <path
-          d="M310 115C348 115 375 142 375 185"
-          stroke="currentColor"
-          strokeWidth="1"
+        <line
+          x1="545"
+          y1="36"
+          x2="545"
+          y2="414"
+          stroke="#E8E2D6"
+          strokeOpacity="0.35"
+          strokeWidth="0.9"
         />
+
+        {/* Pavilion Courtyard Volume */}
         <rect
           x="74"
           y="70"
-          width="190"
-          height="80"
+          width="195"
+          height="90"
           stroke="currentColor"
+          strokeWidth="1.2"
+        />
+        <rect
+          x="338"
+          y="72"
+          width="172"
+          height="210"
+          stroke="currentColor"
+          strokeWidth="1.1"
+        />
+        {/* Reflective courtyard pool plane */}
+        <rect
+          x="362"
+          y="102"
+          width="124"
+          height="148"
+          stroke="#E8E2D6"
+          strokeOpacity="0.7"
+          strokeWidth="1"
+        />
+
+        {/* Staircase Treads & Cantilever */}
+        <line x1="88" y1="230" x2="262" y2="230" stroke="currentColor" strokeWidth="1" />
+        <line x1="88" y1="246" x2="262" y2="246" stroke="currentColor" strokeWidth="1" />
+        <line x1="88" y1="262" x2="262" y2="262" stroke="currentColor" strokeWidth="1" />
+        <line x1="88" y1="278" x2="262" y2="278" stroke="currentColor" strokeWidth="1" />
+        <line x1="88" y1="294" x2="262" y2="294" stroke="currentColor" strokeWidth="1" />
+
+        {/* Entrance Door Swing Arc & Circular Rotunda Compass */}
+        <path
+          d="M305 112 C348 112 378 142 378 190"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M545 316 C595 316 632 276 632 225"
+          stroke="currentColor"
+          strokeWidth="1.1"
+        />
+        <circle cx="658" cy="118" r="52" stroke="currentColor" strokeWidth="1.1" />
+        <circle
+          cx="658"
+          cy="118"
+          r="26"
+          stroke="#E8E2D6"
+          strokeOpacity="0.65"
           strokeWidth="0.9"
         />
-        <circle cx="654" cy="108" r="46" stroke="currentColor" strokeWidth="0.9" />
+        <line
+          x1="600"
+          y1="118"
+          x2="716"
+          y2="118"
+          stroke="#E8E2D6"
+          strokeOpacity="0.5"
+          strokeWidth="0.8"
+        />
+        <line
+          x1="658"
+          y1="60"
+          x2="658"
+          y2="176"
+          stroke="#E8E2D6"
+          strokeOpacity="0.5"
+          strokeWidth="0.8"
+        />
       </svg>
 
       {resolveIntoPhoto ? (
@@ -156,7 +246,7 @@ export function BlueprintDraw({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={image.src} alt={image.alt} className="h-full w-full object-cover" />
           ) : (
-            <PlaceholderImage aspect={aspect} slot={slot} className="h-full" />
+            <PlaceholderImage aspect={aspect} slot={slot} className="h-full border-0" />
           )}
         </div>
       ) : null}

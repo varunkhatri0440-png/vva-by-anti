@@ -2,8 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { ensureScrollTrigger, registerGsap } from "@/motion/registerGsap";
-import { MOTION_CONFIG, TRIGGER_START } from "@/motion/tokens";
+import {
+  ensureScrollTrigger,
+  registerGsap,
+  scheduleScrollTriggerRefresh,
+} from "@/motion/registerGsap";
+import { MOTION_CONFIG } from "@/motion/tokens";
 
 export interface PinStepItem {
   numeral: string;
@@ -57,8 +61,8 @@ export function PinSection({
           st = ScrollTrigger.create({
             trigger: containerRef.current,
             pin: leftPinRef.current,
-            start: TRIGGER_START.pin,
-            end: "bottom bottom",
+            start: "top 14%",
+            end: "bottom 78%",
             scrub: MOTION_CONFIG.pinScrubLag,
             anticipatePin: 1,
             invalidateOnRefresh: true,
@@ -70,6 +74,8 @@ export function PinSection({
               setActiveIndex(nextIdx);
             },
           });
+
+          scheduleScrollTriggerRefresh();
         });
       },
     );
@@ -82,14 +88,43 @@ export function PinSection({
   }, [steps.length]);
 
   const isForest = surface === "forest";
+  const activeNumeral = String(activeIndex + 1).padStart(2, "0");
+  const totalNumeral = String(steps.length).padStart(2, "0");
 
   return (
     <div ref={containerRef} className={`vva-grid items-start ${className}`}>
-      <div ref={leftPinRef} className="col-span-4 lg:col-span-5 lg:py-8">
+      <div ref={leftPinRef} className="col-span-4 lg:col-span-5 lg:py-6">
         {leftContent}
+
+        <div className="mt-10 hidden items-end justify-between gap-4 lg:flex">
+          <div className="flex items-baseline gap-2">
+            <span
+              className={`font-serif text-4xl font-light ${
+                isForest ? "text-gold" : "text-forest"
+              }`}
+            >
+              {activeNumeral}
+            </span>
+            <span
+              className={`text-xs tracking-[0.18em] uppercase ${
+                isForest ? "text-white/60" : "text-forest/65"
+              }`}
+            >
+              / {totalNumeral}
+            </span>
+          </div>
+          <span
+            className={`text-[11px] tracking-[0.18em] uppercase ${
+              isForest ? "text-white/75" : "text-forest/80"
+            }`}
+          >
+            {steps[activeIndex]?.title}
+          </span>
+        </div>
+
         <div
           aria-hidden="true"
-          className={`mt-8 hidden h-px w-full overflow-hidden lg:block ${
+          className={`mt-4 hidden h-px w-full overflow-hidden lg:block ${
             isForest ? "bg-white/15" : "bg-forest/15"
           }`}
         >
@@ -102,36 +137,34 @@ export function PinSection({
         </div>
       </div>
 
-      <ol className="col-span-4 mt-8 space-y-6 lg:col-span-6 lg:col-start-7 lg:mt-0 lg:space-y-12">
+      <ol className="col-span-4 mt-8 space-y-6 lg:col-span-6 lg:col-start-7 lg:mt-0 lg:space-y-0">
         {steps.map((step, idx) => {
           const active = idx === activeIndex;
           return (
             <li
               key={step.numeral}
               data-pin-step={idx}
-              className={`border-t pt-6 transition-opacity duration-500 ${
-                isForest ? "border-white/20" : "border-forest/20"
-              } ${active ? "opacity-100" : "lg:opacity-45"}`}
+              className={`border-t py-6 transition-all duration-500 lg:flex lg:min-h-[34vh] lg:flex-col lg:justify-center lg:py-10 ${
+                active
+                  ? "border-gold opacity-100"
+                  : `${isForest ? "border-white/20" : "border-forest/20"} lg:opacity-40`
+              }`}
             >
-              <div className="flex items-baseline gap-5">
-                <span
-                  className={`font-serif text-2xl ${
-                    isForest ? "text-gold" : "text-forest/65"
-                  }`}
-                >
-                  {step.numeral}
-                </span>
-                <div>
-                  <h3 className="text-h3 font-serif">{step.title}</h3>
-                  <p
-                    className={`mt-3 text-sm leading-relaxed ${
-                      isForest ? "text-white/80" : "text-forest/80"
-                    }`}
-                  >
-                    {step.description}
-                  </p>
-                </div>
-              </div>
+              <span
+                className={`mb-3 block font-sans text-xs tracking-[0.2em] uppercase ${
+                  isForest ? "text-gold" : active ? "text-forest" : "text-forest/80"
+                }`}
+              >
+                {step.numeral}
+              </span>
+              <h3 className="text-h3 mb-3 font-serif font-light">{step.title}</h3>
+              <p
+                className={`text-body max-w-[52ch] leading-relaxed ${
+                  isForest ? "text-white/85" : "text-forest/85"
+                }`}
+              >
+                {step.description}
+              </p>
             </li>
           );
         })}

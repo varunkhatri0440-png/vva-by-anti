@@ -108,7 +108,7 @@ export function useSplitReveal(
                 void init();
               }
             },
-            { rootMargin: "150px 0px" },
+            { rootMargin: "40px 0px" },
           );
           io.observe(el);
         } else {

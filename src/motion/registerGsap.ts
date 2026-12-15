@@ -17,6 +17,20 @@ declare global {
 }
 
 let scrollTriggerPromise: Promise<typeof ScrollTriggerType> | null = null;
+let refreshTimer: number | null = null;
+
+export function scheduleScrollTriggerRefresh(delayMs = 90): void {
+  if (typeof window === "undefined") return;
+  if (refreshTimer !== null) {
+    window.clearTimeout(refreshTimer);
+  }
+  refreshTimer = window.setTimeout(() => {
+    refreshTimer = null;
+    void ensureScrollTrigger().then((ScrollTrigger) => {
+      ScrollTrigger.refresh();
+    });
+  }, delayMs);
+}
 let splitTextPromise: Promise<typeof SplitTextType> | null = null;
 let flipPromise: Promise<typeof FlipType> | null = null;
 let drawSvgPromise: Promise<typeof DrawSVGPluginType> | null = null;

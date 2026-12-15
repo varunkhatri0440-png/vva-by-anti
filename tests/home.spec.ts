@@ -57,10 +57,21 @@ test.describe("Phase 5: Home Flagship Page", () => {
     await expect(page.locator('#services a[href="/architecture"]')).toBeVisible();
     await expect(page.locator('#services a[href="/construction"]')).toBeVisible();
 
-    // 6. Scroll triggers update progress on Why VVA & BlueprintDraw exists
+    // 6. Scroll triggers lock & update progress on FeaturedWork HScroll and Why VVA PinSection
+    const featuredSection = page.locator("#featured-work");
+    await featuredSection.scrollIntoViewIfNeeded();
+    if (testInfo.project.name === "desktop-chrome") {
+      await page.mouse.wheel(0, 600);
+      await expect
+        .poll(async () =>
+          featuredSection.locator('[style*="transform"], [style*="matrix"]').count(),
+        )
+        .toBeGreaterThan(0);
+    }
+
     const probe = page.locator("[data-scroll-probe]");
     await probe.scrollIntoViewIfNeeded();
-    await page.mouse.wheel(0, 450);
+    await page.mouse.wheel(0, 650);
     await expect
       .poll(async () => Number(await probe.getAttribute("data-progress")))
       .toBeGreaterThan(0);

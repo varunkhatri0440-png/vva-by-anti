@@ -1,19 +1,33 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { ensureScrollTrigger, registerGsap } from "@/motion/registerGsap";
-import { EASE, MOTION_CONFIG, TRIGGER_START } from "@/motion/tokens";
+import {
+  ensureScrollTrigger,
+  registerGsap,
+  scheduleScrollTriggerRefresh,
+} from "@/motion/registerGsap";
+import { EASE, MOTION_CONFIG } from "@/motion/tokens";
 
 interface HScrollProps {
   children: React.ReactNode;
+  header?: React.ReactNode;
+  footer?: React.ReactNode;
+  totalItems?: number;
   className?: string;
 }
 
-export function HScroll({ children, className = "" }: HScrollProps) {
+export function HScroll({
+  children,
+  header,
+  footer,
+  totalItems = 4,
+  className = "",
+}: HScrollProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
+  const [activeSlide, setActiveSlide] = useState(1);
 
   useEffect(() => {
     registerGsap();
@@ -54,17 +68,25 @@ export function HScroll({ children, className = "" }: HScrollProps) {
             scrollTrigger: {
               trigger: wrapperRef.current,
               pin: true,
-              start: TRIGGER_START.pin,
-              end: () => `+=${Math.max(400, getDistance())}`,
+              start: "top 10%",
+              end: () => `+=${Math.max(900, Math.round(getDistance() * 1.25))}`,
               scrub: MOTION_CONFIG.pinScrubLag,
+              anticipatePin: 1,
               invalidateOnRefresh: true,
               onUpdate: (self) => {
                 if (progress) {
-                  gsap.set(progress, { scaleX: self.progress });
+                  gsap.set(progress, { scaleX: Math.max(0.06, self.progress) });
                 }
+                const nextNum = Math.min(
+                  totalItems,
+                  Math.max(1, Math.floor(self.progress * totalItems) + 1),
+                );
+                setActiveSlide(nextNum);
               },
             },
           });
+
+          scheduleScrollTriggerRefresh();
         });
       },
     );
@@ -75,25 +97,40 @@ export function HScroll({ children, className = "" }: HScrollProps) {
       tween?.kill();
       mm.revert();
     };
-  }, []);
+  }, [totalItems]);
 
   return (
     <div ref={wrapperRef} className={`relative overflow-hidden ${className}`}>
+      {header ? <div className="mb-8 lg:mb-10">{header}</div> : null}
+
       <div
         ref={trackRef}
-        className="flex snap-x snap-mandatory gap-6 overflow-x-auto pb-6 will-change-transform lg:w-max lg:snap-none lg:overflow-visible lg:pb-0"
+        className="flex snap-x snap-mandatory gap-6 overflow-x-auto pb-6 will-change-transform lg:w-max lg:snap-none lg:gap-10 lg:overflow-visible lg:pb-0"
       >
         {children}
       </div>
 
-      <div
-        aria-hidden="true"
-        className="bg-forest/15 mt-8 hidden h-px w-full overflow-hidden lg:block"
-      >
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-6">
+        <div aria-hidden="true" className="hidden items-baseline gap-2 lg:flex">
+          <span className="text-forest font-serif text-2xl font-light">
+            {String(activeSlide).padStart(2, "0")}
+          </span>
+          <span className="text-forest/75 text-xs tracking-[0.18em] uppercase">
+            / {String(totalItems).padStart(2, "0")}
+          </span>
+        </div>
+
         <div
-          ref={progressRef}
-          className="bg-gold h-full w-full origin-left scale-x-0 will-change-transform"
-        />
+          aria-hidden="true"
+          className="bg-forest/15 hidden h-px flex-1 overflow-hidden lg:block"
+        >
+          <div
+            ref={progressRef}
+            className="bg-gold h-full w-full origin-left scale-x-[0.06] will-change-transform"
+          />
+        </div>
+
+        {footer ? <div>{footer}</div> : null}
       </div>
     </div>
   );

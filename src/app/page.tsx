@@ -8,7 +8,6 @@ import { Section } from "@/components/primitives/Section";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
 import { TextLink } from "@/components/primitives/TextLink";
 import { HomeHero } from "@/components/sections/HomeHero";
-import { ServicesTriptych } from "@/components/sections/ServicesTriptych";
 import type { TestimonialItem } from "@/components/sections/TestimonialsSlider";
 import {
   getConfirmedTestimonials,
@@ -20,10 +19,20 @@ import { buildOrganizationSchema } from "@/lib/schema";
 import { buildPageMetadata } from "@/lib/seo";
 import { BRAND_FACTS } from "@/lib/siteConfig";
 import { ImageReveal } from "@/motion/components/ImageReveal";
-import { Marquee } from "@/motion/components/Marquee";
 import { Reveal } from "@/motion/components/Reveal";
-import { WordScrubText } from "@/motion/components/WordScrubText";
 import { TransitionLink } from "@/motion/transitions/TransitionLink";
+
+const ServicesTriptych = dynamic(() =>
+  import("@/components/sections/ServicesTriptych").then((mod) => mod.ServicesTriptych),
+);
+
+const WordScrubText = dynamic(() =>
+  import("@/motion/components/WordScrubText").then((mod) => mod.WordScrubText),
+);
+
+const Marquee = dynamic(() =>
+  import("@/motion/components/Marquee").then((mod) => mod.Marquee),
+);
 
 const FeaturedWorkGallery = dynamic(() =>
   import("@/components/sections/FeaturedWorkGallery").then(
@@ -73,7 +82,8 @@ export const metadata = buildPageMetadata({
 });
 
 export default async function HomePage() {
-  const { intro, sustainability, finalCta } = HOME_COPY;
+  const { hero, intro, featuredWork, whyVva, approach, sustainability, finalCta } =
+    HOME_COPY;
   const [cmsProjects, cmsTestimonials, siteSettings] = await Promise.all([
     getPublishedProjects(),
     getConfirmedTestimonials(),
@@ -102,7 +112,7 @@ export default async function HomePage() {
     <PageShell page="home">
       <JsonLd data={buildOrganizationSchema(siteSettings)} />
       {/* 1. Hero (white) */}
-      <HomeHero />
+      <HomeHero hero={hero} />
 
       {/* 2. Intro Statement (beige) */}
       <Section surface="beige" id="philosophy">
@@ -151,13 +161,13 @@ export default async function HomePage() {
       </Section>
 
       {/* 4. Featured Work (beige) */}
-      <FeaturedWorkGallery projects={featuredProjects} />
+      <FeaturedWorkGallery copy={featuredWork} projects={featuredProjects} />
 
       {/* 5. Why VVA (forest pinned) */}
-      <WhyVvaPinned />
+      <WhyVvaPinned whyVva={whyVva} />
 
       {/* 6. Approach (white + BlueprintDraw M10) */}
-      <ApproachBlueprint />
+      <ApproachBlueprint approach={approach} />
 
       {/* 7. Sustainability (beige) */}
       <Section surface="beige" id="sustainability">

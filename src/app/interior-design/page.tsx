@@ -63,44 +63,43 @@ export default function InteriorDesignPage() {
           ]}
         />
 
-        <div className="mt-8 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-6">
-            <Eyebrow withRule>{hub.eyebrow}</Eyebrow>
-            <SplitHeading
-              as="h1"
-              id="hero-heading"
-              tabIndex={-1}
-              trigger="ready"
-              delay={0.08}
-              className="text-h1 mt-5 font-serif leading-[1.04] font-light outline-none"
-            >
-              Interior <em className="font-light italic">Design</em>
-            </SplitHeading>
-            <p className="text-forest/85 text-body mt-6 max-w-[58ch] leading-relaxed">
-              {hub.summary}
-            </p>
-
-            <Reveal
-              trigger="ready"
-              delay={0.2}
-              className="mt-8 flex flex-wrap items-center gap-6"
-            >
-              <PrimaryButton
-                label="Book a Private Consultation"
-                href="/contact"
-                analyticsEvent="book_consultation_click"
-                ctaLocation="interior_hub_hero"
-                pageName="interior-design"
-              />
-              <TextLink href="/projects" label="Our Projects" />
-            </Reveal>
+        <div className="mt-8 space-y-10">
+          <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <Eyebrow withRule>{hub.eyebrow}</Eyebrow>
+              <SplitHeading
+                as="h1"
+                id="hero-heading"
+                tabIndex={-1}
+                trigger="ready"
+                delay={0.08}
+                className="text-h1 mt-5 font-serif leading-[1.02] font-light outline-none"
+              >
+                Interior <em className="font-light italic">Design</em>
+              </SplitHeading>
+            </div>
+            <div className="lg:col-span-5">
+              <p className="text-forest/85 text-body leading-relaxed">{hub.summary}</p>
+              <Reveal
+                trigger="ready"
+                delay={0.2}
+                className="mt-7 flex flex-wrap items-center gap-6"
+              >
+                <PrimaryButton
+                  label="Book a Private Consultation"
+                  href="/contact"
+                  analyticsEvent="book_consultation_click"
+                  ctaLocation="interior_hub_hero"
+                  pageName="interior-design"
+                />
+                <TextLink href="/projects" label="Our Projects" />
+              </Reveal>
+            </div>
           </div>
 
-          <div className="lg:col-span-6">
-            <ImageReveal trigger="ready" heroScale className="w-full">
-              <PlaceholderImage aspect="3:2" slot="interior-design-hub-hero" />
-            </ImageReveal>
-          </div>
+          <ImageReveal trigger="ready" heroScale className="w-full">
+            <PlaceholderImage aspect="16:9" slot="interior-design-hub-hero" />
+          </ImageReveal>
         </div>
       </Section>
 

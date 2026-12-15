@@ -44,8 +44,9 @@ export default function ArchitecturePage() {
         })}
       />
       <JsonLd data={buildFaqSchema(hub.faqs)} />
-      <Section surface="white" id="architecture-hero">
+      <Section surface="forest" id="architecture-hero">
         <Breadcrumbs
+          surface="forest"
           items={[
             { label: "Home", href: "/" },
             { label: "Architecture", href: "/architecture" },
@@ -54,18 +55,20 @@ export default function ArchitecturePage() {
 
         <div className="mt-8 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <Eyebrow withRule>{hub.eyebrow}</Eyebrow>
+            <Eyebrow surface="forest" withRule>
+              {hub.eyebrow}
+            </Eyebrow>
             <SplitHeading
               as="h1"
               id="hero-heading"
               tabIndex={-1}
               trigger="ready"
               delay={0.08}
-              className="text-h1 mt-5 font-serif leading-[1.04] font-light outline-none"
+              className="text-h1 mt-5 font-serif leading-[1.04] font-light text-white outline-none"
             >
-              Architecture <em className="font-light italic">&amp; Planning</em>
+              Architecture <em className="text-gold font-light italic">&amp; Planning</em>
             </SplitHeading>
-            <p className="text-forest/85 text-body mt-6 max-w-[58ch] leading-relaxed">
+            <p className="text-body mt-6 max-w-[58ch] leading-relaxed text-white/85">
               {hub.summary}
             </p>
 
@@ -77,17 +80,18 @@ export default function ArchitecturePage() {
               <PrimaryButton
                 label="Book a Private Consultation"
                 href="/contact"
+                inverted
                 analyticsEvent="book_consultation_click"
                 ctaLocation="architecture_hub_hero"
                 pageName="architecture"
               />
-              <TextLink href="/projects" label="Our Projects" />
+              <TextLink href="/projects" label="Our Projects" surface="forest" />
             </Reveal>
           </div>
 
           <div className="lg:col-span-6">
             <ImageReveal trigger="ready" heroScale className="w-full">
-              <PlaceholderImage aspect="3:2" slot="architecture-hub-hero" />
+              <PlaceholderImage aspect="4:5" tone="forest" slot="architecture-hub-hero" />
             </ImageReveal>
           </div>
         </div>

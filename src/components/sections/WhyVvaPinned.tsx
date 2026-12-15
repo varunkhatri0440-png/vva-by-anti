@@ -3,12 +3,18 @@
 import { useEffect, useRef } from "react";
 import { Section } from "@/components/primitives/Section";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
-import { HOME_COPY } from "@/lib/data/home";
-import { PinSection } from "@/motion/components/PinSection";
+import { PinSection, type PinStepItem } from "@/motion/components/PinSection";
 import { ensureScrollTrigger, registerGsap } from "@/motion/registerGsap";
 
-export function WhyVvaPinned() {
-  const { whyVva } = HOME_COPY;
+export interface WhyVvaCopy {
+  eyebrow: string;
+  headingLead: string;
+  headingItalic: string;
+  body: string;
+  differentiators: readonly PinStepItem[];
+}
+
+export function WhyVvaPinned({ whyVva }: { whyVva: WhyVvaCopy }) {
   const probeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

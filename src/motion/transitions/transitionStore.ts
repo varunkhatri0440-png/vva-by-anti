@@ -1,4 +1,4 @@
-export type TransitionVariant = "default" | "contact" | "frame" | "menu";
+export type TransitionVariant = "default" | "division" | "contact" | "frame" | "menu";
 
 export interface SharedFrameRect {
   top: number;
@@ -84,6 +84,28 @@ export function isContactRoute(to?: string): boolean {
   return cleanPath === "/contact" || cleanPath.startsWith("/contact/");
 }
 
+export function isDivisionRoute(to?: string): boolean {
+  if (!to) return false;
+  const cleanPath = to.split("?")[0]?.split("#")[0] ?? "";
+  return (
+    cleanPath.startsWith("/interior-design") ||
+    cleanPath.startsWith("/architecture") ||
+    cleanPath.startsWith("/construction")
+  );
+}
+
+export function eyebrowForRoute(to?: string): string {
+  if (!to) return "VVA Interiors & Architects";
+  const cleanPath = to.split("?")[0]?.split("#")[0] ?? "";
+  if (cleanPath.startsWith("/interior-design")) return "Division 01 · Interior Design";
+  if (cleanPath.startsWith("/architecture")) return "Division 02 · Architecture";
+  if (cleanPath.startsWith("/construction")) return "Division 03 · Construction";
+  if (cleanPath.startsWith("/contact")) return "Private Consultation";
+  if (cleanPath.startsWith("/projects")) return "Selected Portfolio";
+  if (cleanPath.startsWith("/process")) return "Studio Methodology";
+  return "VVA Interiors & Architects";
+}
+
 export function titleForRoute(to?: string): string {
   if (!to) return "VVA Interiors & Architects";
   const cleanPath = to.split("?")[0]?.split("#")[0] ?? "/";
@@ -96,6 +118,6 @@ export function titleForRoute(to?: string): string {
 
   return last
     .split("-")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 }

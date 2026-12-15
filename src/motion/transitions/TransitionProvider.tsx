@@ -7,12 +7,14 @@ import { gsap } from "gsap";
 import { setPageReady } from "@/motion/hooks/usePageReady";
 import { scrollToTarget, startLenis, stopLenis } from "@/motion/lenisStore";
 import { ensureScrollTrigger, registerGsap } from "@/motion/registerGsap";
-import { DUR, EASE, DIST, MOTION_CONFIG, STAGGER } from "@/motion/tokens";
+import { DIST, DUR, EASE, MOTION_CONFIG, STAGGER } from "@/motion/tokens";
 import {
   clearTransitionVariant,
   consumePopstate,
+  eyebrowForRoute,
   getTransitionVariant,
   isContactRoute,
+  isDivisionRoute,
   markPopstate,
   runMenuResetIfRegistered,
   setTransitionVariant,
@@ -59,9 +61,15 @@ function unlockPage(): void {
     panel.style.willChange = "auto";
     gsap.set(panel, { scaleY: 0, opacity: 0 });
   });
+  gsap.set(".vva-wing-left", { scaleX: 0, opacity: 0 });
+  gsap.set(".vva-wing-right", { scaleX: 0, opacity: 0 });
+  gsap.set(".vva-monolith", {
+    clipPath: "inset(100% 0% 0% 0%)",
+    opacity: 0,
+  });
   gsap.set(".vva-hairline", { scaleX: 0, opacity: 0 });
-  gsap.set(".vva-overlay-eyebrow", { opacity: 0 });
-  gsap.set(".vva-title", { yPercent: 110, opacity: 0 });
+  gsap.set(".vva-overlay-eyebrow", { opacity: 0, color: "#E8E2D6" });
+  gsap.set(".vva-title", { yPercent: 110, opacity: 0, color: "#FFFFFF" });
   gsap.set("main", { clearProps: "transform,opacity" });
   clearTransitionVariant();
   startLenis();
@@ -88,21 +96,31 @@ function focusMainHeading(): void {
   }
 }
 
-function setOverlayLabel(to?: string): void {
+function configureOverlayTheme(to?: string): "contact" | "division" | "default" {
+  const eyebrowEl = document.querySelector<HTMLElement>(".vva-overlay-eyebrow");
   const titleEl = document.querySelector<HTMLElement>(".vva-title");
   const hairlineEl = document.querySelector<HTMLElement>(".vva-hairline");
+
   const contact = isContactRoute(to);
+  const division = !contact && isDivisionRoute(to);
+  const mode = contact ? "contact" : division ? "division" : "default";
 
-  if (contact) {
-    setTransitionVariant("contact");
+  setTransitionVariant(mode);
+
+  if (eyebrowEl) {
+    eyebrowEl.textContent = eyebrowForRoute(to);
+    eyebrowEl.style.color = division ? "#173F30" : "#E8E2D6";
   }
-
   if (titleEl) {
     titleEl.textContent = titleForRoute(to);
+    titleEl.style.color = division ? "#173F30" : "#FFFFFF";
   }
   if (hairlineEl) {
     hairlineEl.style.height = contact ? "2px" : "1px";
+    hairlineEl.style.backgroundColor = division ? "#173F30" : "#B49A72";
   }
+
+  return mode;
 }
 
 export function TransitionProvider({ children }: TransitionProviderProps) {
@@ -110,10 +128,15 @@ export function TransitionProvider({ children }: TransitionProviderProps) {
   const prevPathnameRef = useRef<string>(pathname);
   const routerTransitionActiveRef = useRef<boolean>(false);
 
-  // Ignore clicks while a transition is in flight & track browser history popstate for T6.
   useEffect(() => {
     registerGsap();
     gsap.set(".vva-panel", { scaleY: 0, opacity: 0 });
+    gsap.set(".vva-wing-left", { scaleX: 0, opacity: 0 });
+    gsap.set(".vva-wing-right", { scaleX: 0, opacity: 0 });
+    gsap.set(".vva-monolith", {
+      clipPath: "inset(100% 0% 0% 0%)",
+      opacity: 0,
+    });
     gsap.set(".vva-hairline", { scaleX: 0, opacity: 0 });
     gsap.set(".vva-overlay-eyebrow", { opacity: 0 });
     gsap.set(".vva-title", { yPercent: 110, opacity: 0 });
@@ -140,7 +163,6 @@ export function TransitionProvider({ children }: TransitionProviderProps) {
     };
   }, []);
 
-  // T6 History fallback: Back/Forward does not invoke TransitionRouter callbacks.
   useEffect(() => {
     if (prevPathnameRef.current === pathname) return;
     prevPathnameRef.current = pathname;
@@ -206,8 +228,7 @@ export function TransitionProvider({ children }: TransitionProviderProps) {
     }
 
     lockPage();
-    setOverlayLabel(to);
-
+    const mode = configureOverlayTheme(to);
     const lite = isMotionLite();
     const tl = gsap.timeline({ onComplete: next });
 
@@ -215,14 +236,38 @@ export function TransitionProvider({ children }: TransitionProviderProps) {
       "main",
       {
         y: DIST.leaveY,
-        opacity: 0.5,
+        opacity: 0.45,
         duration: DUR.stepOut,
         ease: EASE.leave,
       },
       0,
-    )
-      .set(".vva-panel", { transformOrigin: "50% 100%", opacity: 1 }, 0)
-      .fromTo(
+    );
+
+    if (mode === "division") {
+      tl.fromTo(
+        [".vva-wing-left", ".vva-wing-right"],
+        { scaleX: 0, opacity: 1 },
+        {
+          scaleX: 1,
+          duration: lite ? DUR.ui : DUR.panelShutter,
+          ease: EASE.inOut,
+          stagger: 0.04,
+        },
+        0,
+      );
+    } else if (mode === "contact") {
+      tl.fromTo(
+        ".vva-monolith",
+        { clipPath: "inset(100% 0% 0% 0%)", opacity: 1 },
+        {
+          clipPath: "inset(0% 0% 0% 0%)",
+          duration: lite ? DUR.ui : DUR.panelShutter,
+          ease: EASE.inOut,
+        },
+        0,
+      );
+    } else {
+      tl.set(".vva-panel", { transformOrigin: "50% 100%", opacity: 1 }, 0).fromTo(
         ".vva-panel",
         { scaleY: 0 },
         {
@@ -232,24 +277,26 @@ export function TransitionProvider({ children }: TransitionProviderProps) {
           stagger: lite ? 0 : { each: STAGGER.shutters, from: "center" },
         },
         0,
-      )
-      .fromTo(
-        ".vva-hairline",
-        { scaleX: 0, opacity: 1, transformOrigin: "0% 50%" },
-        { scaleX: 1, opacity: 1, duration: DUR.ui, ease: EASE.out },
-        0.4,
-      )
+      );
+    }
+
+    tl.fromTo(
+      ".vva-hairline",
+      { scaleX: 0, opacity: 1, transformOrigin: "0% 50%" },
+      { scaleX: 1, opacity: 1, duration: DUR.ui, ease: EASE.out },
+      0.35,
+    )
       .fromTo(
         ".vva-overlay-eyebrow",
         { opacity: 0 },
         { opacity: 1, duration: DUR.ui, ease: EASE.out },
-        0.4,
+        0.35,
       )
       .fromTo(
         ".vva-title",
         { yPercent: 110, opacity: 1 },
         { yPercent: 0, opacity: 1, duration: DUR.ui, ease: EASE.out },
-        0.4,
+        0.35,
       );
 
     return () => {
@@ -265,6 +312,9 @@ export function TransitionProvider({ children }: TransitionProviderProps) {
       unlockPage();
       focusMainHeading();
       next();
+      void ensureScrollTrigger().then((ScrollTrigger) => {
+        window.requestAnimationFrame(() => ScrollTrigger.refresh());
+      });
     };
 
     if (prefersReducedMotion()) {
@@ -292,6 +342,8 @@ export function TransitionProvider({ children }: TransitionProviderProps) {
       };
     }
 
+    const activeMode = getTransitionVariant();
+
     const runT2Enter = (): (() => void) => {
       const lite = isMotionLite();
       setPageReady(false);
@@ -302,11 +354,6 @@ export function TransitionProvider({ children }: TransitionProviderProps) {
           runMenuResetIfRegistered();
           scrollToTopNow();
           gsap.set("main", { clearProps: "transform,opacity" });
-          void ensureScrollTrigger().then((ScrollTrigger) => {
-            window.requestAnimationFrame(() =>
-              window.requestAnimationFrame(() => ScrollTrigger.refresh()),
-            );
-          });
         },
         [],
         0,
@@ -339,9 +386,31 @@ export function TransitionProvider({ children }: TransitionProviderProps) {
             ease: EASE.inOut,
           },
           0,
-        )
-        .set(".vva-panel", { transformOrigin: "50% 0%" }, 0.2)
-        .to(
+        );
+
+      if (activeMode === "division") {
+        tl.to(
+          [".vva-wing-left", ".vva-wing-right"],
+          {
+            scaleX: 0,
+            duration: lite ? DUR.ui : DUR.panelShutter,
+            ease: EASE.inOut,
+            stagger: 0.04,
+          },
+          0.22,
+        );
+      } else if (activeMode === "contact") {
+        tl.to(
+          ".vva-monolith",
+          {
+            clipPath: "inset(0% 0% 100% 0%)",
+            duration: lite ? DUR.ui : DUR.panelShutter,
+            ease: EASE.inOut,
+          },
+          0.22,
+        );
+      } else {
+        tl.set(".vva-panel", { transformOrigin: "50% 0%" }, 0.2).to(
           ".vva-panel",
           {
             scaleY: 0,
@@ -350,21 +419,23 @@ export function TransitionProvider({ children }: TransitionProviderProps) {
             stagger: lite ? 0 : { each: STAGGER.shutters, from: "edges" },
           },
           0.25,
-        )
-        .call(
-          () => {
-            setPageReady(true);
-          },
-          [],
-          0.4,
         );
+      }
+
+      tl.call(
+        () => {
+          setPageReady(true);
+        },
+        [],
+        0.38,
+      );
 
       return () => {
         tl.kill();
       };
     };
 
-    if (getTransitionVariant() === "frame") {
+    if (activeMode === "frame") {
       const { runSharedFrameEnter } = await import("@/motion/transitions/sharedFrame");
       return runSharedFrameEnter(finish, {
         scrollToTopNow,
