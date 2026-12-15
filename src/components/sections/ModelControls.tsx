@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { usePageReady } from "@/motion/hooks/usePageReady";
@@ -9,10 +9,17 @@ import {
   registerGsap,
   scheduleScrollTriggerRefresh,
 } from "@/motion/registerGsap";
-import { DUR, EASE, STUDIO } from "@/motion/tokens";
+import { DUR, EASE, MOTION_CONFIG, STUDIO } from "@/motion/tokens";
+import { FLOOR_PLANS, FloorPlanView, type FloorId } from "./FloorPlanView";
 
 interface ModelControlsProps {
   children: React.ReactNode;
+}
+
+const VALID_FLOORS = new Set<FloorId>(["base", "storey", "roof"]);
+
+function isFloorId(value: string | undefined): value is FloorId {
+  return value !== undefined && VALID_FLOORS.has(value as FloorId);
 }
 
 /**
@@ -20,12 +27,19 @@ interface ModelControlsProps {
  * 1) Assembled facade on arrival (matching reference framing)
  * 2) Camera glides Residence onto main screen as copy recedes
  * 3) Telescopic floor explosion + facade fade exposing interior rooms & stair core
- * 4) Brief dwell & clean camera pull-back into Philosophy below
+ * 4) Clicking any floor (in 3D SVG or level bar) rotates smoothly into vertical floor plan view
  */
 export function ModelControls({ children }: ModelControlsProps) {
   const root = useRef<HTMLElement>(null);
   const ready = usePageReady();
   const revealed = useRef(false);
+  const [selectedFloor, setSelectedFloor] = useState<FloorId | null>(null);
+  const prevFloor = useRef<FloorId | null>(null);
+  const planTl = useRef<gsap.core.Timeline | null>(null);
+
+  const selectFloor = useCallback((next: FloorId | null) => {
+    setSelectedFloor((curr) => (next && curr === next ? null : next));
+  }, []);
 
   // Subtle initial shutter clip entrance on load / transition completion
   useGSAP(
@@ -91,7 +105,7 @@ export function ModelControls({ children }: ModelControlsProps) {
             el.dataset.heroLocked = "true";
             gsap.set(interiors, { opacity: 0, y: 10 });
             gsap.set(shells, { opacity: 1 });
-            if (hud) gsap.set(hud, { opacity: 0 });
+            if (hud) gsap.set(hud, { opacity: 0, pointerEvents: "none" });
             if (captions.length > 0) gsap.set(captions, { opacity: 0, y: 12 });
             if (progressBar) gsap.set(progressBar, { scaleX: 0 });
 
@@ -105,8 +119,7 @@ export function ModelControls({ children }: ModelControlsProps) {
               const usableH = Math.max(heroRect.height - navH, 1);
               const maxScaleW =
                 (heroRect.width * 0.72) / Math.max(modelRect.width, 1);
-              const maxScaleH =
-                (usableH * 0.6) / Math.max(modelRect.height, 1);
+              const maxScaleH = (usableH * 0.6) / Math.max(modelRect.height, 1);
               const targetScale = Math.min(1.3, maxScaleW, maxScaleH);
               const centerDx =
                 heroRect.left +
@@ -130,6 +143,9 @@ export function ModelControls({ children }: ModelControlsProps) {
                 scrub: 0.65,
                 anticipatePin: 1,
                 invalidateOnRefresh: true,
+                onLeave: () => {
+                  setSelectedFloor(null);
+                },
               },
             });
 
@@ -169,6 +185,7 @@ export function ModelControls({ children }: ModelControlsProps) {
 
             if (hud) {
               tl.to(hud, { opacity: 1, duration: 0.25, ease: "power1.out" }, 0.42);
+              tl.set(hud, { pointerEvents: "auto" }, 0.62);
             }
 
             // Phase 2 (0.56 -> 1.56): Floors explode apart + front glazing ghosts to unveil rooms
@@ -208,7 +225,7 @@ export function ModelControls({ children }: ModelControlsProps) {
               tl.to(
                 captions,
                 { opacity: 1, y: 0, duration: 0.48, stagger: 0.1, ease: EASE.out },
-                0.86,
+                0.78,
               );
             }
 
@@ -223,6 +240,7 @@ export function ModelControls({ children }: ModelControlsProps) {
               1.98,
             );
             if (hud) {
+              tl.set(hud, { pointerEvents: "none" }, 2.0);
               tl.to(hud, { opacity: 0, duration: 0.28, ease: "power1.in" }, 2.02);
             }
 
@@ -245,6 +263,9 @@ export function ModelControls({ children }: ModelControlsProps) {
               start: "top top",
               end: "bottom 20%",
               scrub: 0.55,
+              onLeave: () => {
+                setSelectedFloor(null);
+              },
             },
           });
 
@@ -273,14 +294,214 @@ export function ModelControls({ children }: ModelControlsProps) {
     { scope: root },
   );
 
+  // Camera transition between 3D cutaway (.study-camera) and Vertical Plan View (.plan-stage)
+  useGSAP(
+    (_, safe) => {
+      const el = root.current;
+      if (!el || !safe) return;
+
+      const camera = el.querySelector<HTMLElement>(".study-camera");
+      const planStage = el.querySelector<HTMLElement>(".plan-stage");
+      const planNodes = el.querySelectorAll<HTMLElement | SVGElement>(
+        ".plan-stage [data-plan-wall], .plan-stage [data-plan-furniture], .plan-stage [data-plan-label], .plan-stage [data-plan-axis]",
+      );
+      if (!camera || !planStage) return;
+
+      const wasOpen = prevFloor.current;
+      prevFloor.current = selectedFloor;
+
+      // Avoid initial mount tweening when selectedFloor starts as null
+      if (wasOpen === null && selectedFloor === null) return;
+
+      registerGsap();
+      planTl.current?.kill();
+
+      const reduced =
+        window.matchMedia(MOTION_CONFIG.reducedMotionQuery).matches ||
+        document.documentElement.matches(".motion-lite,.motion-failed");
+
+      if (reduced) {
+        if (selectedFloor) {
+          gsap.set(camera, { opacity: 0 });
+          gsap.set(planStage, { opacity: 1, pointerEvents: "auto" });
+        } else {
+          gsap.set(planStage, { opacity: 0, pointerEvents: "none" });
+          gsap.set(camera, { opacity: 1, clearProps: "transform" });
+        }
+        return;
+      }
+
+      const tl = gsap.timeline();
+      planTl.current = tl;
+
+      if (selectedFloor !== null) {
+        if (wasOpen === null) {
+          // Focus pitch on the selected level and rotate seamlessly down into vertical plan view
+          const focusY =
+            selectedFloor === "roof" ? 64 : selectedFloor === "base" ? -64 : 0;
+          tl.to(
+            camera,
+            {
+              y: focusY,
+              scale: 0.9,
+              rotationX: 54,
+              transformPerspective: 1300,
+              opacity: 0,
+              duration: 0.42,
+              ease: EASE.inOut,
+            },
+            0,
+          )
+            .set(planStage, { pointerEvents: "auto" }, 0.14)
+            .fromTo(
+              planStage,
+              {
+                opacity: 0,
+                rotationX: -34,
+                scale: 0.94,
+                transformPerspective: 1300,
+              },
+              {
+                opacity: 1,
+                rotationX: 0,
+                scale: 1,
+                duration: 0.62,
+                ease: EASE.out,
+              },
+              0.14,
+            );
+        }
+
+        if (planNodes.length > 0) {
+          tl.fromTo(
+            planNodes,
+            { opacity: 0, y: 10 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.46,
+              stagger: 0.03,
+              ease: EASE.out,
+            },
+            wasOpen === null ? 0.28 : 0,
+          );
+        }
+      } else {
+        // Exit vertical plan back into the 3D architectural model
+        tl.set(planStage, { pointerEvents: "none" }, 0)
+          .to(
+            planStage,
+            {
+              opacity: 0,
+              rotationX: -28,
+              scale: 0.95,
+              transformPerspective: 1300,
+              duration: 0.34,
+              ease: "power2.in",
+            },
+            0,
+          )
+          .to(
+            camera,
+            {
+              y: 0,
+              scale: 1,
+              rotationX: 0,
+              opacity: 1,
+              duration: 0.56,
+              ease: EASE.out,
+              clearProps: "transform",
+            },
+            0.12,
+          );
+      }
+
+      return () => {
+        tl.kill();
+      };
+    },
+    { scope: root, dependencies: [selectedFloor], revertOnUpdate: false },
+  );
+
+  // Close vertical plan with Escape and route focus cleanly on open
+  useEffect(() => {
+    if (!selectedFloor) return;
+    const closeBtn = root.current?.querySelector<HTMLButtonElement>(".plan-close");
+    const raf = requestAnimationFrame(() => {
+      closeBtn?.focus({ preventScroll: true });
+    });
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSelectedFloor(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [selectedFloor]);
+
+  // Delegated click handler on the 3D SVG floor groups ([data-level])
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const residence = el.querySelector<SVGSVGElement>(".residence");
+    if (!residence) return;
+
+    const handleFloorClick = (event: MouseEvent) => {
+      const target = event.target as Element | null;
+      const level = target?.closest<SVGGElement>("[data-level]")?.dataset.level;
+      if (isFloorId(level)) {
+        selectFloor(level);
+      }
+    };
+
+    residence.addEventListener("click", handleFloorClick);
+    return () => residence.removeEventListener("click", handleFloorClick);
+  }, [selectFloor]);
+
   return (
     <section
       ref={root}
       className="arrival"
       data-surface="white"
+      data-viewing-floor={selectedFloor ?? undefined}
       aria-labelledby="hero-heading"
     >
       {children}
+
+      {/* Architectural level buttons & progress datum revealed while locked */}
+      <div className="hero-stage-hud">
+        <div
+          className="hero-stage-levels"
+          role="group"
+          aria-label="Inspect architectural floor plan"
+        >
+          {FLOOR_PLANS.map((plan) => (
+            <button
+              key={plan.id}
+              type="button"
+              data-stage-caption={plan.id}
+              aria-pressed={selectedFloor === plan.id}
+              onClick={() => selectFloor(plan.id)}
+            >
+              <span>{plan.numeral}</span>
+              {plan.label}
+            </button>
+          ))}
+        </div>
+        <div className="hero-stage-track" aria-hidden="true">
+          <div className="hero-stage-progress" />
+        </div>
+      </div>
+
+      {/* Vertical orthographic floor plan overlay rotated smoothly into place */}
+      <FloorPlanView
+        activeFloor={selectedFloor}
+        onSelectFloor={(floor) => setSelectedFloor(floor)}
+        onClose={() => setSelectedFloor(null)}
+      />
     </section>
   );
 }

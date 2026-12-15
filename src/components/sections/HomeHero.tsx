@@ -35,7 +35,9 @@ export function HomeHero({ hero }: { hero: typeof HOME_COPY.hero }) {
           </div>
 
           <div className="study-model">
-            <Residence />
+            <div className="study-camera">
+              <Residence />
+            </div>
           </div>
         </div>
 
@@ -51,24 +53,6 @@ export function HomeHero({ hero }: { hero: typeof HOME_COPY.hero }) {
             </TransitionLink>
           ))}
         </nav>
-      </div>
-
-      {/* Architectural elevation HUD revealed only while the hero camera locks on desktop */}
-      <div className="hero-stage-hud" aria-hidden="true">
-        <ul className="hero-stage-levels">
-          <li data-stage-caption="base">
-            <span>00</span> Living Salon, Kitchen &amp; Stair
-          </li>
-          <li data-stage-caption="storey">
-            <span>01</span> Private Suites &amp; Double Void
-          </li>
-          <li data-stage-caption="roof">
-            <span>02</span> Terrace &amp; Skylight Canopy
-          </li>
-        </ul>
-        <div className="hero-stage-track">
-          <div className="hero-stage-progress" />
-        </div>
       </div>
     </ModelControls>
   );

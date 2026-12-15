@@ -716,10 +716,143 @@ main nav.arrival-crumb[aria-label="Breadcrumb"] {
 .hero-stage-hud {
   display: none;
 }
+.plan-stage {
+  position: fixed;
+  inset: var(--nav) 0 0;
+  z-index: 31;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.85rem, 2vw, 1.85rem) var(--gutter);
+  opacity: 0;
+  pointer-events: none;
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--paper) 96%, var(--color-beige));
+}
+.plan-stage[data-open="true"] {
+  pointer-events: auto;
+}
+.plan-stage-card {
+  width: min(1140px, 100%);
+  max-height: calc(100svh - var(--nav) - 2rem);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(0.75rem, 1.5vh, 1.25rem);
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  padding: clamp(1rem, 2.2vw, 1.85rem);
+}
+.plan-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem 1.5rem;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0.85rem;
+}
+.plan-stage-title {
+  margin-top: 0.4rem;
+  font: 400 clamp(1.5rem, 2.5vw, 2.35rem)/1.05 var(--font-serif);
+  color: var(--color-forest);
+}
+.plan-stage-sub {
+  margin-top: 0.35rem;
+  font-size: 13px;
+  color: var(--deep);
+  max-width: 58ch;
+}
+.plan-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+}
+.plan-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.plan-tabs button,
+.plan-close {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid var(--rule);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: transparent;
+  color: var(--color-forest);
+  transition:
+    border-color var(--duration-ui) var(--ease-studio),
+    background-color var(--duration-ui) var(--ease-studio),
+    color var(--duration-ui) var(--ease-studio);
+}
+.plan-tabs button span {
+  color: var(--deep);
+}
+.plan-tabs button[aria-selected="true"] {
+  background: var(--color-forest);
+  border-color: var(--color-forest);
+  color: var(--color-white);
+}
+.plan-tabs button[aria-selected="true"] span {
+  color: var(--color-beige);
+}
+.plan-close {
+  border-color: var(--color-gold);
+}
+.plan-tabs button:hover,
+.plan-close:hover {
+  border-color: var(--color-forest);
+}
+.plan-canvas {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.floorplan-svg {
+  width: 100%;
+  height: 100%;
+  max-height: clamp(240px, 48svh, 460px);
+}
+.plan-zones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem 1.25rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 0.85rem;
+}
+.plan-zone-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  font-size: 12px;
+  color: var(--color-forest);
+}
+.plan-zone-item span {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  color: var(--deep);
+}
+html.js-motion .residence [data-level] {
+  cursor: pointer;
+}
+html.js-motion .residence [data-level]:hover {
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--color-gold) 45%, transparent));
+}
+.study-camera {
+  transform-style: preserve-3d;
+}
 html.js-motion:not(.motion-lite, .motion-failed) .hero-stage-hud {
   position: absolute;
   inset: auto var(--gutter) 1.65rem;
-  z-index: 2;
+  z-index: 4;
+  opacity: 0;
   pointer-events: none;
   display: none;
 }
@@ -734,19 +867,27 @@ html.js-motion:not(.motion-lite, .motion-failed) .hero-stage-hud {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.5rem;
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-forest);
   }
-  .hero-stage-levels li {
-    display: flex;
+  .hero-stage-levels button {
+    min-height: 44px;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-forest);
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--duration-ui) var(--ease-studio);
+  }
+  .hero-stage-levels button:hover,
+  .hero-stage-levels button[aria-pressed="true"] {
+    border-color: var(--color-gold);
   }
   .hero-stage-levels span {
-    color: var(--color-gold);
+    color: var(--deep);
     font-family: var(--font-serif);
     font-size: 14px;
     letter-spacing: 0.08em;
