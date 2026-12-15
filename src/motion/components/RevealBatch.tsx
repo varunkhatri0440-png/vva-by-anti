@@ -3,8 +3,7 @@
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { registerGsap } from "@/motion/registerGsap";
+import { ensureScrollTrigger, registerGsap } from "@/motion/registerGsap";
 import {
   DUR,
   EASE,
@@ -41,7 +40,10 @@ export function RevealBatch({
       const items = gsap.utils.toArray<HTMLElement>(selector, container);
       if (items.length === 0) return;
 
+      let cancelled = false;
+      const cleanups: Array<() => void> = [];
       const mm = gsap.matchMedia();
+
       mm.add(
         {
           desktop: MOTION_CONFIG.desktopQuery,
@@ -63,32 +65,42 @@ export function RevealBatch({
           const yOffset = getMotionDistance(distance, desktop);
           gsap.set(items, { y: yOffset, opacity: 0 });
 
-          const triggers = ScrollTrigger.batch(items, {
-            start,
-            once: true,
-            onEnter: (batch) => {
-              gsap.to(batch, {
-                y: 0,
-                opacity: 1,
-                duration: DUR.fade,
-                stagger: STAGGER.items,
-                ease: EASE.out,
-                overwrite: "auto",
-              });
-            },
+          void ensureScrollTrigger().then((ScrollTrigger) => {
+            if (cancelled) return;
+            const triggers = ScrollTrigger.batch(items, {
+              start,
+              once: true,
+              onEnter: (batch) => {
+                gsap.to(batch, {
+                  y: 0,
+                  opacity: 1,
+                  duration: DUR.fade,
+                  stagger: STAGGER.items,
+                  ease: EASE.out,
+                  overwrite: "auto",
+                });
+              },
+            });
+            cleanups.push(() => {
+              for (const trigger of triggers) {
+                trigger.kill();
+              }
+            });
           });
-
-          return () => {
-            for (const trigger of triggers) {
-              trigger.kill();
-            }
-          };
         },
       );
 
-      return () => mm.revert();
+      return () => {
+        cancelled = true;
+        for (const fn of cleanups) fn();
+        mm.revert();
+      };
     },
-    { scope: containerRef, dependencies: [selector, distance, start] },
+    {
+      scope: containerRef,
+      dependencies: [selector, distance, start],
+      revertOnUpdate: true,
+    },
   );
 
   return (

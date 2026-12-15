@@ -123,3 +123,12 @@ html.motion-failed [data-blueprint-intro],
 html[data-intro-state="done"] [data-blueprint-intro] {
   display: none !important;
 }
+
+@keyframes vva-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}

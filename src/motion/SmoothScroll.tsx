@@ -4,9 +4,8 @@ import { useEffect } from "react";
 import type Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { registerLenis } from "@/motion/lenisStore";
-import { registerGsap } from "@/motion/registerGsap";
+import { ensureScrollTrigger, registerGsap } from "@/motion/registerGsap";
 import { MOTION_CONFIG } from "@/motion/tokens";
 
 interface SmoothScrollProps {
@@ -21,6 +20,7 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
     const mediaQuery = window.matchMedia(MOTION_CONFIG.reducedMotionQuery);
     let lenis: Lenis | null = null;
     let tick: ((timeSeconds: number) => void) | null = null;
+    let scrollHandler: (() => void) | null = null;
     let cancelled = false;
 
     const teardown = () => {
@@ -29,7 +29,10 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
         tick = null;
       }
       if (lenis) {
-        lenis.off("scroll", ScrollTrigger.update);
+        if (scrollHandler) {
+          lenis.off("scroll", scrollHandler);
+          scrollHandler = null;
+        }
         lenis.destroy();
         lenis = null;
       }
@@ -47,16 +50,20 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
 
       document.documentElement.classList.add("js-motion");
 
-      const { default: Lenis } = await import("lenis");
+      const [{ default: LenisCtor }, ScrollTrigger] = await Promise.all([
+        import("lenis"),
+        ensureScrollTrigger(),
+      ]);
       if (cancelled || mediaQuery.matches) return;
 
-      lenis = new Lenis({
+      lenis = new LenisCtor({
         lerp: 0.1,
         smoothWheel: true,
         syncTouch: false,
       });
 
-      lenis.on("scroll", ScrollTrigger.update);
+      scrollHandler = () => ScrollTrigger.update();
+      lenis.on("scroll", scrollHandler);
 
       // GSAP ticker passes seconds; Lenis raf expects milliseconds.
       tick = (timeSeconds: number) => {

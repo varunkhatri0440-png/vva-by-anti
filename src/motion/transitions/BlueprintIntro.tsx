@@ -110,6 +110,29 @@ export function BlueprintIntro() {
       let drawTl: gsap.core.Timeline | null = null;
 
       const runFull = async () => {
+        const mainEl = document.querySelector<HTMLElement>("main");
+        const heroMedia = document.querySelector<HTMLElement>("[data-hero-media]");
+        const isLite = document.documentElement.classList.contains("motion-lite");
+        const isCompact = isLite || window.innerWidth < 768;
+
+        if (isCompact) {
+          setPageReady(true);
+          window.sessionStorage.setItem(INTRO_SESSION_KEY, "1");
+          exitTl = gsap.timeline({
+            onComplete: () => {
+              if (cancelled) return;
+              startLenis();
+              markIntroDone();
+            },
+          });
+          exitTl.to(overlay, {
+            opacity: 0,
+            duration: DUR.reducedFade * 2,
+            ease: EASE.out,
+          });
+          return;
+        }
+
         await ensureDrawSVG();
         if (cancelled) return;
 
@@ -117,12 +140,9 @@ export function BlueprintIntro() {
         const innerLine = innerLineRef.current;
         const counterEl = counterRef.current;
         const wordmarkEl = wordmarkRef.current;
-        const mainEl = document.querySelector<HTMLElement>("main");
-        const heroMedia = document.querySelector<HTMLElement>("[data-hero-media]");
-        const isLite = document.documentElement.classList.contains("motion-lite");
 
         const counter = { value: 0 };
-        const minDurationMs = (isLite ? 0.9 : DUR.introMin) * 1000;
+        const minDurationMs = DUR.introMin * 1000;
         const maxDurationMs = DUR.introMax * 1000;
         const startTs = performance.now();
 
@@ -219,13 +239,13 @@ export function BlueprintIntro() {
           overlay,
           {
             opacity: 0,
-            duration: DUR.ui,
+            duration: isCompact ? DUR.reducedFade * 2 : DUR.ui,
             ease: EASE.inOut,
           },
-          0.3,
+          isCompact ? 0.05 : 0.3,
         );
 
-        if (mainEl && !isLite) {
+        if (mainEl && !isCompact) {
           exitTl.fromTo(
             mainEl,
             { clipPath: "inset(46% 42% 46% 42%)" },
@@ -238,7 +258,7 @@ export function BlueprintIntro() {
           );
         }
 
-        if (heroMedia && !isLite) {
+        if (heroMedia && !isCompact) {
           exitTl.fromTo(
             heroMedia,
             { scale: MOTION_CONFIG.heroScaleFrom },
@@ -252,7 +272,7 @@ export function BlueprintIntro() {
             setPageReady(true);
           },
           [],
-          0.8,
+          isCompact ? 0.05 : 0.3,
         );
       };
 

@@ -4,7 +4,7 @@ import { CustomEase } from "gsap/CustomEase";
 import type { DrawSVGPlugin as DrawSVGPluginType } from "gsap/DrawSVGPlugin";
 import type { Flip as FlipType } from "gsap/Flip";
 import type { Observer as ObserverType } from "gsap/Observer";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { ScrollTrigger as ScrollTriggerType } from "gsap/ScrollTrigger";
 import type { SplitText as SplitTextType } from "gsap/SplitText";
 import { registerEases } from "@/motion/tokens";
 
@@ -16,6 +16,7 @@ declare global {
   }
 }
 
+let scrollTriggerPromise: Promise<typeof ScrollTriggerType> | null = null;
 let splitTextPromise: Promise<typeof SplitTextType> | null = null;
 let flipPromise: Promise<typeof FlipType> | null = null;
 let drawSvgPromise: Promise<typeof DrawSVGPluginType> | null = null;
@@ -24,12 +25,23 @@ let observerPromise: Promise<typeof ObserverType> | null = null;
 export function registerGsap(): void {
   if (typeof window === "undefined" || coreRegistered) return;
 
-  gsap.registerPlugin(ScrollTrigger, CustomEase, useGSAP);
+  gsap.registerPlugin(CustomEase, useGSAP);
   registerEases();
-  ScrollTrigger.config({ ignoreMobileResize: true });
-  window.__vvaGetScrollTriggerCount = () => ScrollTrigger.getAll().length;
 
   coreRegistered = true;
+}
+
+export async function ensureScrollTrigger(): Promise<typeof ScrollTriggerType> {
+  registerGsap();
+  if (!scrollTriggerPromise) {
+    scrollTriggerPromise = import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {
+      gsap.registerPlugin(ScrollTrigger);
+      ScrollTrigger.config({ ignoreMobileResize: true });
+      window.__vvaGetScrollTriggerCount = () => ScrollTrigger.getAll().length;
+      return ScrollTrigger;
+    });
+  }
+  return scrollTriggerPromise;
 }
 
 export async function ensureSplitText(): Promise<typeof SplitTextType> {
@@ -78,5 +90,11 @@ export async function ensureObserver(): Promise<typeof ObserverType> {
 
 export async function registerAllGsap(): Promise<void> {
   registerGsap();
-  await Promise.all([ensureSplitText(), ensureFlip(), ensureDrawSVG(), ensureObserver()]);
+  await Promise.all([
+    ensureScrollTrigger(),
+    ensureSplitText(),
+    ensureFlip(),
+    ensureDrawSVG(),
+    ensureObserver(),
+  ]);
 }

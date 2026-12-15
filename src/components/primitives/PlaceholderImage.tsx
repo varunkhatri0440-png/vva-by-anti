@@ -55,7 +55,7 @@ export function PlaceholderImage({
       <figcaption className="border-forest/25 bg-beige/90 relative z-10 border px-4 py-2 text-center font-sans text-xs tracking-[0.16em] uppercase">
         {label}
         {slot ? (
-          <span className="text-forest/70 mt-1 block text-[11px] tracking-[0.12em]">
+          <span className="text-forest/80 mt-1 block text-[11px] tracking-[0.12em]">
             {slot}
           </span>
         ) : null}

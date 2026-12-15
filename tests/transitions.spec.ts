@@ -42,7 +42,7 @@ test.describe("Phase 3: Transitions", () => {
       window.sessionStorage.setItem("vva-intro-played", "1");
     });
 
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "load" });
     await page.waitForFunction(
       () => document.documentElement.dataset.introState === "done",
     );
@@ -96,7 +96,7 @@ test.describe("Phase 3: Transitions", () => {
     // Mid-transition refresh recovers cleanly
     await page.getByRole("link", { name: "Home" }).first().click();
     await page.waitForTimeout(250);
-    await page.reload({ waitUntil: "networkidle" });
+    await page.reload({ waitUntil: "load" });
     await page.waitForFunction(
       () => !document.documentElement.hasAttribute("data-transitioning"),
     );
@@ -112,7 +112,7 @@ test.describe("Phase 3: Transitions", () => {
       window.sessionStorage.setItem("vva-intro-played", "1");
     });
 
-    await page.goto("/projects", { waitUntil: "networkidle" });
+    await page.goto("/projects", { waitUntil: "load" });
     await page.waitForFunction(
       () => document.documentElement.dataset.introState === "done",
     );
@@ -127,7 +127,7 @@ test.describe("Phase 3: Transitions", () => {
     await expect(page.locator("[data-flip-hero]")).toBeVisible();
 
     // Direct URL / refresh still shows hero without stored Flip state
-    await page.reload({ waitUntil: "networkidle" });
+    await page.reload({ waitUntil: "load" });
     await expect(page.locator("[data-flip-hero]")).toBeVisible();
   });
 
@@ -137,7 +137,7 @@ test.describe("Phase 3: Transitions", () => {
       reducedMotion: "reduce",
     });
     const page = await context.newPage();
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "load" });
 
     // Blueprint intro is skipped completely under reduced motion
     await expect(page.locator("[data-blueprint-intro]")).toHaveCount(0);
@@ -170,10 +170,12 @@ test.describe("Phase 3: Transitions", () => {
       await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     }
 
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "load" });
     await page.waitForFunction(
       () => document.documentElement.dataset.introState === "done",
     );
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(400);
 
     const baselineCount = await page.evaluate(
       () => window.__vvaGetScrollTriggerCount?.() ?? -1,
@@ -199,6 +201,9 @@ test.describe("Phase 3: Transitions", () => {
         );
       }
     }
+
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(400);
 
     const finalCount = await page.evaluate(
       () => window.__vvaGetScrollTriggerCount?.() ?? -1,

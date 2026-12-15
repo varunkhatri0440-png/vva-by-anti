@@ -1,10 +1,9 @@
 "use client";
 
-import { type RefObject } from "react";
-import { useGSAP } from "@gsap/react";
+import { type RefObject, useEffect } from "react";
 import { gsap } from "gsap";
 import { usePageReady } from "@/motion/hooks/usePageReady";
-import { registerGsap } from "@/motion/registerGsap";
+import { ensureScrollTrigger, registerGsap } from "@/motion/registerGsap";
 import {
   DUR,
   EASE,
@@ -33,34 +32,41 @@ export function useReveal(
   const pageReady = usePageReady();
   const canAnimate = trigger === "scroll" || pageReady;
 
-  useGSAP(
-    () => {
-      registerGsap();
-      const el = ref.current;
-      if (!el || !canAnimate) return;
+  useEffect(() => {
+    registerGsap();
+    const el = ref.current;
+    if (!el || !canAnimate) return;
 
-      const mm = gsap.matchMedia();
-      mm.add(
-        {
-          desktop: MOTION_CONFIG.desktopQuery,
-          reduced: MOTION_CONFIG.reducedMotionQuery,
-          motion: "(prefers-reduced-motion: no-preference)",
-        },
-        (ctx) => {
-          const { desktop, reduced } = ctx.conditions as {
-            desktop: boolean;
-            reduced: boolean;
-            motion: boolean;
-          };
+    let cancelled = false;
+    let tween: gsap.core.Tween | null = null;
+    const mm = gsap.matchMedia();
 
-          if (reduced) {
-            gsap.set(el, { opacity: 1, y: 0 });
-            return;
+    mm.add(
+      {
+        desktop: MOTION_CONFIG.desktopQuery,
+        reduced: MOTION_CONFIG.reducedMotionQuery,
+        motion: "(prefers-reduced-motion: no-preference)",
+      },
+      (ctx) => {
+        const { desktop, reduced } = ctx.conditions as {
+          desktop: boolean;
+          reduced: boolean;
+          motion: boolean;
+        };
+
+        if (reduced) {
+          gsap.set(el, { opacity: 1, y: 0 });
+          return;
+        }
+
+        const run = async () => {
+          if (trigger === "scroll") {
+            await ensureScrollTrigger();
           }
+          if (cancelled || !ref.current) return;
 
           const yOffset = getMotionDistance(distance, desktop);
-
-          gsap.fromTo(
+          tween = gsap.fromTo(
             el,
             { y: yOffset, opacity: 0 },
             {
@@ -80,11 +86,17 @@ export function useReveal(
                 : {}),
             },
           );
-        },
-      );
+        };
 
-      return () => mm.revert();
-    },
-    { scope: ref, dependencies: [canAnimate, trigger, delay, distance, start] },
-  );
+        void run();
+      },
+    );
+
+    return () => {
+      cancelled = true;
+      tween?.scrollTrigger?.kill();
+      tween?.kill();
+      mm.revert();
+    };
+  }, [ref, canAnimate, trigger, delay, distance, start]);
 }

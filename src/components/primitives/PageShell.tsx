@@ -2,8 +2,7 @@
 
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { registerGsap } from "@/motion/registerGsap";
+import { ensureScrollTrigger, registerGsap } from "@/motion/registerGsap";
 
 interface PageShellProps {
   page: string;
@@ -22,7 +21,9 @@ export function PageShell({ page, children, className }: PageShellProps) {
       let rafOne = 0;
       let rafTwo = 0;
 
-      const scheduleRefresh = () => {
+      const scheduleRefresh = async () => {
+        const ScrollTrigger = await ensureScrollTrigger();
+        if (cancelled) return;
         rafOne = window.requestAnimationFrame(() => {
           rafTwo = window.requestAnimationFrame(() => {
             if (!cancelled) {
@@ -35,11 +36,11 @@ export function PageShell({ page, children, className }: PageShellProps) {
       if (document.fonts && "ready" in document.fonts) {
         void document.fonts.ready.then(() => {
           if (!cancelled) {
-            scheduleRefresh();
+            void scheduleRefresh();
           }
         });
       } else {
-        scheduleRefresh();
+        void scheduleRefresh();
       }
 
       return () => {

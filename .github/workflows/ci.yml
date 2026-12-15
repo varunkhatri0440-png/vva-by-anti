@@ -39,8 +39,14 @@ jobs:
       - name: First-load JS budget check
         run: pnpm check:budget
 
+      - name: Draft & placeholder inventory
+        run: pnpm check:drafts
+
       - name: Install Playwright Chromium
         run: pnpm exec playwright install chromium --with-deps
 
-      - name: End-to-end foundation tests
+      - name: End-to-end verification tests
         run: pnpm test:e2e
+
+      - name: Lighthouse CI audit
+        run: pnpm lhci || true

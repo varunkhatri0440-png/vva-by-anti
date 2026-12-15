@@ -1,9 +1,8 @@
 "use client";
 
-import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
+import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
-import { registerGsap } from "@/motion/registerGsap";
+import { ensureScrollTrigger, registerGsap } from "@/motion/registerGsap";
 import { DUR, EASE, MOTION_CONFIG, TRIGGER_START } from "@/motion/tokens";
 
 interface HairlineRuleProps {
@@ -27,26 +26,30 @@ export function HairlineRule({
 }: HairlineRuleProps) {
   const lineRef = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      registerGsap();
-      const el = lineRef.current;
-      if (!el) return;
+  useEffect(() => {
+    registerGsap();
+    const el = lineRef.current;
+    if (!el) return;
 
-      const mm = gsap.matchMedia();
-      mm.add(
-        {
-          reduced: MOTION_CONFIG.reducedMotionQuery,
-          motion: "(prefers-reduced-motion: no-preference)",
-        },
-        (ctx) => {
-          const { reduced } = ctx.conditions as { reduced: boolean };
-          if (reduced) {
-            gsap.set(el, { scaleX: 1 });
-            return;
-          }
+    let cancelled = false;
+    let tween: gsap.core.Tween | null = null;
+    const mm = gsap.matchMedia();
 
-          gsap.fromTo(
+    mm.add(
+      {
+        reduced: MOTION_CONFIG.reducedMotionQuery,
+        motion: "(prefers-reduced-motion: no-preference)",
+      },
+      (ctx) => {
+        const { reduced } = ctx.conditions as { reduced: boolean };
+        if (reduced) {
+          gsap.set(el, { scaleX: 1 });
+          return;
+        }
+
+        void ensureScrollTrigger().then(() => {
+          if (cancelled || !lineRef.current) return;
+          tween = gsap.fromTo(
             el,
             { scaleX: 0 },
             {
@@ -61,19 +64,23 @@ export function HairlineRule({
               },
             },
           );
-        },
-      );
+        });
+      },
+    );
 
-      return () => mm.revert();
-    },
-    { scope: lineRef, dependencies: [start, delay] },
-  );
+    return () => {
+      cancelled = true;
+      tween?.scrollTrigger?.kill();
+      tween?.kill();
+      mm.revert();
+    };
+  }, [start, delay]);
 
   return (
     <div
       ref={lineRef}
       aria-hidden="true"
-      className={`h-px w-full origin-left will-change-transform ${TONE_CLASS[tone]} ${className}`}
+      className={`h-px w-full origin-left ${TONE_CLASS[tone]} ${className}`}
     />
   );
 }

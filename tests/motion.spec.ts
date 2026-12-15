@@ -5,7 +5,7 @@ test.describe("Phase 2: Motion Engine", () => {
     page,
   }, testInfo) => {
     const enabled = process.env.VVA_ENABLE_PLAYGROUND === "1";
-    const response = await page.goto("/dev/motion", { waitUntil: "networkidle" });
+    const response = await page.goto("/dev/motion", { waitUntil: "load" });
 
     if (!enabled) {
       expect(response?.status()).toBe(404);

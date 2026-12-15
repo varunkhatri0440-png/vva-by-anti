@@ -4,10 +4,9 @@ import { useCallback, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { TransitionRouter } from "next-transition-router";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { setPageReady } from "@/motion/hooks/usePageReady";
 import { scrollToTarget, startLenis, stopLenis } from "@/motion/lenisStore";
-import { registerGsap } from "@/motion/registerGsap";
+import { ensureScrollTrigger, registerGsap } from "@/motion/registerGsap";
 import { DUR, EASE, DIST, MOTION_CONFIG, STAGGER } from "@/motion/tokens";
 import {
   clearTransitionVariant,
@@ -155,9 +154,11 @@ export function TransitionProvider({ children }: TransitionProviderProps) {
     focusMainHeading();
 
     if (prefersReducedMotion()) {
-      window.requestAnimationFrame(() =>
-        window.requestAnimationFrame(() => ScrollTrigger.refresh()),
-      );
+      void ensureScrollTrigger().then((ScrollTrigger) => {
+        window.requestAnimationFrame(() =>
+          window.requestAnimationFrame(() => ScrollTrigger.refresh()),
+        );
+      });
       return;
     }
 
@@ -170,9 +171,11 @@ export function TransitionProvider({ children }: TransitionProviderProps) {
         ease: EASE.out,
         clearProps: "opacity",
         onComplete: () => {
-          window.requestAnimationFrame(() =>
-            window.requestAnimationFrame(() => ScrollTrigger.refresh()),
-          );
+          void ensureScrollTrigger().then((ScrollTrigger) => {
+            window.requestAnimationFrame(() =>
+              window.requestAnimationFrame(() => ScrollTrigger.refresh()),
+            );
+          });
         },
       },
     );
@@ -268,9 +271,11 @@ export function TransitionProvider({ children }: TransitionProviderProps) {
       scrollToTopNow();
       runMenuResetIfRegistered();
       setPageReady(true);
-      window.requestAnimationFrame(() =>
-        window.requestAnimationFrame(() => ScrollTrigger.refresh()),
-      );
+      void ensureScrollTrigger().then((ScrollTrigger) => {
+        window.requestAnimationFrame(() =>
+          window.requestAnimationFrame(() => ScrollTrigger.refresh()),
+        );
+      });
       const tween = gsap.fromTo(
         "main",
         { opacity: 0 },
@@ -297,9 +302,11 @@ export function TransitionProvider({ children }: TransitionProviderProps) {
           runMenuResetIfRegistered();
           scrollToTopNow();
           gsap.set("main", { clearProps: "transform,opacity" });
-          window.requestAnimationFrame(() =>
-            window.requestAnimationFrame(() => ScrollTrigger.refresh()),
-          );
+          void ensureScrollTrigger().then((ScrollTrigger) => {
+            window.requestAnimationFrame(() =>
+              window.requestAnimationFrame(() => ScrollTrigger.refresh()),
+            );
+          });
         },
         [],
         0,

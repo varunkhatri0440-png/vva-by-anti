@@ -1,69 +1,77 @@
-import Link from "next/link";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
+import { Breadcrumbs } from "@/components/global/Breadcrumbs";
+import { NextChapter } from "@/components/global/NextChapter";
+import { Eyebrow } from "@/components/primitives/Eyebrow";
 import { PageShell } from "@/components/primitives/PageShell";
-import { PlaceholderImage } from "@/components/primitives/PlaceholderImage";
+import { PrimaryButton } from "@/components/primitives/PrimaryButton";
+import { Section } from "@/components/primitives/Section";
+import { ProjectsFilterGrid } from "@/components/sections/ProjectsFilterGrid";
+import { getPublishedProjects } from "@/lib/cms/repository";
 import { SplitHeading } from "@/motion/components/SplitHeading";
-import { TransitionLink } from "@/motion/transitions/TransitionLink";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Our Projects",
   description:
-    "Explore VVA Interiors & Architects residential, commercial, architectural, and construction projects.",
-};
+    "Explore our residential, commercial, architectural and construction projects through thoughtfully presented project stories and galleries.",
+  path: "/projects",
+});
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const projects = await getPublishedProjects();
+
   return (
-    <PageShell page="projects">
-      <section data-surface="white" className="vva-section">
-        <div className="vva-container space-y-10">
-          <p className="text-forest font-sans text-xs tracking-[0.18em] uppercase">
-            Portfolio
-          </p>
-          <SplitHeading as="h1" trigger="ready" className="text-h1 font-serif">
-            Our <em className="italic">Projects</em>
-          </SplitHeading>
-          <p className="text-body max-w-[60ch]">
-            Explore our residential, commercial, architectural and construction projects
-            through thoughtfully presented project stories and galleries.
-          </p>
+    <PageShell page="projects" className="pt-20">
+      <Section surface="white" id="projects-hero">
+        <Breadcrumbs
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Our Projects", href: "/projects" },
+          ]}
+        />
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-            <TransitionLink
-              href="/projects/sample-slot"
-              variant="frame"
-              flipId="sample-slot"
-              data-flip-card="sample-slot"
-              className="group block space-y-4"
+        <div className="mt-8 grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <Eyebrow withRule>Selected Commissions</Eyebrow>
+            <SplitHeading
+              as="h1"
+              id="hero-heading"
+              tabIndex={-1}
+              trigger="ready"
+              delay={0.08}
+              className="text-h1 mt-5 font-serif leading-[1.04] font-light outline-none"
             >
-              <PlaceholderImage aspect="4:5" slot="project-card-slot-01" />
-              <p className="font-sans text-xs tracking-[0.16em] uppercase">
-                DRAFT: needs VVA approval &mdash; View Case Slot
-              </p>
-            </TransitionLink>
+              Our <em className="font-light italic">Projects</em>
+            </SplitHeading>
           </div>
-
-          <div className="flex flex-wrap gap-6 pt-4">
-            <Link
-              href="/"
-              className="border-forest/30 border px-5 py-3 text-xs tracking-[0.16em] uppercase"
-            >
-              Home
-            </Link>
-            <Link
-              href="/interior-design"
-              className="border-forest/30 border px-5 py-3 text-xs tracking-[0.16em] uppercase"
-            >
-              Interior Design
-            </Link>
-            <Link
-              href="/contact"
-              className="bg-forest px-5 py-3 text-xs tracking-[0.16em] text-white uppercase"
-            >
-              Book a Private Consultation
-            </Link>
+          <div className="lg:col-span-5">
+            <p className="text-forest/85 text-body leading-relaxed">
+              Explore our residential, commercial, architectural and construction projects
+              through thoughtfully presented project stories and galleries.
+            </p>
           </div>
         </div>
-      </section>
+      </Section>
+
+      <Section surface="beige" id="projects-directory">
+        <ProjectsFilterGrid projects={projects} />
+
+        <div className="border-forest/20 mt-14 flex flex-wrap items-center justify-between gap-6 border-t pt-10">
+          <p className="text-forest/80 max-w-lg text-sm leading-relaxed">
+            Planning a private residence, boutique commercial interior, or turnkey build?
+            Schedule a conversation with our studio principals.
+          </p>
+          <PrimaryButton
+            label="Book a Private Consultation"
+            href="/contact"
+            analyticsEvent="book_consultation_click"
+            ctaLocation="projects_directory"
+            pageName="projects"
+          />
+        </div>
+      </Section>
+
+      <NextChapter currentPath="/projects" />
     </PageShell>
   );
 }

@@ -1,9 +1,8 @@
 "use client";
 
-import { type RefObject } from "react";
-import { useGSAP } from "@gsap/react";
+import { type RefObject, useEffect } from "react";
 import { gsap } from "gsap";
-import { registerGsap } from "@/motion/registerGsap";
+import { ensureScrollTrigger, registerGsap } from "@/motion/registerGsap";
 import { EASE, MOTION_CONFIG } from "@/motion/tokens";
 
 export interface UseParallaxOptions {
@@ -21,34 +20,38 @@ export function useParallax(
     scale = MOTION_CONFIG.parallaxScale,
   }: UseParallaxOptions = {},
 ): void {
-  useGSAP(
-    () => {
-      registerGsap();
-      if (!enabled) return;
+  useEffect(() => {
+    registerGsap();
+    if (!enabled) return;
 
-      const triggerEl = triggerRef.current;
-      const targetEl = targetRef.current;
-      if (!triggerEl || !targetEl) return;
+    const triggerEl = triggerRef.current;
+    const targetEl = targetRef.current;
+    if (!triggerEl || !targetEl) return;
 
-      const isLite = document.documentElement.classList.contains("motion-lite");
-      if (isLite) return;
+    const isLite = document.documentElement.classList.contains("motion-lite");
+    if (isLite) return;
 
-      const mm = gsap.matchMedia();
-      mm.add(
-        {
-          desktop: MOTION_CONFIG.desktopQuery,
-          reduced: MOTION_CONFIG.reducedMotionQuery,
-        },
-        (ctx) => {
-          const { desktop, reduced } = ctx.conditions as {
-            desktop: boolean;
-            reduced: boolean;
-          };
+    let cancelled = false;
+    let tween: gsap.core.Tween | null = null;
+    const mm = gsap.matchMedia();
 
-          if (reduced || !desktop) return;
+    mm.add(
+      {
+        desktop: MOTION_CONFIG.desktopQuery,
+        reduced: MOTION_CONFIG.reducedMotionQuery,
+      },
+      (ctx) => {
+        const { desktop, reduced } = ctx.conditions as {
+          desktop: boolean;
+          reduced: boolean;
+        };
 
+        if (reduced || !desktop) return;
+
+        void ensureScrollTrigger().then(() => {
+          if (cancelled || !triggerRef.current || !targetRef.current) return;
           gsap.set(targetEl, { scale });
-          gsap.fromTo(
+          tween = gsap.fromTo(
             targetEl,
             { yPercent: -percent },
             {
@@ -63,11 +66,15 @@ export function useParallax(
               },
             },
           );
-        },
-      );
+        });
+      },
+    );
 
-      return () => mm.revert();
-    },
-    { scope: triggerRef, dependencies: [enabled, percent, scale] },
-  );
+    return () => {
+      cancelled = true;
+      tween?.scrollTrigger?.kill();
+      tween?.kill();
+      mm.revert();
+    };
+  }, [triggerRef, targetRef, enabled, percent, scale]);
 }

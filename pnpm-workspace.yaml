@@ -1,2 +1,4 @@
 minimumReleaseAgeExclude:
   - prettier@3.10.3
+  - "@hookform/resolvers@7.0.18"
+  - resend@6.45.0

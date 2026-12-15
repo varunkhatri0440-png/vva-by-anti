@@ -1,9 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useGSAP } from "@gsap/react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { registerGsap } from "@/motion/registerGsap";
+import { ensureScrollTrigger, registerGsap } from "@/motion/registerGsap";
 import { EASE } from "@/motion/tokens";
 
 export function FoundationScrollProbe() {
@@ -11,22 +10,26 @@ export function FoundationScrollProbe() {
   const hairlineRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
 
-  useGSAP(
-    () => {
-      registerGsap();
+  useEffect(() => {
+    registerGsap();
 
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: reduce)", () => {
-        if (hairlineRef.current) {
-          gsap.set(hairlineRef.current, { scaleX: 1 });
-        }
-        setProgress(100);
-      });
+    let cancelled = false;
+    let activeTween: gsap.core.Tween | null = null;
+    const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        if (!hairlineRef.current || !containerRef.current) return;
+    mm.add("(prefers-reduced-motion: reduce)", () => {
+      if (hairlineRef.current) {
+        gsap.set(hairlineRef.current, { scaleX: 1 });
+      }
+      setProgress(100);
+    });
 
-        gsap.fromTo(
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      if (!hairlineRef.current || !containerRef.current) return;
+
+      void ensureScrollTrigger().then(() => {
+        if (cancelled || !hairlineRef.current || !containerRef.current) return;
+        activeTween = gsap.fromTo(
           hairlineRef.current,
           { scaleX: 0 },
           {
@@ -45,11 +48,15 @@ export function FoundationScrollProbe() {
           },
         );
       });
+    });
 
-      return () => mm.revert();
-    },
-    { scope: containerRef },
-  );
+    return () => {
+      cancelled = true;
+      activeTween?.scrollTrigger?.kill();
+      activeTween?.kill();
+      mm.revert();
+    };
+  }, []);
 
   return (
     <div

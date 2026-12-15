@@ -1,11 +1,10 @@
 "use client";
 
-import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
+import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { usePageReady } from "@/motion/hooks/usePageReady";
 import { useParallax } from "@/motion/hooks/useParallax";
-import { registerGsap } from "@/motion/registerGsap";
+import { ensureScrollTrigger, registerGsap } from "@/motion/registerGsap";
 import { DUR, EASE, MOTION_CONFIG, TRIGGER_START } from "@/motion/tokens";
 
 interface ImageRevealProps {
@@ -41,29 +40,37 @@ export function ImageReveal({
     percent: parallaxPercent,
   });
 
-  useGSAP(
-    () => {
-      registerGsap();
-      const wrapper = wrapperRef.current;
-      const inner = innerRef.current;
-      if (!wrapper || !inner || !canAnimate) return;
+  useEffect(() => {
+    registerGsap();
+    const wrapper = wrapperRef.current;
+    const inner = innerRef.current;
+    if (!wrapper || !inner || !canAnimate) return;
 
-      const mm = gsap.matchMedia();
-      mm.add(
-        {
-          reduced: MOTION_CONFIG.reducedMotionQuery,
-          motion: "(prefers-reduced-motion: no-preference)",
-        },
-        (ctx) => {
-          const { reduced } = ctx.conditions as { reduced: boolean };
+    let cancelled = false;
+    let tl: gsap.core.Timeline | null = null;
+    const mm = gsap.matchMedia();
 
-          if (reduced) {
-            gsap.set(wrapper, { clipPath: "inset(0% 0% 0% 0%)", opacity: 1 });
-            gsap.set(inner, { scale: 1 });
-            return;
+    mm.add(
+      {
+        reduced: MOTION_CONFIG.reducedMotionQuery,
+        motion: "(prefers-reduced-motion: no-preference)",
+      },
+      (ctx) => {
+        const { reduced } = ctx.conditions as { reduced: boolean };
+
+        if (reduced) {
+          gsap.set(wrapper, { clipPath: "inset(0% 0% 0% 0%)", opacity: 1 });
+          gsap.set(inner, { scale: 1 });
+          return;
+        }
+
+        const run = async () => {
+          if (trigger === "scroll") {
+            await ensureScrollTrigger();
           }
+          if (cancelled) return;
 
-          const tl = gsap.timeline({
+          tl = gsap.timeline({
             delay,
             ...(trigger === "scroll"
               ? {
@@ -78,10 +85,14 @@ export function ImageReveal({
 
           tl.fromTo(
             wrapper,
-            { clipPath: "inset(0% 0% 100% 0%)", opacity: 1 },
+            {
+              clipPath:
+                trigger === "ready" ? "inset(0% 0% 12% 0%)" : "inset(0% 0% 100% 0%)",
+              opacity: 1,
+            },
             {
               clipPath: "inset(0% 0% 0% 0%)",
-              duration: DUR.hero,
+              duration: trigger === "ready" ? DUR.ui : DUR.hero,
               ease: EASE.out,
             },
             0,
@@ -101,16 +112,19 @@ export function ImageReveal({
             },
             0,
           );
-        },
-      );
+        };
 
-      return () => mm.revert();
-    },
-    {
-      scope: wrapperRef,
-      dependencies: [canAnimate, trigger, delay, parallax, start, heroScale],
-    },
-  );
+        void run();
+      },
+    );
+
+    return () => {
+      cancelled = true;
+      tl?.scrollTrigger?.kill();
+      tl?.kill();
+      mm.revert();
+    };
+  }, [canAnimate, trigger, delay, parallax, start, heroScale]);
 
   return (
     <div ref={wrapperRef} className={`overflow-hidden ${className}`}>

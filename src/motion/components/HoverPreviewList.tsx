@@ -145,7 +145,7 @@ export function HoverPreviewList({
                 className="flex items-baseline justify-between gap-6 py-6 transition-opacity"
               >
                 <span className="text-h3 font-serif">
-                  <span className="text-forest/60 mr-4 font-sans text-xs tracking-[0.18em]">
+                  <span className="text-forest/80 mr-4 font-sans text-xs tracking-[0.18em]">
                     {String(idx + 1).padStart(2, "0")}
                   </span>
                   {item.label}

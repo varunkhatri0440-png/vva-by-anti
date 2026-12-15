@@ -69,7 +69,7 @@ export const MOTION_CONFIG = {
   heroScaleFrom: 1.3,
   hoverScale: 1.05,
   siblingDimOpacity: 0.6,
-  wordScrubDimOpacity: 0.15,
+  wordScrubDimOpacity: 0.55,
   wordScrubLag: 0.5,
   pinScrubLag: 1,
   headerSolidScrollPx: 80,

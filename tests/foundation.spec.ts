@@ -14,9 +14,11 @@ test.describe("Phase 1: Foundation", () => {
       pageErrors.push(err.message);
     });
 
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "load" });
     await page.waitForFunction(
-      () => document.documentElement.dataset.introState === "done",
+      () =>
+        document.documentElement.dataset.introState === "done" &&
+        document.documentElement.dataset.lenisActive === "true",
       undefined,
       { timeout: 10_000 },
     );
@@ -49,9 +51,9 @@ test.describe("Phase 1: Foundation", () => {
       Number.parseFloat(getComputedStyle(el).fontSize),
     );
     expect(h1Size).toBeGreaterThanOrEqual(44);
-    await expect(page.locator('[data-placeholder="vva-image"]')).toContainText(
-      "Replace with VVA project image",
-    );
+    await expect(
+      page.locator('main [data-placeholder="vva-image"]').first(),
+    ).toContainText("Replace with VVA project image");
 
     // Scroll down with wheel/mouse and verify ScrollTrigger progress updates in sync
     const probe = page.locator("[data-scroll-probe]");
@@ -90,7 +92,7 @@ test.describe("Phase 1: Foundation", () => {
     });
     const page = await context.newPage();
 
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "load" });
     await page.waitForFunction(
       () => document.documentElement.dataset.introState === "done",
       undefined,
@@ -127,9 +129,19 @@ test.describe("Phase 1: Foundation", () => {
     const page = await context.newPage();
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByText(/Design Beyond Spaces/i)).toBeVisible();
-    await expect(page.getByText(/Replace with VVA project image/i)).toBeVisible();
+    await expect(page.locator("main").getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(
+      page
+        .locator("main")
+        .getByText(/Design Beyond Spaces/i)
+        .first(),
+    ).toBeVisible();
+    await expect(
+      page
+        .locator("main")
+        .getByText(/Replace with VVA project image/i)
+        .first(),
+    ).toBeVisible();
 
     await context.close();
   });

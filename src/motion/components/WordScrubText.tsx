@@ -1,9 +1,8 @@
 "use client";
 
-import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
+import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
-import { registerGsap } from "@/motion/registerGsap";
+import { ensureScrollTrigger, registerGsap } from "@/motion/registerGsap";
 import { MOTION_CONFIG, TRIGGER_START } from "@/motion/tokens";
 
 interface WordScrubTextProps {
@@ -20,29 +19,33 @@ export function WordScrubText({
   const containerRef = useRef<HTMLElement | null>(null);
   const words = text.split(/\s+/).filter(Boolean);
 
-  useGSAP(
-    () => {
-      registerGsap();
-      const container = containerRef.current;
-      if (!container) return;
+  useEffect(() => {
+    registerGsap();
+    const container = containerRef.current;
+    if (!container) return;
 
-      const wordEls = gsap.utils.toArray<HTMLElement>("[data-scrub-word]", container);
-      if (wordEls.length === 0) return;
+    const wordEls = gsap.utils.toArray<HTMLElement>("[data-scrub-word]", container);
+    if (wordEls.length === 0) return;
 
-      const mm = gsap.matchMedia();
-      mm.add(
-        {
-          reduced: MOTION_CONFIG.reducedMotionQuery,
-          motion: "(prefers-reduced-motion: no-preference)",
-        },
-        (ctx) => {
-          const { reduced } = ctx.conditions as { reduced: boolean };
-          if (reduced) {
-            gsap.set(wordEls, { opacity: 1 });
-            return;
-          }
+    let cancelled = false;
+    let tween: gsap.core.Tween | null = null;
+    const mm = gsap.matchMedia();
 
-          gsap.fromTo(
+    mm.add(
+      {
+        reduced: MOTION_CONFIG.reducedMotionQuery,
+        motion: "(prefers-reduced-motion: no-preference)",
+      },
+      (ctx) => {
+        const { reduced } = ctx.conditions as { reduced: boolean };
+        if (reduced) {
+          gsap.set(wordEls, { opacity: 1 });
+          return;
+        }
+
+        void ensureScrollTrigger().then(() => {
+          if (cancelled || !containerRef.current) return;
+          tween = gsap.fromTo(
             wordEls,
             { opacity: MOTION_CONFIG.wordScrubDimOpacity },
             {
@@ -58,24 +61,31 @@ export function WordScrubText({
               },
             },
           );
-        },
-      );
+        });
+      },
+    );
 
-      return () => mm.revert();
-    },
-    { scope: containerRef, dependencies: [text] },
-  );
+    return () => {
+      cancelled = true;
+      tween?.scrollTrigger?.kill();
+      tween?.kill();
+      mm.revert();
+    };
+  }, [text]);
 
   return (
     <Tag ref={containerRef as React.RefObject<never>} className={className}>
-      {words.map((word, idx) => (
-        <span key={`${idx}-${word}`}>
-          <span data-scrub-word="" className="inline-block will-change-[opacity]">
-            {word}
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {words.map((word, idx) => (
+          <span key={`${idx}-${word}`}>
+            <span data-scrub-word="" className="inline-block will-change-[opacity]">
+              {word}
+            </span>
+            {idx < words.length - 1 ? " " : ""}
           </span>
-          {idx < words.length - 1 ? " " : ""}
-        </span>
-      ))}
+        ))}
+      </span>
     </Tag>
   );
 }
