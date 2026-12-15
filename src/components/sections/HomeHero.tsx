@@ -8,7 +8,7 @@ import { ModelControls } from "./ModelControls";
 
 export function HomeHero({ hero }: { hero: typeof HOME_COPY.hero }) {
   return (
-    <section className="arrival" data-surface="white" aria-labelledby="hero-heading">
+    <ModelControls>
       <div className="vva-container arrival-layout">
         <div className="arrival-main">
           <div className="arrival-copy">
@@ -33,13 +33,15 @@ export function HomeHero({ hero }: { hero: typeof HOME_COPY.hero }) {
               </TransitionLink>
             </div>
           </div>
-          <ModelControls>
+
+          <div className="study-model">
             <Residence />
-          </ModelControls>
+          </div>
         </div>
+
         <nav className="arrival-index" aria-label="Explore services">
           <a href="#services" className="down-link" data-transition-ignore="true">
-            <span aria-hidden="true">↓</span> Scroll to explore
+            <span aria-hidden="true">&#8595;</span> Scroll to explore
           </a>
           {SERVICE_DIVISIONS.map((item) => (
             <TransitionLink key={item.id} href={item.href} className="division-link">
@@ -50,6 +52,24 @@ export function HomeHero({ hero }: { hero: typeof HOME_COPY.hero }) {
           ))}
         </nav>
       </div>
-    </section>
+
+      {/* Architectural elevation HUD revealed only while the hero camera locks on desktop */}
+      <div className="hero-stage-hud" aria-hidden="true">
+        <ul className="hero-stage-levels">
+          <li data-stage-caption="base">
+            <span>00</span> Living Salon, Kitchen &amp; Stair
+          </li>
+          <li data-stage-caption="storey">
+            <span>01</span> Private Suites &amp; Double Void
+          </li>
+          <li data-stage-caption="roof">
+            <span>02</span> Terrace &amp; Skylight Canopy
+          </li>
+        </ul>
+        <div className="hero-stage-track">
+          <div className="hero-stage-progress" />
+        </div>
+      </div>
+    </ModelControls>
   );
 }
