@@ -6,11 +6,13 @@ import { NextChapter } from "@/components/global/NextChapter";
 import { DraftNotice } from "@/components/primitives/DraftNotice";
 import { Eyebrow } from "@/components/primitives/Eyebrow";
 import { PageShell } from "@/components/primitives/PageShell";
-import { PlaceholderImage } from "@/components/primitives/PlaceholderImage";
 import { PrimaryButton } from "@/components/primitives/PrimaryButton";
 import { Section } from "@/components/primitives/Section";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
 import { TextLink } from "@/components/primitives/TextLink";
+import { InteriorGalleryStudy } from "@/components/studies/InteriorGalleryStudy";
+import { PortfolioFolioStudy } from "@/components/studies/PortfolioFolioStudy";
+import { StudioPracticeStudy } from "@/components/studies/StudioPracticeStudy";
 import { getProjectBySlug } from "@/lib/cms/repository";
 import { buildPageMetadata } from "@/lib/seo";
 import { SplitHeading } from "@/motion/components/SplitHeading";
@@ -100,7 +102,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
           <div
             data-flip-hero={project ? project.slug : "sample-slot"}
-            className="bg-beige relative aspect-video w-full overflow-hidden"
+            className="bg-beige/40 border-forest/15 relative flex aspect-video w-full items-center justify-center overflow-hidden border p-4 md:p-8"
           >
             {project?.heroImage?.url ? (
               <Image
@@ -112,7 +114,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 className="object-cover"
               />
             ) : (
-              <PlaceholderImage aspect="16:9" slot={`project-detail-hero-${slug}`} />
+              <PortfolioFolioStudy className="max-h-full w-auto max-w-full" />
             )}
           </div>
 
@@ -230,12 +232,12 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             ))
           ) : (
             <>
-              <PlaceholderImage aspect="3:2" slot={`project-${slug}-gallery-01`} />
-              <PlaceholderImage
-                aspect="3:2"
-                slot={`project-${slug}-plan-01`}
-                label="Floor plan & architectural drawing slot"
-              />
+              <div className="bg-beige/35 border-forest/15 flex aspect-[3/2] items-center justify-center border p-4">
+                <InteriorGalleryStudy className="max-h-full w-full" />
+              </div>
+              <div className="bg-beige/35 border-forest/15 flex aspect-[3/2] items-center justify-center border p-4">
+                <StudioPracticeStudy className="max-h-full w-full" />
+              </div>
             </>
           )}
         </div>

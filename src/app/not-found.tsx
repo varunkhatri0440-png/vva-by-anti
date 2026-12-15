@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
-import { Eyebrow } from "@/components/primitives/Eyebrow";
+import { ArrivalRail } from "@/components/primitives/ArrivalRail";
 import { PageShell } from "@/components/primitives/PageShell";
 import { PrimaryButton } from "@/components/primitives/PrimaryButton";
 import { TextLink } from "@/components/primitives/TextLink";
@@ -49,35 +49,34 @@ export default function NotFoundPage() {
   );
 
   return (
-    <PageShell page="not-found" className="pt-20">
-      <section
-        data-surface="white"
-        className="vva-screen-h vva-section flex items-center"
-      >
-        <div className="vva-container">
-          <div className="vva-grid items-center">
-            <div className="col-span-4 space-y-6 lg:col-span-6">
-              <Eyebrow withRule>Architectural Elevation &mdash; 404</Eyebrow>
-              <SplitHeading as="h1" trigger="ready" className="text-h1 font-serif">
+    <PageShell page="not-found">
+      <section className="arrival" data-surface="white" aria-labelledby="hero-heading">
+        <div className="vva-container arrival-layout">
+          <div className="arrival-main">
+            <div className="arrival-copy">
+              <p className="kicker">
+                Architectural Elevation <i className="dot" /> 404
+              </p>
+              <SplitHeading as="h1" id="hero-heading" tabIndex={-1} trigger="ready">
                 This Space Does Not <em className="italic">Exist.</em>
               </SplitHeading>
-              <p className="text-body text-forest/80 max-w-[50ch]">
+              <p className="intro-text">
                 The drawing or route you requested could not be located. Return to the
                 studio home or speak directly with our team.
               </p>
-              <div className="flex flex-wrap items-center gap-6 pt-2">
+              <div className="actions">
                 <PrimaryButton href="/" label="Return Home" pageName="not-found" />
                 <TextLink href="/contact" label={BRAND_FACTS.primaryCta} />
               </div>
             </div>
 
-            <div className="col-span-4 lg:col-span-5 lg:col-start-8">
+            <div className="study-model">
               <svg
                 ref={svgRef}
                 aria-hidden="true"
                 viewBox="0 0 360 220"
                 fill="none"
-                className="text-forest border-forest/15 bg-beige/40 w-full border p-8"
+                className="text-forest border-forest/15 bg-beige/40 w-full border p-8 md:p-12"
               >
                 <rect
                   x="20"
@@ -108,6 +107,17 @@ export default function NotFoundPage() {
               </svg>
             </div>
           </div>
+
+          <ArrivalRail
+            scrollHref="/contact"
+            scrollLabel="Book Consultation"
+            ariaLabel="Studio divisions"
+            items={[
+              { number: "01", label: "Interior Design", href: "/interior-design" },
+              { number: "02", label: "Architecture", href: "/architecture" },
+              { number: "03", label: "Construction", href: "/construction" },
+            ]}
+          />
         </div>
       </section>
     </PageShell>

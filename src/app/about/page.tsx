@@ -4,16 +4,19 @@ import { buildPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { Breadcrumbs } from "@/components/global/Breadcrumbs";
 import { NextChapter } from "@/components/global/NextChapter";
+import { ArrivalRail } from "@/components/primitives/ArrivalRail";
 import { DraftNotice } from "@/components/primitives/DraftNotice";
-import { Eyebrow } from "@/components/primitives/Eyebrow";
 import { PageShell } from "@/components/primitives/PageShell";
 import { PlaceholderImage } from "@/components/primitives/PlaceholderImage";
 import { PrimaryButton } from "@/components/primitives/PrimaryButton";
 import { Section } from "@/components/primitives/Section";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
+import { StudioPracticeStudy } from "@/components/studies/StudioPracticeStudy";
+import { StudyInspector } from "@/components/studies/StudyInspector";
 import { getTeamMembers } from "@/lib/cms/repository";
 import { ABOUT_COPY } from "@/lib/data/about";
 import { BRAND_FACTS, SERVICE_DIVISIONS } from "@/lib/siteConfig";
+import { Reveal } from "@/motion/components/Reveal";
 import { RevealBatch } from "@/motion/components/RevealBatch";
 import { SplitHeading } from "@/motion/components/SplitHeading";
 import { TransitionLink } from "@/motion/transitions/TransitionLink";
@@ -33,42 +36,70 @@ export default async function AboutPage() {
   const teamMembers = await getTeamMembers();
 
   return (
-    <PageShell page="about" className="pt-20">
-      <Section surface="white" id="about-hero">
-        <Breadcrumbs
-          items={[
-            { label: "Home", href: "/" },
-            { label: "About VVA", href: "/about" },
-          ]}
-        />
-
-        <div className="about-intro">
-          <Eyebrow>{ABOUT_COPY.eyebrow}</Eyebrow>
-          <SplitHeading
-            as="h1"
-            id="hero-heading"
-            tabIndex={-1}
-            trigger="ready"
-            className="text-h1 mt-5 font-serif leading-[1.04] font-light outline-none"
-          >
-            {ABOUT_COPY.headingLead}
-            <em className="font-light italic">{ABOUT_COPY.headingItalic}</em>
-          </SplitHeading>
-          <p className="text-forest/85 text-body mt-6 max-w-[58ch] leading-relaxed">
-            {BRAND_FACTS.brandLine}
-          </p>
-          <DraftNotice area="About studio narrative" className="mt-6" />
-          <div className="mt-8">
-            <PrimaryButton
-              label="Book a Private Consultation"
-              href="/contact"
-              analyticsEvent="book_consultation_click"
-              ctaLocation="about_hero"
-              pageName="about"
-            />
+    <PageShell page="about">
+      <section
+        id="about-hero"
+        className="arrival"
+        data-surface="white"
+        aria-labelledby="hero-heading"
+      >
+        <div className="vva-container arrival-layout">
+          <Breadcrumbs
+            className="arrival-crumb"
+            items={[
+              { label: "Home", href: "/" },
+              { label: "About VVA", href: "/about" },
+            ]}
+          />
+          <div className="arrival-main">
+            <div className="arrival-copy arrival-copy--wide">
+              <p className="kicker">
+                {ABOUT_COPY.eyebrow} <i className="dot" /> Pan-India
+              </p>
+              <SplitHeading
+                as="h1"
+                id="hero-heading"
+                tabIndex={-1}
+                trigger="ready"
+                delay={0.08}
+              >
+                {ABOUT_COPY.headingLead}
+                <em className="font-light italic">{ABOUT_COPY.headingItalic}</em>
+              </SplitHeading>
+              <p className="intro-text">{BRAND_FACTS.brandLine}</p>
+              <DraftNotice area="About studio narrative" className="mt-5" />
+              <Reveal trigger="ready" delay={0.2} className="actions">
+                <PrimaryButton
+                  label="Book a Private Consultation"
+                  href="/contact"
+                  analyticsEvent="book_consultation_click"
+                  ctaLocation="about_hero"
+                  pageName="about"
+                />
+                <a
+                  className="quiet-link"
+                  href="#about-story"
+                  data-transition-ignore="true"
+                >
+                  Studio Story &darr;
+                </a>
+              </Reveal>
+            </div>
+            <StudyInspector idleLabel="Separate disciplines" activeLabel="Unite practice">
+              <StudioPracticeStudy />
+            </StudyInspector>
           </div>
+          <ArrivalRail
+            scrollHref="#about-story"
+            ariaLabel="Practice sections"
+            items={[
+              { number: "01", label: "Studio Story", href: "#about-story" },
+              { number: "02", label: "Working Values", href: "#about-values" },
+              { number: "03", label: "Three Disciplines", href: "#about-divisions" },
+            ]}
+          />
         </div>
-      </Section>
+      </section>
 
       <Section surface="forest" id="about-story">
         <PinSection

@@ -2,20 +2,20 @@ import dynamic from "next/dynamic";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/global/Breadcrumbs";
 import { NextChapter } from "@/components/global/NextChapter";
+import { ArrivalRail } from "@/components/primitives/ArrivalRail";
 import { DraftNotice } from "@/components/primitives/DraftNotice";
-import { Eyebrow } from "@/components/primitives/Eyebrow";
 import { JsonLd } from "@/components/primitives/JsonLd";
 import { PageShell } from "@/components/primitives/PageShell";
-import { PlaceholderImage } from "@/components/primitives/PlaceholderImage";
 import { PrimaryButton } from "@/components/primitives/PrimaryButton";
 import { Section } from "@/components/primitives/Section";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
 import { DivisionIndex } from "@/components/sections/DivisionIndex";
 import { ServiceFaqAccordion } from "@/components/sections/ServiceFaqAccordion";
+import { InteriorGalleryStudy } from "@/components/studies/InteriorGalleryStudy";
+import { StudyInspector } from "@/components/studies/StudyInspector";
 import { SERVICE_HUBS } from "@/lib/data/services";
 import { buildFaqSchema, buildServiceSchema } from "@/lib/schema";
 import { buildPageMetadata } from "@/lib/seo";
-import { ImageReveal } from "@/motion/components/ImageReveal";
 import { Reveal } from "@/motion/components/Reveal";
 import { SplitHeading } from "@/motion/components/SplitHeading";
 
@@ -33,7 +33,7 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function InteriorDesignPage() {
   return (
-    <PageShell page="interior-design" className="pt-20">
+    <PageShell page="interior-design">
       <JsonLd
         data={buildServiceSchema({
           name: hub.title,
@@ -42,36 +42,36 @@ export default function InteriorDesignPage() {
         })}
       />
       <JsonLd data={buildFaqSchema(hub.faqs)} />
-      <Section surface="white" id="interior-hero">
-        <Breadcrumbs
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Interior Design", href: "/interior-design" },
-          ]}
-        />
-
-        <div className="mt-8 space-y-10">
-          <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <Eyebrow withRule>Division {hub.number}</Eyebrow>
+      <section
+        id="interior-hero"
+        className="arrival"
+        data-surface="white"
+        aria-labelledby="hero-heading"
+      >
+        <div className="vva-container arrival-layout">
+          <Breadcrumbs
+            className="arrival-crumb"
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Interior Design", href: "/interior-design" },
+            ]}
+          />
+          <div className="arrival-main">
+            <div className="arrival-copy">
+              <p className="kicker">
+                Division {hub.number} <i className="dot" /> Spatial Craft
+              </p>
               <SplitHeading
                 as="h1"
                 id="hero-heading"
                 tabIndex={-1}
                 trigger="ready"
                 delay={0.08}
-                className="text-h1 mt-5 font-serif leading-[1.02] font-light outline-none"
               >
                 Interior <em className="font-light italic">Design</em>
               </SplitHeading>
-            </div>
-            <div className="lg:col-span-5">
-              <p className="text-forest/85 text-body leading-relaxed">{hub.summary}</p>
-              <Reveal
-                trigger="ready"
-                delay={0.2}
-                className="mt-7 flex flex-wrap items-center gap-6"
-              >
+              <p className="intro-text">{hub.summary}</p>
+              <Reveal trigger="ready" delay={0.2} className="actions">
                 <PrimaryButton
                   label="Book a Private Consultation"
                   href="/contact"
@@ -79,18 +79,34 @@ export default function InteriorDesignPage() {
                   ctaLocation="interior_hub_hero"
                   pageName="interior-design"
                 />
-                <a className="quiet-link" href="#interior-services">
+                <a
+                  className="quiet-link"
+                  href="#interior-services"
+                  data-transition-ignore="true"
+                >
                   Explore Services &darr;
                 </a>
               </Reveal>
             </div>
+            <StudyInspector idleLabel="Reveal ceiling plan" activeLabel="Assemble salon">
+              <InteriorGalleryStudy />
+            </StudyInspector>
           </div>
-
-          <ImageReveal trigger="ready" heroScale className="w-full">
-            <PlaceholderImage aspect="16:9" slot="interior-design-hub-hero" />
-          </ImageReveal>
+          <ArrivalRail
+            scrollHref="#interior-scope"
+            ariaLabel="Interior Design sections"
+            items={[
+              { number: "01", label: "Ethos & Scope", href: "#interior-scope" },
+              { number: "02", label: "Eight Services", href: "#interior-services" },
+              {
+                number: "03",
+                label: "Outline & Form",
+                href: "#interior-transformation",
+              },
+            ]}
+          />
         </div>
-      </Section>
+      </section>
 
       <Section surface="beige" id="interior-scope">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">

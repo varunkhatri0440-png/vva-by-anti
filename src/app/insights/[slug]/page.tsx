@@ -7,11 +7,11 @@ import { DraftNotice } from "@/components/primitives/DraftNotice";
 import { Eyebrow } from "@/components/primitives/Eyebrow";
 import { JsonLd } from "@/components/primitives/JsonLd";
 import { PageShell } from "@/components/primitives/PageShell";
-import { PlaceholderImage } from "@/components/primitives/PlaceholderImage";
 import { PrimaryButton } from "@/components/primitives/PrimaryButton";
 import { Section } from "@/components/primitives/Section";
 import { TextLink } from "@/components/primitives/TextLink";
 import { ArticleToc } from "@/components/sections/ArticleToc";
+import { MonographStudy } from "@/components/studies/MonographStudy";
 import { getInsightBySlug } from "@/lib/cms/repository";
 import { buildArticleSchema } from "@/lib/schema";
 import { SplitHeading } from "@/motion/components/SplitHeading";
@@ -107,7 +107,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
             </DraftNotice>
           ) : null}
 
-          <div className="bg-beige relative aspect-video w-full overflow-hidden">
+          <div className="bg-beige/40 border-forest/15 relative flex aspect-video w-full items-center justify-center overflow-hidden border p-4 md:p-8">
             {article?.coverImage?.url ? (
               <Image
                 src={article.coverImage.url}
@@ -118,7 +118,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
                 className="object-cover"
               />
             ) : (
-              <PlaceholderImage aspect="16:9" slot={`insight-hero-${slug}`} />
+              <MonographStudy className="max-h-full w-auto max-w-full" />
             )}
           </div>
         </div>

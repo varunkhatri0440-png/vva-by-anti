@@ -413,6 +413,37 @@ html:is([data-cut="construction"], [data-cut="home"]) .vva-curtain {
   padding-top: var(--nav);
   overflow: clip;
 }
+.arrival[data-surface="white"] {
+  background: var(--color-white);
+}
+.arrival[data-surface="beige"] {
+  background: var(--color-beige);
+}
+.arrival[data-surface="forest"] {
+  background: var(--color-forest);
+  color: var(--color-white);
+  --rule: color-mix(in srgb, white 22%, transparent);
+  --deep: var(--color-beige);
+}
+.arrival[data-surface="forest"] .kicker,
+.arrival[data-surface="forest"] .down-link,
+.arrival[data-surface="forest"] .model-switch,
+.arrival[data-surface="forest"] .quiet-link {
+  color: var(--color-white);
+}
+.arrival[data-surface="forest"] .division-link span {
+  color: var(--color-beige);
+}
+main nav.arrival-crumb[aria-label="Breadcrumb"] {
+  margin-top: clamp(1.1rem, 2.2vw, 1.85rem);
+  margin-bottom: 0;
+}
+.arrival .arrival-main {
+  padding-top: clamp(1rem, 2.2vw, 2rem);
+}
+.arrival .study-model[data-inspected] .model-switch {
+  margin-top: 0.4rem;
+}
 .arrival-layout {
   display: flex;
   flex-direction: column;
@@ -434,6 +465,11 @@ html:is([data-cut="construction"], [data-cut="home"]) .vva-curtain {
   font-weight: 400;
   line-height: 0.96;
   letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.arrival-copy--wide h1 {
+  font-size: clamp(2.45rem, 9.8vw, 4.9rem);
+  max-width: 17ch;
 }
 .arrival-copy em {
   font-weight: 400;
@@ -561,12 +597,17 @@ html:is([data-cut="construction"], [data-cut="home"]) .vva-curtain {
     font-size: clamp(3.5rem, 5.82vw, 5.35rem);
     line-height: 0.99;
     margin-top: 2rem;
-  }
-  .arrival-copy h1 {
     max-width: 13ch;
+  }
+  .arrival-copy--wide h1 {
+    font-size: clamp(3rem, 4.85vw, 4.75rem);
+    max-width: 17ch;
   }
   .arrival-copy h1 em {
     white-space: nowrap;
+  }
+  .arrival-copy--wide h1 em {
+    white-space: normal;
   }
   .arrival-copy .intro-text {
     font-size: clamp(16px, 1.25vw, 18px);
@@ -676,6 +717,9 @@ html:is([data-cut="construction"], [data-cut="home"]) .vva-curtain {
   }
   [data-exploded="true"] [data-level="storey"] {
     transform: translateY(var(--storey));
+  }
+  [data-inspected="true"] [data-study-layer] {
+    transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0);
   }
 }
 .intro-rule {

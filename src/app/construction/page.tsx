@@ -2,21 +2,21 @@ import dynamic from "next/dynamic";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/global/Breadcrumbs";
 import { NextChapter } from "@/components/global/NextChapter";
+import { ArrivalRail } from "@/components/primitives/ArrivalRail";
 import { DraftNotice } from "@/components/primitives/DraftNotice";
-import { Eyebrow } from "@/components/primitives/Eyebrow";
 import { JsonLd } from "@/components/primitives/JsonLd";
 import { PageShell } from "@/components/primitives/PageShell";
-import { PlaceholderImage } from "@/components/primitives/PlaceholderImage";
 import { PrimaryButton } from "@/components/primitives/PrimaryButton";
 import { Section } from "@/components/primitives/Section";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
 import { DivisionIndex } from "@/components/sections/DivisionIndex";
 import { ServiceFaqAccordion } from "@/components/sections/ServiceFaqAccordion";
+import { ConstructionTectonicStudy } from "@/components/studies/ConstructionTectonicStudy";
+import { StudyInspector } from "@/components/studies/StudyInspector";
 import { SERVICE_HUBS } from "@/lib/data/services";
 import { buildFaqSchema, buildServiceSchema } from "@/lib/schema";
 import { buildPageMetadata } from "@/lib/seo";
 import type { PinStepItem } from "@/motion/components/PinSection";
-import { ImageReveal } from "@/motion/components/ImageReveal";
 import { Reveal } from "@/motion/components/Reveal";
 import { SplitHeading } from "@/motion/components/SplitHeading";
 
@@ -67,7 +67,7 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function ConstructionPage() {
   return (
-    <PageShell page="construction" className="pt-20">
+    <PageShell page="construction">
       <JsonLd
         data={buildServiceSchema({
           name: hub.title,
@@ -76,56 +76,71 @@ export default function ConstructionPage() {
         })}
       />
       <JsonLd data={buildFaqSchema(hub.faqs)} />
-      <Section surface="beige" id="construction-hero">
-        <Breadcrumbs
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Construction", href: "/construction" },
-          ]}
-        />
-
-        <div className="mt-8 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <Eyebrow withRule>Division {hub.number}</Eyebrow>
-            <SplitHeading
-              as="h1"
-              id="hero-heading"
-              tabIndex={-1}
-              trigger="ready"
-              delay={0.08}
-              className="text-h1 mt-5 font-serif leading-[1.04] font-light outline-none"
-            >
-              Precision <em className="font-light italic">Construction</em>
-            </SplitHeading>
-            <p className="text-forest/85 text-body mt-6 max-w-[58ch] leading-relaxed">
-              {hub.summary}
-            </p>
-
-            <Reveal
-              trigger="ready"
-              delay={0.2}
-              className="mt-8 flex flex-wrap items-center gap-6"
-            >
-              <PrimaryButton
-                label="Book a Private Consultation"
-                href="/contact"
-                analyticsEvent="book_consultation_click"
-                ctaLocation="construction_hub_hero"
-                pageName="construction"
-              />
-              <a className="quiet-link" href="#construction-services">
-                Explore Services &darr;
-              </a>
-            </Reveal>
+      <section
+        id="construction-hero"
+        className="arrival"
+        data-surface="beige"
+        aria-labelledby="hero-heading"
+      >
+        <div className="vva-container arrival-layout">
+          <Breadcrumbs
+            className="arrival-crumb"
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Construction", href: "/construction" },
+            ]}
+          />
+          <div className="arrival-main">
+            <div className="arrival-copy">
+              <p className="kicker">
+                Division {hub.number} <i className="dot" /> Site Engineering
+              </p>
+              <SplitHeading
+                as="h1"
+                id="hero-heading"
+                tabIndex={-1}
+                trigger="ready"
+                delay={0.08}
+              >
+                Precision <em className="font-light italic">Construction</em>
+              </SplitHeading>
+              <p className="intro-text">{hub.summary}</p>
+              <Reveal trigger="ready" delay={0.2} className="actions">
+                <PrimaryButton
+                  label="Book a Private Consultation"
+                  href="/contact"
+                  analyticsEvent="book_consultation_click"
+                  ctaLocation="construction_hub_hero"
+                  pageName="construction"
+                />
+                <a
+                  className="quiet-link"
+                  href="#construction-services"
+                  data-transition-ignore="true"
+                >
+                  Explore Services &darr;
+                </a>
+              </Reveal>
+            </div>
+            <StudyInspector idleLabel="Explode assembly" activeLabel="Lock structure">
+              <ConstructionTectonicStudy />
+            </StudyInspector>
           </div>
-
-          <div className="lg:col-span-5">
-            <ImageReveal trigger="ready" heroScale className="w-full">
-              <PlaceholderImage aspect="4:5" slot="construction-hub-hero" />
-            </ImageReveal>
-          </div>
+          <ArrivalRail
+            scrollHref="#construction-scope"
+            ariaLabel="Construction sections"
+            items={[
+              { number: "01", label: "Zero Shortcuts", href: "#construction-scope" },
+              {
+                number: "02",
+                label: "Quality Gates",
+                href: "#construction-quality-stages",
+              },
+              { number: "03", label: "Seven Services", href: "#construction-services" },
+            ]}
+          />
         </div>
-      </Section>
+      </section>
 
       <Section surface="white" id="construction-scope">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">

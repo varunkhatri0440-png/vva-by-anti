@@ -39,6 +39,18 @@ export default async function ContactPage({
             Book a Private <em>Consultation</em>
           </h1>
           <p>{HOME_COPY.finalCta.body}</p>
+          <ul className="border-gold/30 mt-8 grid max-w-md grid-cols-1 gap-3 border-t pt-6 text-xs tracking-[0.12em] text-white/80 uppercase">
+            {SERVICE_DIVISIONS.map((item) => (
+              <li key={item.id} className="flex items-center justify-between gap-4">
+                <span>
+                  <span className="text-beige mr-2">{item.number}</span>
+                  {item.label}
+                </span>
+                <span className="bg-gold/50 h-px flex-1" aria-hidden="true" />
+                <span className="text-beige">Pan-India</span>
+              </li>
+            ))}
+          </ul>
           {(settings?.phone || settings?.email || settings?.officeAddress) && (
             <address>
               {settings.phone && (

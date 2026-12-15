@@ -376,26 +376,6 @@
 [data-split] > div {
   overflow-clip-margin: 0.24em;
 }
-.about-intro {
-  text-align: center;
-  display: grid;
-  justify-items: center;
-  padding: clamp(1rem, 3vw, 3rem) 0;
-}
-main #about-hero h1 {
-  font-size: clamp(2.7rem, 7.9vw, 8rem);
-  line-height: 1.03;
-  letter-spacing: -0.05em;
-}
-.about-intro em {
-  display: block;
-}
-.about-intro > p {
-  max-width: 38ch;
-}
-#about-hero {
-  background: var(--paper);
-}
 #projects-hero .grid {
   align-items: center;
 }

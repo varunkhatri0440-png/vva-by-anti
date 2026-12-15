@@ -2,20 +2,20 @@ import dynamic from "next/dynamic";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/global/Breadcrumbs";
 import { NextChapter } from "@/components/global/NextChapter";
+import { ArrivalRail } from "@/components/primitives/ArrivalRail";
 import { DraftNotice } from "@/components/primitives/DraftNotice";
-import { Eyebrow } from "@/components/primitives/Eyebrow";
 import { JsonLd } from "@/components/primitives/JsonLd";
 import { PageShell } from "@/components/primitives/PageShell";
-import { PlaceholderImage } from "@/components/primitives/PlaceholderImage";
 import { PrimaryButton } from "@/components/primitives/PrimaryButton";
 import { Section } from "@/components/primitives/Section";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
 import { DivisionIndex } from "@/components/sections/DivisionIndex";
 import { ServiceFaqAccordion } from "@/components/sections/ServiceFaqAccordion";
+import { ArchitectureDatumStudy } from "@/components/studies/ArchitectureDatumStudy";
+import { StudyInspector } from "@/components/studies/StudyInspector";
 import { SERVICE_HUBS } from "@/lib/data/services";
 import { buildFaqSchema, buildServiceSchema } from "@/lib/schema";
 import { buildPageMetadata } from "@/lib/seo";
-import { ImageReveal } from "@/motion/components/ImageReveal";
 import { Reveal } from "@/motion/components/Reveal";
 import { SplitHeading } from "@/motion/components/SplitHeading";
 
@@ -33,7 +33,7 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function ArchitecturePage() {
   return (
-    <PageShell page="architecture" className="pt-20">
+    <PageShell page="architecture">
       <JsonLd
         data={buildServiceSchema({
           name: hub.title,
@@ -42,60 +42,78 @@ export default function ArchitecturePage() {
         })}
       />
       <JsonLd data={buildFaqSchema(hub.faqs)} />
-      <Section surface="forest" id="architecture-hero">
-        <Breadcrumbs
-          surface="forest"
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Architecture", href: "/architecture" },
-          ]}
-        />
-
-        <div className="mt-8 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-6">
-            <Eyebrow surface="forest" withRule>
-              Division {hub.number}
-            </Eyebrow>
-            <SplitHeading
-              as="h1"
-              id="hero-heading"
-              tabIndex={-1}
-              trigger="ready"
-              delay={0.08}
-              className="text-h1 mt-5 font-serif leading-[1.04] font-light text-white outline-none"
+      <section
+        id="architecture-hero"
+        className="arrival"
+        data-surface="forest"
+        aria-labelledby="hero-heading"
+      >
+        <div className="vva-container arrival-layout">
+          <Breadcrumbs
+            surface="forest"
+            className="arrival-crumb"
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Architecture", href: "/architecture" },
+            ]}
+          />
+          <div className="arrival-main">
+            <div className="arrival-copy">
+              <p className="kicker">
+                Division {hub.number} <i className="dot" /> Masterplanning
+              </p>
+              <SplitHeading
+                as="h1"
+                id="hero-heading"
+                tabIndex={-1}
+                trigger="ready"
+                delay={0.08}
+              >
+                Architecture{" "}
+                <em className="text-gold font-light italic">&amp; Planning</em>
+              </SplitHeading>
+              <p className="intro-text">{hub.summary}</p>
+              <Reveal trigger="ready" delay={0.2} className="actions">
+                <PrimaryButton
+                  label="Book a Private Consultation"
+                  href="/contact"
+                  inverted
+                  analyticsEvent="book_consultation_click"
+                  ctaLocation="architecture_hub_hero"
+                  pageName="architecture"
+                />
+                <a
+                  className="quiet-link"
+                  href="#architecture-services"
+                  data-transition-ignore="true"
+                >
+                  Explore Services &darr;
+                </a>
+              </Reveal>
+            </div>
+            <StudyInspector
+              surface="forest"
+              idleLabel="Separate volumes"
+              activeLabel="Assemble massing"
             >
-              Architecture <em className="text-gold font-light italic">&amp; Planning</em>
-            </SplitHeading>
-            <p className="text-body mt-6 max-w-[58ch] leading-relaxed text-white/85">
-              {hub.summary}
-            </p>
-
-            <Reveal
-              trigger="ready"
-              delay={0.2}
-              className="mt-8 flex flex-wrap items-center gap-6"
-            >
-              <PrimaryButton
-                label="Book a Private Consultation"
-                href="/contact"
-                inverted
-                analyticsEvent="book_consultation_click"
-                ctaLocation="architecture_hub_hero"
-                pageName="architecture"
-              />
-              <a className="quiet-link" href="#architecture-services">
-                Explore Services &darr;
-              </a>
-            </Reveal>
+              <ArchitectureDatumStudy />
+            </StudyInspector>
           </div>
-
-          <div className="lg:col-span-6">
-            <ImageReveal trigger="ready" heroScale className="w-full">
-              <PlaceholderImage aspect="4:5" tone="forest" slot="architecture-hub-hero" />
-            </ImageReveal>
-          </div>
+          <ArrivalRail
+            scrollHref="#architecture-scope"
+            ariaLabel="Architecture sections"
+            items={[
+              { number: "01", label: "Climate Ethos", href: "#architecture-scope" },
+              {
+                number: "02",
+                label: "Plan Resolution",
+                href: "#architecture-blueprint-resolution",
+              },
+              { number: "03", label: "Seven Services", href: "#architecture-services" },
+            ]}
+          />
         </div>
-      </Section>
+      </section>
 
       <Section surface="beige" id="architecture-scope">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
