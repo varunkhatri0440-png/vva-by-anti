@@ -716,56 +716,45 @@ main nav.arrival-crumb[aria-label="Breadcrumb"] {
 .hero-stage-hud {
   display: none;
 }
-.plan-stage {
+.cutaway-stage {
   position: fixed;
   inset: var(--nav) 0 0;
   z-index: 31;
   display: grid;
-  place-items: center;
-  padding: clamp(0.85rem, 2vw, 1.85rem) var(--gutter);
+  grid-template-rows: auto minmax(0, 1fr);
+  align-items: center;
+  padding: clamp(0.85rem, 2vw, 1.5rem) max(var(--gutter), calc((100% - 1440px) / 2 + var(--gutter)));
   opacity: 0;
   pointer-events: none;
   overflow-y: auto;
-  background: color-mix(in srgb, var(--paper) 96%, var(--color-beige));
+  background: var(--paper);
 }
-.plan-stage[data-open="true"] {
+.cutaway-stage[data-open="true"] {
   pointer-events: auto;
 }
-.plan-stage-card {
-  width: min(1140px, 100%);
-  max-height: calc(100svh - var(--nav) - 2rem);
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: clamp(0.75rem, 1.5vh, 1.25rem);
-  border: 1px solid var(--rule);
-  background: var(--paper);
-  padding: clamp(1rem, 2.2vw, 1.85rem);
+.arrival[data-viewing-floor] .hero-stage-hud {
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
-.plan-stage-head {
+.cutaway-bar {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 1rem 1.5rem;
+  gap: 0.85rem 1.5rem;
   border-bottom: 1px solid var(--rule);
-  padding-bottom: 0.85rem;
+  padding-bottom: 0.8rem;
 }
-.plan-stage-title {
-  margin-top: 0.4rem;
-  font: 400 clamp(1.5rem, 2.5vw, 2.35rem)/1.05 var(--font-serif);
+.cutaway-title {
+  margin-top: 0.35rem;
+  font: 400 clamp(1.35rem, 2.2vw, 2rem)/1.06 var(--font-serif);
   color: var(--color-forest);
 }
-.plan-stage-sub {
-  margin-top: 0.35rem;
-  font-size: 13px;
-  color: var(--deep);
-  max-width: 58ch;
-}
-.plan-stage-actions {
+.cutaway-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.65rem 1rem;
+  gap: 0.6rem 0.9rem;
 }
 .plan-tabs {
   display: flex;
@@ -809,35 +798,26 @@ main nav.arrival-crumb[aria-label="Breadcrumb"] {
 .plan-close:hover {
   border-color: var(--color-forest);
 }
-.plan-canvas {
+.cutaway-canvas-wrap {
+  width: 100%;
+  height: 100%;
   min-height: 0;
   display: grid;
   place-items: center;
-  overflow: hidden;
+  overflow: visible;
 }
-.floorplan-svg {
-  width: 100%;
+.cutaway-3d-tilt {
+  width: min(1040px, 100%);
   height: 100%;
-  max-height: clamp(240px, 48svh, 460px);
-}
-.plan-zones {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 0.75rem 1.25rem;
-  border-top: 1px solid var(--rule);
-  padding-top: 0.85rem;
+  place-items: center;
+  transform-style: preserve-3d;
 }
-.plan-zone-item {
-  display: flex;
-  align-items: baseline;
-  gap: 0.55rem;
-  font-size: 12px;
-  color: var(--color-forest);
-}
-.plan-zone-item span {
-  font-family: var(--font-serif);
-  font-size: 13px;
-  color: var(--deep);
+.cutaway-svg {
+  width: 100%;
+  height: auto;
+  max-height: calc(100svh - var(--nav) - 8.5rem);
+  overflow: visible;
 }
 html.js-motion .residence [data-level] {
   cursor: pointer;

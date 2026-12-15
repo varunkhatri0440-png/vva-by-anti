@@ -214,7 +214,8 @@ export function Residence() {
       {/* =========================================================================
           LEVEL 00: GROUND FLOOR PAVILION & ROOM STRUCTURE
       ========================================================================= */}
-      <g data-level="base">
+      <g data-focus="base">
+        <g data-level="base">
         {solid(-34, -23, 455, 291, 465, 489, sand, shade)}
         <path
           fill={deep}
@@ -342,12 +343,14 @@ export function Residence() {
             ),
           )}
         />
+        </g>
       </g>
 
       {/* =========================================================================
           LEVEL 01: FIRST FLOOR PRIVATE SUITES, DOUBLE-HEIGHT VOID & TERRACE
       ========================================================================= */}
-      <g data-level="storey">
+      <g data-focus="storey">
+        <g data-level="storey">
         {solid(-29, -22, 463, 290, 289, 315, paper, sand)}
         <path d={line([434, 310, -22], [-29, 310, -22], [-29, 310, 268])} />
 
@@ -406,12 +409,14 @@ export function Residence() {
         {solid(3, 6, 9, 9, 151, 289, ink, deep)}
         {screen(11, 128, 45, 95, 152, 289, 5)}
         {solid(370, -4, 47, 18, 250, 289, sand, shade)}
+        </g>
       </g>
 
       {/* =========================================================================
           LEVEL 02: ROOF CANOPY, PENTHOUSE PAVILION & SKYLIGHT SHAFTS
       ========================================================================= */}
-      <g data-level="roof">
+      <g data-focus="roof">
+        <g data-level="roof">
         {/* Exposed Roof Terrace Coffer Beams & Daylight Skylight Shafts */}
         <g data-interior="roof">
           <path
@@ -452,6 +457,7 @@ export function Residence() {
           strokeWidth=".85"
           d={line([423, 130, -18], [-14, 130, -18], [-14, 130, 243])}
         />
+        </g>
       </g>
 
       {/* Bottom Scale Rule Datum */}

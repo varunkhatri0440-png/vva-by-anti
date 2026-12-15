@@ -10,7 +10,7 @@ import {
   scheduleScrollTriggerRefresh,
 } from "@/motion/registerGsap";
 import { DUR, EASE, MOTION_CONFIG, STUDIO } from "@/motion/tokens";
-import { FLOOR_PLANS, FloorPlanView, type FloorId } from "./FloorPlanView";
+import { FLOOR_CUTAWAYS, FloorCutaway3D, type FloorId } from "./FloorCutaway3D";
 
 interface ModelControlsProps {
   children: React.ReactNode;
@@ -27,7 +27,7 @@ function isFloorId(value: string | undefined): value is FloorId {
  * 1) Assembled facade on arrival (matching reference framing)
  * 2) Camera glides Residence onto main screen as copy recedes
  * 3) Telescopic floor explosion + facade fade exposing interior rooms & stair core
- * 4) Clicking any floor (in 3D SVG or level bar) rotates smoothly into vertical floor plan view
+ * 4) Clicking any floor (in 3D SVG or level bar) isolates it & tilts into a true 3D vertical cutaway
  */
 export function ModelControls({ children }: ModelControlsProps) {
   const root = useRef<HTMLElement>(null);
@@ -294,23 +294,23 @@ export function ModelControls({ children }: ModelControlsProps) {
     { scope: root },
   );
 
-  // Camera transition between 3D cutaway (.study-camera) and Vertical Plan View (.plan-stage)
+  // Seamless 3D isolation & pitch transition into the floor's vertical 3D cutaway
   useGSAP(
     (_, safe) => {
       const el = root.current;
       if (!el || !safe) return;
 
       const camera = el.querySelector<HTMLElement>(".study-camera");
-      const planStage = el.querySelector<HTMLElement>(".plan-stage");
-      const planNodes = el.querySelectorAll<HTMLElement | SVGElement>(
-        ".plan-stage [data-plan-wall], .plan-stage [data-plan-furniture], .plan-stage [data-plan-label], .plan-stage [data-plan-axis]",
+      const cutawayStage = el.querySelector<HTMLElement>(".cutaway-stage");
+      const focusGroups = el.querySelectorAll<SVGGElement>("[data-focus]");
+      const cutawayParts = el.querySelectorAll<SVGElement>(
+        ".cutaway-stage [data-cutaway-part], .cutaway-stage [data-cutaway-label]",
       );
-      if (!camera || !planStage) return;
+      if (!camera || !cutawayStage) return;
 
       const wasOpen = prevFloor.current;
       prevFloor.current = selectedFloor;
 
-      // Avoid initial mount tweening when selectedFloor starts as null
       if (wasOpen === null && selectedFloor === null) return;
 
       registerGsap();
@@ -323,10 +323,11 @@ export function ModelControls({ children }: ModelControlsProps) {
       if (reduced) {
         if (selectedFloor) {
           gsap.set(camera, { opacity: 0 });
-          gsap.set(planStage, { opacity: 1, pointerEvents: "auto" });
+          gsap.set(cutawayStage, { opacity: 1, pointerEvents: "auto" });
         } else {
-          gsap.set(planStage, { opacity: 0, pointerEvents: "none" });
+          gsap.set(cutawayStage, { opacity: 0, pointerEvents: "none" });
           gsap.set(camera, { opacity: 1, clearProps: "transform" });
+          gsap.set(focusGroups, { opacity: 1, y: 0, clearProps: "transform" });
         }
         return;
       }
@@ -336,83 +337,112 @@ export function ModelControls({ children }: ModelControlsProps) {
 
       if (selectedFloor !== null) {
         if (wasOpen === null) {
-          // Focus pitch on the selected level and rotate seamlessly down into vertical plan view
-          const focusY =
-            selectedFloor === "roof" ? 64 : selectedFloor === "base" ? -64 : 0;
+          // 1) Push unselected floors outward & lift chosen floor cleanly into focus
+          focusGroups.forEach((group) => {
+            const id = group.dataset.focus;
+            if (id === selectedFloor) {
+              const centerShift =
+                selectedFloor === "base" ? -42 : selectedFloor === "roof" ? 48 : 0;
+              tl.to(
+                group,
+                { y: centerShift, opacity: 1, duration: 0.42, ease: EASE.inOut },
+                0,
+              );
+            } else {
+              const awayY = id === "roof" ? -105 : id === "base" ? 105 : 80;
+              tl.to(
+                group,
+                { y: awayY, opacity: 0, duration: 0.36, ease: "power2.in" },
+                0,
+              );
+            }
+          });
+
+          // 2) Pitch 3D stack down seamlessly into vertical overhead 3D cutaway
           tl.to(
             camera,
             {
-              y: focusY,
-              scale: 0.9,
-              rotationX: 54,
+              scale: 0.94,
+              rotationX: 46,
               transformPerspective: 1300,
               opacity: 0,
-              duration: 0.42,
+              duration: 0.46,
               ease: EASE.inOut,
             },
-            0,
+            0.06,
           )
-            .set(planStage, { pointerEvents: "auto" }, 0.14)
+            .set(cutawayStage, { pointerEvents: "auto" }, 0.16)
             .fromTo(
-              planStage,
+              cutawayStage,
               {
                 opacity: 0,
-                rotationX: -34,
-                scale: 0.94,
+                rotationX: -28,
+                scale: 0.92,
                 transformPerspective: 1300,
               },
               {
                 opacity: 1,
                 rotationX: 0,
                 scale: 1,
-                duration: 0.62,
+                duration: 0.68,
                 ease: EASE.out,
               },
-              0.14,
+              0.16,
             );
         }
 
-        if (planNodes.length > 0) {
+        // 3) Cascade 3D cutaway grid, plinth slab, cut walls, rooms, and labels in vertical relief
+        if (cutawayParts.length > 0) {
           tl.fromTo(
-            planNodes,
-            { opacity: 0, y: 10 },
+            cutawayParts,
+            { opacity: 0, y: 14 },
             {
               opacity: 1,
               y: 0,
-              duration: 0.46,
-              stagger: 0.03,
+              duration: 0.5,
+              stagger: 0.045,
               ease: EASE.out,
             },
-            wasOpen === null ? 0.28 : 0,
+            wasOpen === null ? 0.28 : 0.02,
           );
         }
       } else {
-        // Exit vertical plan back into the 3D architectural model
-        tl.set(planStage, { pointerEvents: "none" }, 0)
+        // Exit 3D vertical cutaway back into the exploded 3D stack
+        tl.set(cutawayStage, { pointerEvents: "none" }, 0)
           .to(
-            planStage,
+            cutawayStage,
             {
               opacity: 0,
-              rotationX: -28,
-              scale: 0.95,
+              rotationX: -24,
+              scale: 0.94,
               transformPerspective: 1300,
-              duration: 0.34,
+              duration: 0.36,
               ease: "power2.in",
             },
             0,
           )
           .to(
-            camera,
+            focusGroups,
             {
               y: 0,
-              scale: 1,
-              rotationX: 0,
               opacity: 1,
-              duration: 0.56,
+              duration: 0.54,
               ease: EASE.out,
               clearProps: "transform",
             },
             0.12,
+          )
+          .to(
+            camera,
+            {
+              scale: 1,
+              rotationX: 0,
+              opacity: 1,
+              duration: 0.58,
+              ease: EASE.out,
+              clearProps: "transform",
+            },
+            0.1,
           );
       }
 
@@ -423,7 +453,43 @@ export function ModelControls({ children }: ModelControlsProps) {
     { scope: root, dependencies: [selectedFloor], revertOnUpdate: false },
   );
 
-  // Close vertical plan with Escape and route focus cleanly on open
+  // Subtle interactive mouse-orbit 3D parallax on desktop when viewing a vertical 3D floor cutaway
+  useEffect(() => {
+    const el = root.current;
+    if (!selectedFloor || !el) return;
+    const finePointer = window.matchMedia(MOTION_CONFIG.finePointerQuery).matches;
+    const reduced = window.matchMedia(MOTION_CONFIG.reducedMotionQuery).matches;
+    if (!finePointer || reduced) return;
+
+    const rig = el.querySelector<HTMLElement>(".cutaway-3d-tilt");
+    if (!rig) return;
+
+    const rx = gsap.quickTo(rig, "rotationX", { duration: 0.55, ease: "power3.out" });
+    const ry = gsap.quickTo(rig, "rotationY", { duration: 0.55, ease: "power3.out" });
+    gsap.set(rig, { transformPerspective: 1300 });
+
+    const onMove = (e: PointerEvent) => {
+      const rect = el.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
+      const ny = (e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
+      rx(-ny * 6.5);
+      ry(nx * 8);
+    };
+    const onLeave = () => {
+      rx(0);
+      ry(0);
+    };
+
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerleave", onLeave);
+    return () => {
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerleave", onLeave);
+      gsap.set(rig, { clearProps: "transform" });
+    };
+  }, [selectedFloor]);
+
+  // Escape key & focus handoff cleanly into the 3D vertical floor bar
   useEffect(() => {
     if (!selectedFloor) return;
     const closeBtn = root.current?.querySelector<HTMLButtonElement>(".plan-close");
@@ -442,7 +508,7 @@ export function ModelControls({ children }: ModelControlsProps) {
     };
   }, [selectedFloor]);
 
-  // Delegated click handler on the 3D SVG floor groups ([data-level])
+  // Direct click on any 3D SVG floor ([data-level]) launches its 3D vertical cutaway
   useEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -471,14 +537,14 @@ export function ModelControls({ children }: ModelControlsProps) {
     >
       {children}
 
-      {/* Architectural level buttons & progress datum revealed while locked */}
+      {/* Floor level buttons & scroll datum revealed when building explodes */}
       <div className="hero-stage-hud">
         <div
           className="hero-stage-levels"
           role="group"
-          aria-label="Inspect architectural floor plan"
+          aria-label="Open 3D vertical cutaway of floor"
         >
-          {FLOOR_PLANS.map((plan) => (
+          {FLOOR_CUTAWAYS.map((plan) => (
             <button
               key={plan.id}
               type="button"
@@ -496,8 +562,8 @@ export function ModelControls({ children }: ModelControlsProps) {
         </div>
       </div>
 
-      {/* Vertical orthographic floor plan overlay rotated smoothly into place */}
-      <FloorPlanView
+      {/* Seamless Frameless 3D Vertical Floor Cutaway View */}
+      <FloorCutaway3D
         activeFloor={selectedFloor}
         onSelectFloor={(floor) => setSelectedFloor(floor)}
         onClose={() => setSelectedFloor(null)}
