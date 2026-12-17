@@ -9,10 +9,10 @@ import { PageShell } from "@/components/primitives/PageShell";
 import { PrimaryButton } from "@/components/primitives/PrimaryButton";
 import { Section } from "@/components/primitives/Section";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
+import { ArchitectureHeroStage } from "@/components/sections/ArchitectureHeroStage";
 import { DivisionIndex } from "@/components/sections/DivisionIndex";
 import { ServiceFaqAccordion } from "@/components/sections/ServiceFaqAccordion";
-import { ArchitectureDatumStudy } from "@/components/studies/ArchitectureDatumStudy";
-import { StudyInspector } from "@/components/studies/StudyInspector";
+import { ArchitectureMasterplan } from "@/components/studies/ArchitectureMasterplan";
 import { SERVICE_HUBS } from "@/lib/data/services";
 import { buildFaqSchema, buildServiceSchema } from "@/lib/schema";
 import { buildPageMetadata } from "@/lib/seo";
@@ -42,12 +42,7 @@ export default function ArchitecturePage() {
         })}
       />
       <JsonLd data={buildFaqSchema(hub.faqs)} />
-      <section
-        id="architecture-hero"
-        className="arrival"
-        data-surface="forest"
-        aria-labelledby="hero-heading"
-      >
+      <ArchitectureHeroStage>
         <div className="vva-container arrival-layout">
           <Breadcrumbs
             surface="forest"
@@ -91,13 +86,9 @@ export default function ArchitecturePage() {
                 </a>
               </Reveal>
             </div>
-            <StudyInspector
-              surface="forest"
-              idleLabel="Separate volumes"
-              activeLabel="Assemble massing"
-            >
-              <ArchitectureDatumStudy />
-            </StudyInspector>
+            <div className="study-model">
+              <ArchitectureMasterplan />
+            </div>
           </div>
           <ArrivalRail
             scrollHref="#architecture-scope"
@@ -113,7 +104,7 @@ export default function ArchitecturePage() {
             ]}
           />
         </div>
-      </section>
+      </ArchitectureHeroStage>
 
       <Section surface="beige" id="architecture-scope">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">

@@ -893,6 +893,9 @@ html.js-motion:not(.motion-lite, .motion-failed) .hero-stage-hud {
     text-transform: uppercase;
     color: var(--color-forest);
   }
+  .arrival[data-surface="forest"] .machine-stage-steps li {
+    color: var(--color-white);
+  }
   .machine-stage-steps span {
     color: var(--deep);
     font-family: var(--font-serif);
@@ -913,7 +916,10 @@ html.js-motion:not(.motion-lite, .motion-failed) .hero-stage-hud {
   }
   html.js-motion:not(.motion-lite, .motion-failed)
     .interior-atelier
-    :is([data-pre-hide="wall-decor"], [data-wall-draw], [data-daylight-beam]) {
+    :is([data-pre-hide="wall-decor"], [data-wall-draw], [data-daylight-beam]),
+  html.js-motion:not(.motion-lite, .motion-failed)
+    .architecture-masterplan
+    :is([data-pre-hide="arch-stage"], [data-arch-draw]) {
     opacity: 0;
   }
 }
@@ -979,9 +985,17 @@ html.motion-lite .crane-machine [data-pump-arm-2] {
   .interior-atelier [data-wall-datum] {
     opacity: 0.22;
   }
+  .architecture-masterplan [data-heliodon-rotor] {
+    transform: rotate(18deg);
+  }
 }
 html:not(.js-motion) .interior-atelier [data-wall-datum],
 html.motion-failed .interior-atelier [data-wall-datum],
 html.motion-lite .interior-atelier [data-wall-datum] {
   opacity: 0.22;
+}
+html:not(.js-motion) .architecture-masterplan [data-heliodon-rotor],
+html.motion-failed .architecture-masterplan [data-heliodon-rotor],
+html.motion-lite .architecture-masterplan [data-heliodon-rotor] {
+  transform: rotate(18deg);
 }
