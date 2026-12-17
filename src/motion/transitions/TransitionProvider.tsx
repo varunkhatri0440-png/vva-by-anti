@@ -163,6 +163,11 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
         focusHeading();
         scheduleScrollTriggerRefresh();
         next();
+        requestAnimationFrame(() => {
+          if (!document.activeElement || document.activeElement === document.body) {
+            focusHeading();
+          }
+        });
       };
       const runEnter = contextSafe(() => {
         scrollToTop();

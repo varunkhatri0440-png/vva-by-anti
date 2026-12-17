@@ -135,7 +135,7 @@ test.describe("Phase 1: Foundation", () => {
         .getByText(/Design Beyond Spaces/i)
         .first(),
     ).toBeVisible();
-    await expect(page.locator(".residence")).toBeVisible();
+    await expect(page.locator(".arrival .residence")).toBeVisible();
     await expect(page.locator(".model-switch")).toBeHidden();
     await expect(page.locator(".division-track article")).toHaveCount(3);
 

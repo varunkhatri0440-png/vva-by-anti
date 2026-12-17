@@ -6,6 +6,7 @@ import { gsap } from "gsap";
 import { usePageReady } from "@/motion/hooks/usePageReady";
 import {
   ensureScrollTrigger,
+  preserveFocus,
   registerGsap,
   scheduleScrollTriggerRefresh,
 } from "@/motion/registerGsap";
@@ -196,20 +197,23 @@ export function ConstructionHeroStage({ children }: ConstructionHeroStageProps) 
 
             let camera = measureCamera();
 
-            const tl = gsap.timeline({
-              scrollTrigger: {
-                trigger: el,
-                start: "top top",
-                end: "+=330%",
-                pin: true,
-                pinSpacing: true,
-                scrub: 0.65,
-                anticipatePin: 1,
-                invalidateOnRefresh: true,
-                onRefresh: () => {
-                  camera = measureCamera();
+            let tl!: gsap.core.Timeline;
+            preserveFocus(el, () => {
+              tl = gsap.timeline({
+                scrollTrigger: {
+                  trigger: el,
+                  start: "top top",
+                  end: "+=330%",
+                  pin: true,
+                  pinSpacing: true,
+                  scrub: 0.65,
+                  anticipatePin: 1,
+                  invalidateOnRefresh: true,
+                  onRefresh: () => {
+                    camera = measureCamera();
+                  },
                 },
-              },
+              });
             });
 
             if (progressBar) {

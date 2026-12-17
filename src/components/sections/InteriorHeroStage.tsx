@@ -7,6 +7,7 @@ import { usePageReady } from "@/motion/hooks/usePageReady";
 import {
   ensureDrawSVG,
   ensureScrollTrigger,
+  preserveFocus,
   registerGsap,
   scheduleScrollTriggerRefresh,
 } from "@/motion/registerGsap";
@@ -157,20 +158,23 @@ export function InteriorHeroStage({ children }: InteriorHeroStageProps) {
 
             let camera = measureCamera();
 
-            const tl = gsap.timeline({
-              scrollTrigger: {
-                trigger: el,
-                start: "top top",
-                end: "+=310%",
-                pin: true,
-                pinSpacing: true,
-                scrub: 0.65,
-                anticipatePin: 1,
-                invalidateOnRefresh: true,
-                onRefresh: () => {
-                  camera = measureCamera();
+            let tl!: gsap.core.Timeline;
+            preserveFocus(el, () => {
+              tl = gsap.timeline({
+                scrollTrigger: {
+                  trigger: el,
+                  start: "top top",
+                  end: "+=310%",
+                  pin: true,
+                  pinSpacing: true,
+                  scrub: 0.65,
+                  anticipatePin: 1,
+                  invalidateOnRefresh: true,
+                  onRefresh: () => {
+                    camera = measureCamera();
+                  },
                 },
-              },
+              });
             });
 
             if (progressBar) {

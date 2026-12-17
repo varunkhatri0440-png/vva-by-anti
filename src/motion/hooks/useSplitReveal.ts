@@ -8,6 +8,7 @@ import { usePageReady } from "@/motion/hooks/usePageReady";
 import {
   ensureScrollTrigger,
   ensureSplitText,
+  preserveFocus,
   registerGsap,
 } from "@/motion/registerGsap";
 import {
@@ -72,42 +73,44 @@ export function useSplitReveal(
             if (cancelled || !ref.current) return;
 
             safe(() => {
-              split = SplitText.create(el, {
-                type: "lines",
-                mask: "lines",
-                linesClass: "heading-line",
-                autoSplit: true,
-                onSplit: (self) => {
-                  gsap.set(el, { opacity: 1 });
-                  if (hasPlayed) {
-                    gsap.set(self.lines, { yPercent: 0 });
-                    return;
-                  }
+              preserveFocus(el, () => {
+                split = SplitText.create(el, {
+                  type: "lines",
+                  mask: "lines",
+                  linesClass: "heading-line",
+                  autoSplit: true,
+                  onSplit: (self) => {
+                    gsap.set(el, { opacity: 1 });
+                    if (hasPlayed) {
+                      gsap.set(self.lines, { yPercent: 0 });
+                      return;
+                    }
 
-                  tween = gsap.from(self.lines, {
-                    yPercent: STUDIO.splitOffset,
-                    duration: DUR.reveal,
-                    stagger: STAGGER.lines,
-                    ease: EASE.out,
-                    delay,
-                    onComplete: () => {
-                      hasPlayed = true;
-                      for (const line of self.lines)
-                        line.parentElement?.style.setProperty("overflow", "visible");
-                    },
-                    ...(trigger === "scroll"
-                      ? {
-                          scrollTrigger: {
-                            trigger: el,
-                            start,
-                            once: true,
-                          },
-                        }
-                      : {}),
-                  });
+                    tween = gsap.from(self.lines, {
+                      yPercent: STUDIO.splitOffset,
+                      duration: DUR.reveal,
+                      stagger: STAGGER.lines,
+                      ease: EASE.out,
+                      delay,
+                      onComplete: () => {
+                        hasPlayed = true;
+                        for (const line of self.lines)
+                          line.parentElement?.style.setProperty("overflow", "visible");
+                      },
+                      ...(trigger === "scroll"
+                        ? {
+                            scrollTrigger: {
+                              trigger: el,
+                              start,
+                              once: true,
+                            },
+                          }
+                        : {}),
+                    });
 
-                  return tween;
-                },
+                    return tween;
+                  },
+                });
               });
             })();
           };

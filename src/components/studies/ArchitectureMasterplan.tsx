@@ -48,11 +48,43 @@ function aVol(
   );
 }
 
+/** Architectural planimetric landscape tree canopy symbol rendered cleanly in brass & ivory. */
+function archTree(cx: number, cy: number, cz: number, r: number) {
+  const [px, py] = aIso([cx, cy, cz]).split(",").map(Number);
+  if (px === undefined || py === undefined) return null;
+  return (
+    <g stroke={brass} strokeWidth=".85" opacity=".78">
+      <circle
+        cx={px}
+        cy={py}
+        r={r}
+        fill="color-mix(in srgb, white 6%, var(--color-forest))"
+      />
+      <circle
+        cx={px}
+        cy={py}
+        r={r * 0.62}
+        strokeDasharray="3 3"
+        stroke={ivory}
+        opacity=".5"
+      />
+      <circle cx={px} cy={py} r={2} fill={brass} stroke="none" />
+      <path
+        stroke={brass}
+        strokeWidth=".65"
+        d={`M${px - r * 0.7} ${py}L${px + r * 0.7} ${py}M${px} ${py - r * 0.7}L${px} ${py + r * 0.7}`}
+      />
+    </g>
+  );
+}
+
 /**
- * Scroll-Interactive Masterplanning & Climate Section Study (`viewBox="0 0 1120 680"` on Forest):
- * - Drawn 2D spatial blueprint floorplan extruded live into a multi-wing cantilevered pavilion
- * - Architectural plumb guide lines connecting floorplan axes directly to upper structural volumes
- * - Heliodon circular solar path sweeping passive shading louvers, courtyard water court & sunlight shafts
+ * Expert Architectural Masterplan, Section Extrusion & Heliodon Climate Stage (`1120x680` on Forest):
+ * - Arrives with calibrated 2D floorplan blueprint, section elevation ticks & water court basin
+ * - Scroll draws topographic contours, cross-ventilation flow, plinth trees & vertical plumb lines
+ * - Extrudes double-height glazed atrium, interior floor slab lines, floating stair & upper pavilion
+ * - Seats cantilevered skylight canopy & 13 solar brise-soleil fins under an active orbiting
+ *   Heliodon Sun Orb that sweeps its courtyard daylight patch and grows protective eave shading
  */
 export function ArchitectureMasterplan({ className = "" }: { className?: string }) {
   const plinth = aVol(-180, -36, -150, 360, 22, 300, {
@@ -86,7 +118,18 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
     right: roofWash,
   });
 
-  // Key blueprint plan-to-volume extrusion plumb corners
+  // Stepping stone basalt pads crossing the Reflecting Water Court
+  const stone1 = aVol(88, -13, 80, 22, 4, 24, {
+    top: ivory,
+    left: darkWall,
+    right: midWall,
+  });
+  const stone2 = aVol(122, -13, 80, 22, 4, 24, {
+    top: ivory,
+    left: darkWall,
+    right: midWall,
+  });
+
   const plumbPts: readonly [number, number][] = [
     [-138, 96],
     [60, 96],
@@ -94,14 +137,18 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
     [72, 76],
   ];
 
-  // Heliodon Solar Arc anchored cleanly in upper right sky (`cx=850, cy=204, r=128`)
   const helioCx = 850;
   const helioCy = 204;
 
-  // Compute elevation callout leader coordinates cleanly via aIso
-  const [roofLabelX, roofLabelY] = aIso([-158, 216, -128]).split(",").map(Number);
-  const [waterLabelX, waterLabelY] = aIso([112, -12, 116]).split(",").map(Number);
-  const [cantLabelX, cantLabelY] = aIso([72, 132, 76]).split(",").map(Number);
+  // Precision non-colliding elevation callout anchors
+  const [roofLx, roofLy] = aIso([-158, 216, -128]).split(",").map(Number);
+  const [eaveLx, eaveLy] = aIso([124, 194, -110]).split(",").map(Number);
+  const [waterLx, waterLy] = aIso([162, -13, 128]).split(",").map(Number);
+
+  // Elevation benchmark bar coordinates
+  const [elBaseX, elBaseY] = aIso([-222, -14, 152]).split(",").map(Number);
+  const [elMidX, elMidY] = aIso([-222, 100, 152]).split(",").map(Number);
+  const [elTopX, elTopY] = aIso([-222, 216, 152]).split(",").map(Number);
 
   return (
     <svg
@@ -114,7 +161,7 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
       aria-hidden="true"
     >
       {/* =====================================================================
-          1. SITE DATUM PERIMETER GRID, SCALE RULER & HELIODON TRACK BASE
+          1. SITE DATUM PERIMETER GRID, ELEVATION SCALE & HELIODON COMPASS
       ===================================================================== */}
       <g stroke={brass} opacity=".52" strokeWidth=".75">
         <path
@@ -139,13 +186,11 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
             )
           }
         />
-        {/* Scale Bar Datum Ruler */}
         <path strokeWidth=".9" d="M140 612H890M152 602v20M490 602v20M878 602v20" />
         <path
           strokeWidth=".65"
           d={repeatSvg(72, (i) => `M${152 + i * 10} 612v${i % 5 === 0 ? 5.5 : 2.5}`)}
         />
-        {/* Base Heliodon Compass Axes & Dashed Equinox Ring */}
         <circle
           cx={helioCx}
           cy={helioCy}
@@ -158,17 +203,60 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
           d={`M${helioCx - 156} ${helioCy}H${helioCx + 156}M${helioCx} ${helioCy - 154}V${helioCy + 28}`}
         />
         <path d={`M${helioCx} ${helioCy - 142}l7 14h-14z`} fill={brass} stroke="none" />
+
+        {/* Subtle Architectural Section A-A Cut Axis across Plinth */}
+        <path
+          strokeDasharray="10 4 2 4"
+          d={aPoly(
+            [
+              [-212, -13, 0],
+              [210, -13, 0],
+            ],
+            false,
+          )}
+        />
+      </g>
+
+      {/* Crisp Left Vertical Architectural Datum Ruler (+0.0m / +3.9m / +7.4m) */}
+      <g
+        data-arch-elevations="true"
+        data-pre-hide="arch-stage"
+        stroke={brass}
+        strokeWidth=".85"
+      >
+        <line x1={elBaseX} y1={elBaseY} x2={elTopX} y2={elTopY} strokeDasharray="3 4" />
+        <path
+          d={`M${(elBaseX ?? 160) - 8} ${elBaseY}H${(elBaseX ?? 160) + 14}M${(elMidX ?? 160) - 8} ${elMidY}H${(elMidX ?? 160) + 14}M${(elTopX ?? 160) - 8} ${elTopY}H${(elTopX ?? 160) + 14}`}
+        />
+        <g
+          fill={warmWhite}
+          stroke="none"
+          fontSize="10"
+          fontWeight="500"
+          letterSpacing="0.14em"
+          textAnchor="end"
+        >
+          <text x={(elBaseX ?? 160) - 14} y={(elBaseY ?? 450) + 4}>
+            +0.0M PLINTH
+          </text>
+          <text x={(elMidX ?? 160) - 14} y={(elMidY ?? 340) + 4}>
+            +3.9M DECK
+          </text>
+          <text x={(elTopX ?? 160) - 14} y={(elTopY ?? 230) + 4}>
+            +7.4M CANOPY
+          </text>
+        </g>
       </g>
 
       {/* =====================================================================
-          2. ARCHITECTURAL SITE PLINTH, WATER COURT & 2D FLOORPLAN BLUEPRINT (ARRIVAL VISIBLE)
+          2. SITE PLINTH, WATER COURT, STEPPING PADS & 2D BLUEPRINT FLOORPLAN
       ===================================================================== */}
       <g data-arch-plinth="true">
         <path fill={roofWash} d={plinth.topD} />
         <path fill={darkWall} d={plinth.leftD} />
         <path fill={midWall} d={plinth.rightD} />
 
-        {/* Reflecting Water Court Basin recessed in Plinth */}
+        {/* Reflecting Water Court Basin + Floating Basalt Stepping Pads + Water Ripples */}
         <path
           fill={glassWash}
           stroke={brass}
@@ -180,7 +268,33 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
             [72, -13, 128],
           ])}
         />
-        {/* Crisp architectural stepped entry terraces on South axis */}
+        <path fill={ivory} fillOpacity=".88" d={stone1.topD} />
+        <path fill={darkWall} d={stone1.leftD} />
+        <path fill={ivory} fillOpacity=".88" d={stone2.topD} />
+        <path fill={darkWall} d={stone2.leftD} />
+        <path
+          stroke={brass}
+          strokeWidth=".65"
+          opacity=".65"
+          d={
+            aPoly(
+              [
+                [82, -13, 66],
+                [148, -13, 66],
+              ],
+              false,
+            ) +
+            aPoly(
+              [
+                [88, -13, 114],
+                [154, -13, 114],
+              ],
+              false,
+            )
+          }
+        />
+
+        {/* Stepped Entry Apron */}
         {[0, 1, 2].map((step) => (
           <path
             key={step}
@@ -197,9 +311,8 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
         ))}
       </g>
 
-      {/* Crisp 2D Masterplan Blueprint Footprint drawn on Site Plinth (Always visible as base drafting plan!) */}
+      {/* Crisp 2D Blueprint Floorplan footprint */}
       <g data-arch-plan="true" stroke={ivory} strokeWidth=".9" opacity=".88">
-        {/* Main Villa Wing Plan Wall Footprints */}
         <path
           stroke={brass}
           strokeWidth="1.05"
@@ -210,7 +323,6 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
             [-138, -13, 96],
           ])}
         />
-        {/* Internal Room Partitioning Grid */}
         <path
           strokeDasharray="4 3"
           d={
@@ -228,18 +340,14 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
               ],
               false,
             ) +
-            aPoly(
-              [
-                [68, -13, -84],
-                [164, -13, -84],
-                [164, -13, 50],
-                [68, -13, 50],
-              ],
-              true,
-            )
+            aPoly([
+              [68, -13, -84],
+              [164, -13, -84],
+              [164, -13, 50],
+              [68, -13, 50],
+            ])
           }
         />
-        {/* Structural Column Axis Nodes */}
         {([-138, -40, 60] as const).map((cx) =>
           ([-108, -8, 96] as const).map((cz) => {
             const [nx, ny] = aIso([cx, -13, cz]).split(",").map(Number);
@@ -258,10 +366,9 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
       </g>
 
       {/* =====================================================================
-          3. ACT II (SCROLL): TOPOGRAPHIC SITE CONTOURS, BREEZE FLOW & EXTRUSION PLUMB LINES
+          3. ACT II (SCROLL): SITE CONTOURS, BREEZE FLOW, TREES & PLUMB AXES
       ===================================================================== */}
       <g data-arch-contours="true">
-        {/* Organic Stepped Topographic Site Elevation Contours surrounding the Villa Plot */}
         <path
           data-arch-draw="contours"
           stroke={brass}
@@ -282,12 +389,12 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
             ])
           }
         />
-        {/* Prevailing Cross-Ventilation Monsoon Wind Flow Streamlines */}
+        {/* Monsoon Cross-Ventilation Airflow Arrows Entering Water Courtyard */}
         <path
           data-arch-draw="contours"
           stroke={warmWhite}
           strokeWidth="1.2"
-          opacity=".7"
+          opacity=".72"
           strokeDasharray="6 4"
           d={
             aPoly(
@@ -309,9 +416,13 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
             )
           }
         />
+        {/* Planimetric Olive/Cypress Architectural Tree Canopies */}
+        <g data-pre-hide="arch-stage" data-arch-trees="true">
+          {archTree(-160, -12, 118, 22)}
+          {archTree(145, -12, -114, 18)}
+        </g>
       </g>
 
-      {/* Vertical Plumb Alignment Guides Shooting Upward from Floorplan Axes */}
       <g data-arch-plumbs="true" stroke={brass} strokeWidth=".85" strokeDasharray="4 4">
         {plumbPts.map(([px, pz], idx) => (
           <path
@@ -329,17 +440,40 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
       </g>
 
       {/* =====================================================================
-          4. ACT III (SCROLL): MASSING VOLUMES EXTRUDE VERTICALLY FROM FLOORPLAN
+          4. ACT III (SCROLL): MASSING VOLUMES EXTRUDING FROM FLOORPLAN + INTERIOR GLOW
       ===================================================================== */}
-      {/* Ground Pavilion, Curtain Atrium Glazing, Studio Pavilion & Floating Exterior Stair */}
       <g data-arch-ground="true" data-pre-hide="arch-stage">
         <path fill={roofWash} d={groundMain.topD} />
         <path fill={darkWall} d={groundMain.leftD} />
         <path fill={midWall} d={groundMain.rightD} />
 
-        {/* Glazed Two-Story Double-Height Atrium Curtain Bay + Glass Mullions */}
+        {/* Glazed Double-Height Living Atrium + Internal Floor Line & Warm Gallery Glow */}
         <path fill={glassWash} d={glassBay.leftD} />
         <path fill={glassWash} d={glassBay.rightD} />
+        <path
+          fill={brass}
+          fillOpacity=".18"
+          stroke="none"
+          d={aPoly([
+            [-68, 0, -107],
+            [36, 0, -107],
+            [36, 84, -107],
+            [-68, 84, -107],
+          ])}
+        />
+        {/* Internal Floor Datum + Crisp Curtain Mullions */}
+        <path
+          stroke={brass}
+          strokeWidth=".9"
+          opacity=".8"
+          d={aPoly(
+            [
+              [-72, 46, -108],
+              [38, 46, -108],
+            ],
+            false,
+          )}
+        />
         <path
           stroke={ivory}
           strokeWidth="1.2"
@@ -356,7 +490,7 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
         <path
           stroke={brass}
           strokeWidth="1.1"
-          opacity=".65"
+          opacity=".6"
           d={repeatSvg(5, (i) =>
             aPoly(
               [
@@ -368,7 +502,7 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
           )}
         />
 
-        {/* Connected Courtyard Garden Studio Pavilion */}
+        {/* Garden Tea Studio Pavilion */}
         <path fill={roofWash} d={studioWing.topD} />
         <path fill={midWall} d={studioWing.leftD} />
         <path fill={darkWall} d={studioWing.rightD} />
@@ -386,7 +520,7 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
           )}
         />
 
-        {/* Cantilevered Floating External Stair climbing alongside Garden Wing */}
+        {/* Cantilevered Floating Exterior Stair Flight */}
         {Array.from({ length: 6 }, (_, i) => {
           const tread = aVol(52, -4 + i * 16, 48 + i * 10, 26, 6, 12, {
             top: ivory,
@@ -401,7 +535,7 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
           );
         })}
 
-        {/* Slim Courtyard Structural Pilotis Supporting Cantilever */}
+        {/* Slim Courtyard Structural Pilotis */}
         {(
           [
             [-132, 92],
@@ -424,12 +558,11 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
         ))}
       </g>
 
-      {/* Cantilevered Upper Private Pavilion + Wrap-Around Glass Terrace Balustrade */}
+      {/* Cantilevered Upper Private Pavilion & Terrace Glass Guard */}
       <g data-arch-upper="true" data-pre-hide="arch-stage">
         <path fill={roofWash} d={upperSuite.topD} />
         <path fill={darkWall} d={upperSuite.leftD} />
         <path fill={midWall} d={upperSuite.rightD} />
-        {/* Upper Glass Strip Mullions & Balcony Railing Guard */}
         <path
           stroke={ivory}
           strokeWidth=".9"
@@ -457,12 +590,11 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
         />
       </g>
 
-      {/* Overhanging Architectural Roof Canopy + Central Skylight Aperture + Brise-Soleil Shading Fins */}
+      {/* Overhanging Roof Canopy, Central Skylight Aperture & 13 Solar Brise-Soleil Fins */}
       <g data-arch-canopy="true" data-pre-hide="arch-stage">
-        {/* Soft passive architectural shading shadow tucked directly beneath the roof overhang */}
         <path
           data-passive-shadow="true"
-          fill="#0d261c"
+          fill="#0a2017"
           fillOpacity=".48"
           stroke="none"
           d={aPoly([
@@ -476,10 +608,10 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
         <path fill={darkWall} d={roofCanopy.leftD} />
         <path fill={roofWash} d={roofCanopy.rightD} />
 
-        {/* Central Recessed Atrium Skylight Aperture */}
+        {/* Central Atrium Skylight Coffer Opening */}
         <path
           fill={brass}
-          fillOpacity=".22"
+          fillOpacity=".24"
           stroke={brass}
           strokeWidth="1.4"
           d={aPoly([
@@ -503,10 +635,10 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
           )}
         />
 
-        {/* Projected Vertical Timber/Aluminum Solar Brise-Soleil Louver Fins on Eaves */}
+        {/* 13 Solar Brise-Soleil Louver Shading Fins Along Southern Overhang */}
         <path
           stroke={brass}
-          strokeWidth="1.35"
+          strokeWidth="1.45"
           d={repeatSvg(13, (i) =>
             aPoly(
               [
@@ -520,14 +652,13 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
       </g>
 
       {/* =====================================================================
-          5. ACT IV (SCROLL): HELIODON SOLAR ARC, ROTATING SUN ORB, RAYS & ANNOTATIONS
+          5. ACT IV (SCROLL): HELIODON SOLAR ARC, SWEEPING SUN-PATCH & ANNOTATIONS
       ===================================================================== */}
-      {/* Heliodon Semi-Circular Sky Track & Traveling Solar Orb (`rotation` around (0,0) = 0px drift) */}
       <g transform={`translate(${helioCx}, ${helioCy})`}>
         <path
           data-arch-draw="sun"
           stroke={brass}
-          strokeWidth="1.65"
+          strokeWidth="1.7"
           d="M-128 0A128 128 0 0 1 128 0"
         />
         <g data-heliodon-rotor="true" style={{ transformOrigin: "0px 0px" }}>
@@ -535,29 +666,29 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
             x1="0"
             y1="-128"
             x2="0"
-            y2="-92"
+            y2="-88"
             stroke={brass}
             strokeWidth="1.2"
             strokeDasharray="3 3"
           />
-          <circle cx="0" cy="-128" r="14" fill={brass} fillOpacity=".22" stroke="none" />
+          <circle cx="0" cy="-128" r="15" fill={brass} fillOpacity=".24" stroke="none" />
           <circle
             cx="0"
             cy="-128"
             r="6.5"
             fill={brass}
             stroke={ivory}
-            strokeWidth="1.2"
+            strokeWidth="1.25"
           />
         </g>
       </g>
 
-      {/* Golden Zenith Daylight Beam pouring through Atrium Skylight & Annotations */}
+      {/* Moving Solar Floor Patch & Zenith Light Beam + Clear Architectural Labels */}
       <g data-arch-climate="true" data-pre-hide="arch-stage">
         <path
           data-sun-beam="true"
           fill={brass}
-          fillOpacity=".15"
+          fillOpacity=".14"
           stroke="none"
           d={aPoly([
             [-74, 214, -54],
@@ -566,17 +697,31 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
             [72, -13, 98],
           ])}
         />
+        {/* Live Translated Courtyard Sunlight Footprint linked to Heliodon Solar Angle */}
+        <path
+          data-sun-patch="true"
+          fill={brass}
+          fillOpacity=".26"
+          stroke={brass}
+          strokeWidth=".85"
+          d={aPoly([
+            [74, -12, 60],
+            [118, -12, 60],
+            [118, -12, 98],
+            [74, -12, 98],
+          ])}
+        />
 
-        {/* Subtle Architectural Climate & Dimension Callouts (Crisp Beige/Ivory per WCAG Contrast) */}
+        {/* Non-Colliding Architectural Callout Leaders */}
         <g stroke={brass} strokeWidth=".9">
           <path
-            d={`M${roofLabelX} ${roofLabelY}L${(roofLabelX ?? 300) - 34} ${(roofLabelY ?? 150) - 24}H${(roofLabelX ?? 300) - 115}`}
+            d={`M${roofLx} ${roofLy}L${(roofLx ?? 300) - 34} ${(roofLy ?? 150) - 24}H${(roofLx ?? 300) - 115}`}
           />
           <path
-            d={`M${cantLabelX} ${cantLabelY}L${(cantLabelX ?? 600) + 40} ${(cantLabelY ?? 300) - 22}H${(cantLabelX ?? 600) + 130}`}
+            d={`M${eaveLx} ${eaveLy}L${(eaveLx ?? 664) + 52} ${(eaveLy ?? 247) + 12}H812`}
           />
           <path
-            d={`M${waterLabelX} ${waterLabelY}L${(waterLabelX ?? 600) + 38} ${(waterLabelY ?? 450) + 18}H${(waterLabelX ?? 600) + 128}`}
+            d={`M${waterLx} ${waterLy}L${(waterLx ?? 515) + 46} ${(waterLy ?? 526) + 22}H756`}
           />
         </g>
         <g
@@ -586,17 +731,13 @@ export function ArchitectureMasterplan({ className = "" }: { className?: string 
           fontWeight="500"
           letterSpacing="0.16em"
         >
-          <text
-            x={(roofLabelX ?? 300) - 118}
-            y={(roofLabelY ?? 150) - 31}
-            textAnchor="end"
-          >
+          <text x={(roofLx ?? 300) - 118} y={(roofLy ?? 150) - 31} textAnchor="end">
             +7.4M SKYLIGHT CANOPY
           </text>
-          <text x={(cantLabelX ?? 600) + 136} y={(cantLabelY ?? 300) - 19}>
+          <text x="818" y={(eaveLy ?? 247) + 16}>
             SOLAR BRISE-SOLEIL
           </text>
-          <text x={(waterLabelX ?? 600) + 134} y={(waterLabelY ?? 450) + 21}>
+          <text x="762" y={(waterLy ?? 526) + 25}>
             REFLECTING COURT
           </text>
           <text x={helioCx} y={helioCy + 22} textAnchor="middle">

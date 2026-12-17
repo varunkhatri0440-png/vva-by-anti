@@ -8,6 +8,7 @@ import { FLOOR_CUTAWAYS, type FloorId } from "@/lib/data/floorCutaways";
 import { usePageReady } from "@/motion/hooks/usePageReady";
 import {
   ensureScrollTrigger,
+  preserveFocus,
   registerGsap,
   scheduleScrollTriggerRefresh,
 } from "@/motion/registerGsap";
@@ -141,20 +142,23 @@ export function ModelControls({ children }: ModelControlsProps) {
               return { centerDx, centerDy, targetScale };
             };
 
-            const tl = gsap.timeline({
-              scrollTrigger: {
-                trigger: el,
-                start: "top top",
-                end: "+=250%",
-                pin: true,
-                pinSpacing: true,
-                scrub: 0.65,
-                anticipatePin: 1,
-                invalidateOnRefresh: true,
-                onLeave: () => {
-                  setSelectedFloor(null);
+            let tl!: gsap.core.Timeline;
+            preserveFocus(el, () => {
+              tl = gsap.timeline({
+                scrollTrigger: {
+                  trigger: el,
+                  start: "top top",
+                  end: "+=250%",
+                  pin: true,
+                  pinSpacing: true,
+                  scrub: 0.65,
+                  anticipatePin: 1,
+                  invalidateOnRefresh: true,
+                  onLeave: () => {
+                    setSelectedFloor(null);
+                  },
                 },
-              },
+              });
             });
 
             if (progressBar) {

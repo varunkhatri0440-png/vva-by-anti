@@ -7,6 +7,7 @@ import { usePageReady } from "@/motion/hooks/usePageReady";
 import {
   ensureDrawSVG,
   ensureScrollTrigger,
+  preserveFocus,
   registerGsap,
   scheduleScrollTriggerRefresh,
 } from "@/motion/registerGsap";
@@ -89,9 +90,13 @@ export function ArchitectureHeroStage({ children }: ArchitectureHeroStageProps) 
         const drawSun = el.querySelectorAll<SVGElement>('[data-arch-draw="sun"]');
         const heliodonRotor = el.querySelector<SVGGElement>("[data-heliodon-rotor]");
 
+        const archElevations = el.querySelector<SVGGElement>("[data-arch-elevations]");
+        const archTrees = el.querySelector<SVGGElement>("[data-arch-trees]");
         const archGround = el.querySelector<SVGGElement>("[data-arch-ground]");
         const archUpper = el.querySelector<SVGGElement>("[data-arch-upper]");
         const archCanopy = el.querySelector<SVGGElement>("[data-arch-canopy]");
+        const passiveShadow = el.querySelector<SVGPathElement>("[data-passive-shadow]");
+        const sunPatch = el.querySelector<SVGPathElement>("[data-sun-patch]");
         const archClimate = el.querySelector<SVGGElement>("[data-arch-climate]");
 
         const hud = el.querySelector<HTMLElement>(".hero-stage-hud");
@@ -110,9 +115,15 @@ export function ArchitectureHeroStage({ children }: ArchitectureHeroStageProps) 
               drawSVG: "0%",
               opacity: 1,
             });
+            if (archElevations) gsap.set(archElevations, { opacity: 0, x: -16 });
+            if (archTrees) {
+              gsap.set(archTrees, { opacity: 0, scale: 0.72, svgOrigin: "490 408" });
+            }
             gsap.set(archGround, { opacity: 0, y: 66 });
             gsap.set(archUpper, { opacity: 0, y: 54 });
             gsap.set(archCanopy, { opacity: 0, y: -44 });
+            if (passiveShadow) gsap.set(passiveShadow, { opacity: 0.16 });
+            if (sunPatch) gsap.set(sunPatch, { x: -16, y: -6 });
             gsap.set(archClimate, { opacity: 0 });
             if (heliodonRotor) {
               gsap.set(heliodonRotor, { rotation: -52, svgOrigin: "0 0", opacity: 0 });
@@ -156,20 +167,23 @@ export function ArchitectureHeroStage({ children }: ArchitectureHeroStageProps) 
 
             let camera = measureCamera();
 
-            const tl = gsap.timeline({
-              scrollTrigger: {
-                trigger: el,
-                start: "top top",
-                end: "+=315%",
-                pin: true,
-                pinSpacing: true,
-                scrub: 0.65,
-                anticipatePin: 1,
-                invalidateOnRefresh: true,
-                onRefresh: () => {
-                  camera = measureCamera();
+            let tl!: gsap.core.Timeline;
+            preserveFocus(el, () => {
+              tl = gsap.timeline({
+                scrollTrigger: {
+                  trigger: el,
+                  start: "top top",
+                  end: "+=315%",
+                  pin: true,
+                  pinSpacing: true,
+                  scrub: 0.65,
+                  anticipatePin: 1,
+                  invalidateOnRefresh: true,
+                  onRefresh: () => {
+                    camera = measureCamera();
+                  },
                 },
-              },
+              });
             });
 
             if (progressBar) {
@@ -218,12 +232,26 @@ export function ArchitectureHeroStage({ children }: ArchitectureHeroStageProps) 
               if (step1) tl.to(step1, { opacity: 1, duration: 0.15 }, 0.44);
             }
 
-            // ACT II (0.46 -> 1.15): Topographic Contours, Wind Axes & Plumb Axes
+            // ACT II (0.46 -> 1.15): Topographic Contours, Wind Axes, Trees, Elevation Rule & Plumb Axes
             tl.to(
               drawContours,
               { drawSVG: "100%", duration: 0.55, stagger: 0.08, ease: EASE.out },
               0.46,
             );
+            if (archTrees) {
+              tl.to(
+                archTrees,
+                { opacity: 1, scale: 1, duration: 0.45, ease: EASE.out },
+                0.62,
+              );
+            }
+            if (archElevations) {
+              tl.to(
+                archElevations,
+                { opacity: 1, x: 0, duration: 0.44, ease: EASE.out },
+                0.68,
+              );
+            }
             tl.to(
               drawPlumbs,
               { drawSVG: "100%", duration: 0.46, stagger: 0.05, ease: EASE.out },
@@ -258,6 +286,16 @@ export function ArchitectureHeroStage({ children }: ArchitectureHeroStageProps) 
                 2.28,
               );
             }
+            if (sunPatch) {
+              tl.to(sunPatch, { x: 20, y: 8, duration: 0.52, ease: EASE.inOut }, 2.28);
+            }
+            if (passiveShadow) {
+              tl.to(
+                passiveShadow,
+                { opacity: 0.54, duration: 0.52, ease: EASE.inOut },
+                2.28,
+              );
+            }
             tl.to(archClimate, { opacity: 1, duration: 0.44, ease: EASE.out }, 2.38);
 
             // ACT V (2.75 -> 3.05): Gentle architectural hold & release down into Scope
@@ -284,8 +322,17 @@ export function ArchitectureHeroStage({ children }: ArchitectureHeroStageProps) 
 
         // Mobile & tablet: clean non-pinned scroll choreography extruding volume & climate layers
         mm.add("(max-width: 959px) and (prefers-reduced-motion: no-preference)", () => {
+          const mobileExtras: SVGGElement[] = [
+            archElevations,
+            archTrees,
+            archGround,
+            archUpper,
+            archCanopy,
+            archClimate,
+          ].filter((n): n is SVGGElement => n !== null);
+
           gsap.set([drawContours, drawPlumbs, drawSun], { drawSVG: "0%", opacity: 1 });
-          gsap.set([archGround, archUpper, archCanopy, archClimate], { opacity: 0 });
+          gsap.set(mobileExtras, { opacity: 0 });
           if (heliodonRotor) gsap.set(heliodonRotor, { rotation: -40, svgOrigin: "0 0" });
 
           const mobileTl = gsap.timeline({
@@ -297,17 +344,21 @@ export function ArchitectureHeroStage({ children }: ArchitectureHeroStageProps) 
             },
           });
 
+          const mobileStageItems: SVGGElement[] = [
+            archTrees,
+            archElevations,
+            archGround,
+            archUpper,
+            archCanopy,
+          ].filter((n): n is SVGGElement => n !== null);
+
           mobileTl
             .to(
               [drawContours, drawPlumbs],
               { drawSVG: "100%", duration: 0.35, stagger: 0.08 },
               0,
             )
-            .to(
-              [archGround, archUpper, archCanopy],
-              { opacity: 1, duration: 0.36, stagger: 0.1 },
-              0.24,
-            )
+            .to(mobileStageItems, { opacity: 1, duration: 0.36, stagger: 0.08 }, 0.24)
             .to(drawSun, { drawSVG: "100%", duration: 0.28 }, 0.58)
             .to(archClimate, { opacity: 1, duration: 0.28 }, 0.68);
           if (heliodonRotor) {

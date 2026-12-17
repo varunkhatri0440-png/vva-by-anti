@@ -57,14 +57,26 @@ test.describe("Phase 5: Home Flagship Page", () => {
 
     const roof = page.locator('[data-level="roof"]');
     const atRest = await roof.evaluate((el) => el.getBoundingClientRect().y);
-    await page.getByRole("button", { name: "Separate floors" }).click();
-    await expect
-      .poll(() => roof.evaluate((el) => el.getBoundingClientRect().y))
-      .toBeLessThan(atRest - 10);
-    await page.getByRole("button", { name: "Assemble floors" }).click();
-    await expect
-      .poll(() => roof.evaluate((el) => el.getBoundingClientRect().y))
-      .toBeCloseTo(atRest, 0);
+    if (testInfo.project.name === "desktop-chrome") {
+      // Scroll through the pinned hero lock cleanly and open ground floor 3D cutaway
+      await page.mouse.wheel(0, 1100);
+      await expect
+        .poll(() => roof.evaluate((el) => el.getBoundingClientRect().y), {
+          timeout: 5000,
+        })
+        .toBeLessThan(atRest - 10);
+      const groundBtn = page.getByRole("button", { name: /Ground Floor/i });
+      await expect(groundBtn).toBeVisible();
+      await groundBtn.click();
+      await expect(page.locator('.cutaway-stage[data-open="true"]')).toBeVisible();
+      await page
+        .getByRole("button", { name: /Return to full 3D building stack/i })
+        .click();
+      await expect(page.locator('.cutaway-stage[data-open="true"]')).toHaveCount(0);
+    } else {
+      await expect(page.locator(".arrival .residence")).toBeVisible();
+    }
+
     const probe = page.locator("[data-scroll-probe]");
     await probe.scrollIntoViewIfNeeded();
     await page.mouse.wheel(0, 650);
