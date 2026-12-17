@@ -902,6 +902,33 @@ html.js-motion:not(.motion-lite, .motion-failed) .hero-stage-hud {
     font-size: 14px;
     letter-spacing: 0.08em;
   }
+  .process-stage-steps {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.45rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .process-stage-steps li {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--color-forest);
+    white-space: nowrap;
+  }
+  .process-stage-steps span {
+    color: var(--deep);
+    font-family: var(--font-serif);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+  }
   .hero-stage-track {
     height: 1px;
     width: 100%;
@@ -919,8 +946,16 @@ html.js-motion:not(.motion-lite, .motion-failed) .hero-stage-hud {
     :is([data-pre-hide="wall-decor"], [data-wall-draw], [data-daylight-beam]),
   html.js-motion:not(.motion-lite, .motion-failed)
     .architecture-masterplan
-    :is([data-pre-hide="arch-stage"], [data-arch-draw]) {
+    :is([data-pre-hide="arch-stage"], [data-arch-draw]),
+  html.js-motion:not(.motion-lite, .motion-failed)
+    .process-chronograph
+    :is([data-pre-hide="proc-stage"], [data-proc-draw="wire"], [data-proc-arc]) {
     opacity: 0;
+  }
+  html.js-motion:not(.motion-lite, .motion-failed)
+    .process-chronograph
+    [data-pre-hide="proc-dim"] {
+    opacity: 0.32;
   }
 }
 html:not(.js-motion) .residence [data-interior],

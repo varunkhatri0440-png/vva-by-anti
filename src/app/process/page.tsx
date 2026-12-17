@@ -6,8 +6,8 @@ import { DraftNotice } from "@/components/primitives/DraftNotice";
 import { PageShell } from "@/components/primitives/PageShell";
 import { PrimaryButton } from "@/components/primitives/PrimaryButton";
 import { Section } from "@/components/primitives/Section";
-import { ProcessSequenceStudy } from "@/components/studies/ProcessSequenceStudy";
-import { StudyInspector } from "@/components/studies/StudyInspector";
+import { ProcessHeroStage } from "@/components/sections/ProcessHeroStage";
+import { ProcessChronograph } from "@/components/studies/ProcessChronograph";
 import { PROCESS_STEPS } from "@/lib/data/process";
 import { BRAND_FACTS } from "@/lib/siteConfig";
 import { Reveal } from "@/motion/components/Reveal";
@@ -27,12 +27,7 @@ export const metadata = buildPageMetadata({
 export default function ProcessPage() {
   return (
     <PageShell page="process">
-      <section
-        id="process-hero"
-        className="arrival"
-        data-surface="white"
-        aria-labelledby="hero-heading"
-      >
+      <ProcessHeroStage>
         <div className="vva-container arrival-layout">
           <Breadcrumbs
             className="arrival-crumb"
@@ -77,9 +72,9 @@ export default function ProcessPage() {
                 </a>
               </Reveal>
             </div>
-            <StudyInspector idleLabel="Inspect milestones" activeLabel="Close section">
-              <ProcessSequenceStudy />
-            </StudyInspector>
+            <div className="study-model">
+              <ProcessChronograph />
+            </div>
           </div>
           <ArrivalRail
             scrollHref="#process-pinned"
@@ -91,7 +86,7 @@ export default function ProcessPage() {
             ]}
           />
         </div>
-      </section>
+      </ProcessHeroStage>
       <Section surface="forest" id="process-pinned">
         <ProcessGuide>
           <nav aria-label="Project stages">
