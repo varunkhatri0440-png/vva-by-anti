@@ -9,10 +9,10 @@ import { PageShell } from "@/components/primitives/PageShell";
 import { PrimaryButton } from "@/components/primitives/PrimaryButton";
 import { Section } from "@/components/primitives/Section";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
+import { ConstructionHeroStage } from "@/components/sections/ConstructionHeroStage";
 import { DivisionIndex } from "@/components/sections/DivisionIndex";
 import { ServiceFaqAccordion } from "@/components/sections/ServiceFaqAccordion";
-import { ConstructionTectonicStudy } from "@/components/studies/ConstructionTectonicStudy";
-import { StudyInspector } from "@/components/studies/StudyInspector";
+import { ConstructionCraneMachine } from "@/components/studies/ConstructionCraneMachine";
 import { SERVICE_HUBS } from "@/lib/data/services";
 import { buildFaqSchema, buildServiceSchema } from "@/lib/schema";
 import { buildPageMetadata } from "@/lib/seo";
@@ -76,12 +76,7 @@ export default function ConstructionPage() {
         })}
       />
       <JsonLd data={buildFaqSchema(hub.faqs)} />
-      <section
-        id="construction-hero"
-        className="arrival"
-        data-surface="beige"
-        aria-labelledby="hero-heading"
-      >
+      <ConstructionHeroStage>
         <div className="vva-container arrival-layout">
           <Breadcrumbs
             className="arrival-crumb"
@@ -122,9 +117,9 @@ export default function ConstructionPage() {
                 </a>
               </Reveal>
             </div>
-            <StudyInspector idleLabel="Explode assembly" activeLabel="Lock structure">
-              <ConstructionTectonicStudy />
-            </StudyInspector>
+            <div className="study-model">
+              <ConstructionCraneMachine />
+            </div>
           </div>
           <ArrivalRail
             scrollHref="#construction-scope"
@@ -140,7 +135,7 @@ export default function ConstructionPage() {
             ]}
           />
         </div>
-      </section>
+      </ConstructionHeroStage>
 
       <Section surface="white" id="construction-scope">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">

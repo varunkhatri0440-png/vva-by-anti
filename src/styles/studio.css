@@ -872,6 +872,32 @@ html.js-motion:not(.motion-lite, .motion-failed) .hero-stage-hud {
     font-size: 14px;
     letter-spacing: 0.08em;
   }
+  .machine-stage-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .machine-stage-steps li {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-forest);
+  }
+  .machine-stage-steps span {
+    color: var(--deep);
+    font-family: var(--font-serif);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+  }
   .hero-stage-track {
     height: 1px;
     width: 100%;
@@ -896,4 +922,27 @@ html.motion-lite .residence [data-interior] {
 html:not(.js-motion) .model-switch,
 html.motion-failed .model-switch {
   display: none;
+}
+.crane-machine [data-payload-item="slab"],
+.crane-machine [data-payload-item="crown"],
+.crane-machine [data-laser-guides] {
+  opacity: 0;
+}
+html:not(.js-motion) .crane-machine [data-hoist-cable],
+html.motion-failed .crane-machine [data-hoist-cable],
+html.motion-lite .crane-machine [data-hoist-cable] {
+  transform: scaleY(0.42);
+}
+html:not(.js-motion) .crane-machine [data-hoist-payload],
+html.motion-failed .crane-machine [data-hoist-payload],
+html.motion-lite .crane-machine [data-hoist-payload] {
+  transform: translateY(84px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .crane-machine [data-hoist-cable] {
+    transform: scaleY(0.42);
+  }
+  .crane-machine [data-hoist-payload] {
+    transform: translateY(84px);
+  }
 }
