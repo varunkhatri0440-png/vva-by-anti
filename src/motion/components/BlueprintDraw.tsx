@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { PlaceholderImage } from "@/components/primitives/PlaceholderImage";
 import { repeatSvg } from "@/components/studies/projection";
@@ -11,8 +11,6 @@ import {
   scheduleScrollTriggerRefresh,
 } from "@/motion/registerGsap";
 import { EASE, MOTION_CONFIG } from "@/motion/tokens";
-
-type FocusMode = "all" | "plan" | "section";
 
 interface BlueprintDrawProps {
   slot?: string;
@@ -45,7 +43,6 @@ export function BlueprintDraw({
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const photoLayerRef = useRef<HTMLDivElement>(null);
-  const [focusMode, setFocusMode] = useState<FocusMode>("all");
 
   useEffect(() => {
     registerGsap();
@@ -141,9 +138,6 @@ export function BlueprintDraw({
     };
   }, [resolveIntoPhoto]);
 
-  const planDim = focusMode === "section" ? "opacity-25" : "opacity-100";
-  const secDim = focusMode === "plan" ? "opacity-25" : "opacity-100";
-
   return (
     <div
       ref={containerRef}
@@ -154,8 +148,8 @@ export function BlueprintDraw({
         backgroundSize: "100% 100%, 36px 36px, 36px 36px",
       }}
     >
-      {/* Interactive Sheet Header & View Isolation Bar */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-2 sm:px-6">
+      {/* Subtle Sheet Title Strip */}
+      <div className="relative z-10 flex items-center justify-between border-b border-white/10 px-4 py-2.5 sm:px-6">
         <span className="text-beige flex items-center gap-2.5 font-sans text-[10px] tracking-[0.22em] uppercase">
           <i
             aria-hidden="true"
@@ -163,36 +157,6 @@ export function BlueprintDraw({
           />
           Architectural Sheet ARCH-02 // Concept Resolution
         </span>
-        <div
-          className="flex flex-wrap items-center gap-1.5"
-          role="group"
-          aria-label="Inspect architectural blueprint zones"
-        >
-          {(
-            [
-              { id: "all", label: "Full Sheet" },
-              { id: "plan", label: "Floorplan" },
-              { id: "section", label: "Section & Climate" },
-            ] as const
-          ).map((tab) => {
-            const active = focusMode === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setFocusMode(tab.id)}
-                className={`min-h-11 border px-3 text-[10px] font-medium tracking-[0.14em] uppercase transition-colors ${
-                  active
-                    ? "border-gold bg-white text-[#173F30]"
-                    : "hover:border-gold border-white/20 text-white/90"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
       </div>
 
       <div
@@ -331,10 +295,7 @@ export function BlueprintDraw({
           {/* =====================================================================
               LAYER 2: MASTER DOUBLE-WALL FLOORPLAN, POOL & STAIR CORE (LEFT)
           ===================================================================== */}
-          <g
-            data-bp-layer="walls"
-            className={`transition-opacity duration-300 ${planDim}`}
-          >
+          <g data-bp-layer="walls">
             {/* Subtle Architectural Zone Washes */}
             <rect
               data-bp-fill="true"
@@ -539,7 +500,7 @@ export function BlueprintDraw({
           ===================================================================== */}
           <g data-bp-layer="detail">
             {/* Furniture Plans & Outdoor Terrace Details */}
-            <g className={`transition-opacity duration-300 ${planDim}`}>
+            <g>
               {/* Living Salon L-Sofa + Coffee Table + Hearth Trim */}
               <path
                 d="M96 116H172V140H122V194H96Z"
@@ -747,7 +708,7 @@ export function BlueprintDraw({
             </g>
 
             {/* Sunlit Section A-A Elevation Slice & Architectural Heliodon (Right Column) */}
-            <g className={`transition-opacity duration-300 ${secDim}`}>
+            <g>
               {/* Ground Plinth & Elevation Tick Scale (`0.0 / +3.6 / +7.2`) */}
               <line
                 x1="556"
