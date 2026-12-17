@@ -6,8 +6,8 @@ const { forest, brass, paper, shade, sand, deep } = STUDY_INK;
 
 /**
  * Calibrated two-point architectural cutaway projection framing two open, unobstructed
- * double-height feature walls (Left Gallery Wall & Right Alcove/Hearth Wall) meeting at
- * dead-center (x=355, z=255 => px=543) inside a 1120x680 viewBox.
+ * double-height feature walls (Left Gallery Wall & Right Alcove/Hearth Wall) meeting cleanly
+ * at dead-center (x=355, z=255 => px=543) inside a 1120x680 viewBox.
  */
 function iProj([x, y, z]: SpacePt): [number, number] {
   const a = x / 1440;
@@ -60,7 +60,7 @@ function iSolid(
   );
 }
 
-/** Projects a rounded architectural arch path onto the Left Wall plane (constant x, sweeping z). */
+/** Projects a smooth architectural arch path onto the Left Feature Wall plane. */
 function leftWallArchPath(
   x: number,
   zStart: number,
@@ -79,7 +79,7 @@ function leftWallArchPath(
   );
 }
 
-/** Projects a rounded architectural arch path onto the Right Wall plane (sweeping x, constant z). */
+/** Projects a smooth architectural arch path onto the Right Feature Wall plane. */
 function rightWallArchPath(
   z: number,
   xStart: number,
@@ -99,15 +99,18 @@ function rightWallArchPath(
 }
 
 /**
- * Interactive Interior Wall Atelier SVG (`viewBox="0 0 1120 680"`):
- * Designed for scroll-locked spatial choreography on /interior-design:
- * - Bare corner salon walls actively receive laser proportion grids, fluted timber slat walls,
- *   concentric VVA arch reliefs, boiserie wainscoting, illuminated display shelving, brass sconces,
- *   framed gallery relief artwork, coffered timber ceiling ribs, halo lighting & living furnishings.
+ * Luxury Bespoke Wall & Living Salon Atelier (`viewBox="0 0 1120 680"`):
+ * - Deep Forest (#173F30) recessed arch portal, fluted walnut paneling & hearth contrasts
+ * - Zero sofa occlusion over hearth fireplace; open center court for curved seating & marble table
+ * - Crisp coffered canopy cleanly overhanging outer wall corners with zero gaps
+ * - Scroll-driven DrawSVG creation of wall datums, molding, flutes, shelving & ceiling beams
  */
 export function InteriorWallAtelier({ className = "" }: { className?: string }) {
-  const [chanX, chanY] = iProj([175, 224, 128]);
-  const [chanAnchorX, chanAnchorY] = iProj([175, 166, 128]);
+  const [chanX, chanY] = iProj([195, 198, 128]);
+  const [chanAnchorX, chanAnchorY] = iProj([195, 166, 128]);
+  const [artCx, artCy] = iProj([185, 244, 231]);
+  const [sconce1X, sconce1Y] = iProj([352, 278, 42]);
+  const [sconce2X, sconce2Y] = iProj([352, 278, 208]);
 
   return (
     <svg
@@ -120,11 +123,11 @@ export function InteriorWallAtelier({ className = "" }: { className?: string }) 
       aria-hidden="true"
     >
       {/* =====================================================================
-          1. COMPASS HALO, PERSPECTIVE SURVEY GRID & SCALE RULER
+          1. SOLAR HALO DATUM, SURVEY GRID & ARCHITECTURAL SCALE RULER
       ===================================================================== */}
       <g stroke={brass}>
-        <circle cx="720" cy="204" r="144" fill={brass} fillOpacity=".1" stroke="none" />
-        <circle cx="720" cy="204" r="158" strokeWidth=".65" opacity=".7" />
+        <circle cx="718" cy="202" r="144" fill={brass} fillOpacity=".1" stroke="none" />
+        <circle cx="718" cy="202" r="158" strokeWidth=".65" opacity=".72" />
         <path
           opacity=".62"
           strokeWidth=".75"
@@ -144,7 +147,6 @@ export function InteriorWallAtelier({ className = "" }: { className?: string }) 
             )
           }
         />
-        {/* Scale Datum Bar */}
         <path strokeWidth=".9" d="M128 584H968M144 574v20M543 574v20M952 574v20" />
         <path
           strokeWidth=".65"
@@ -153,134 +155,146 @@ export function InteriorWallAtelier({ className = "" }: { className?: string }) 
       </g>
 
       {/* =====================================================================
-          2. ARCHITECTURAL ROOM SHELL (ALWAYS PRESENT: PLINTH & OPEN CORNER WALLS)
+          2. ARCHITECTURAL ROOM SHELL (OPEN CORNER SALON PLINTH & BARE WALLS)
       ===================================================================== */}
       <g data-salon-shell="true">
         {/* Honed Terrazzo Plinth Platform */}
         {iSolid(-36, -16, 434, 294, 454, 480, paper, shade, sand)}
-        {/* Bare Left Gallery Wall (facing into salon: x=355, z=-8..255) */}
+        {/* Bare Left Feature Gallery Wall (x=355..377, z=-8..257) */}
         {iSolid(355, -8, 22, 265, 168, 454, paper, sand, shade)}
-        {/* Bare Right Alcove & Hearth Wall (facing into salon: x=-4..355, z=255) */}
+        {/* Bare Right Hearth & Niche Wall (x=-4..377, z=255..277) */}
         {iSolid(-4, 255, 381, 22, 168, 454, sand, paper, paper)}
-        {/* Corner Shadow Join Seam */}
+        {/* Architectural Wall-Corner Plumb Shadow Seam */}
         <path
           stroke={forest}
-          strokeWidth="1.25"
+          strokeWidth="1.3"
           d={iLine([355, 168, 255], [355, 454, 255])}
         />
       </g>
 
       {/* =====================================================================
-          3. SCROLL-CREATED WALL DESIGN LAYER — DATUMS, ARCHES, FLUTING, MOLDING
+          3. SCROLL-DRAWN WALL DESIGN LAYER — DATUMS, VVA FOREST ARCHES & MILLWORK
       ===================================================================== */}
-      {/* 3A: Laser Elevation Crosshairs & Proportion Ticks directly on Both Walls */}
+      {/* 3A: Precision Laser Proportion Guides Directly Across Both Walls */}
       <g data-wall-datum="true" stroke={brass} strokeWidth=".9" strokeDasharray="5 4">
         <path data-wall-draw="datum" d={iLine([354, 372, 2], [354, 372, 250])} />
         <path data-wall-draw="datum" d={iLine([354, 214, 2], [354, 214, 250])} />
-        <path data-wall-draw="datum" d={iLine([354, 174, 124], [354, 452, 124])} />
-        <path data-wall-draw="datum" d={iLine([8, 372, 254], [350, 372, 254])} />
-        <path data-wall-draw="datum" d={iLine([184, 172, 254], [184, 452, 254])} />
+        <path data-wall-draw="datum" d={iLine([354, 174, 125], [354, 452, 125])} />
+        <path data-wall-draw="datum" d={iLine([6, 372, 254], [350, 372, 254])} />
+        <path data-wall-draw="datum" d={iLine([185, 172, 254], [185, 452, 254])} />
       </g>
 
-      {/* 3B: Recessed Soft Wall Tone Fills (Left Arch Niche, Wainscot Tones & Right Shelves) */}
+      {/* 3B: Rich Material Tones Fading Into Recessed Arches, Flutes & Stone Chimney Breast */}
       <g data-wall-tones="true" data-pre-hide="wall-decor">
-        {/* Soft recessed sandstone shadow inside Left Wall concentric arch */}
+        {/* Stepped Concentric Arch Depth + Signature Deep Forest (#173F30) Inner Vault */}
         <path
           fill={sand}
-          fillOpacity=".75"
+          fillOpacity=".85"
           stroke="none"
-          d={leftWallArchPath(354, 82, 86, 206, 453) + "Z"}
+          d={leftWallArchPath(354, 80, 90, 200, 453) + "Z"}
         />
         <path
-          fill={deep}
-          fillOpacity=".11"
+          fill={brass}
+          fillOpacity=".22"
           stroke="none"
-          d={leftWallArchPath(354, 96, 58, 232, 453) + "Z"}
+          d={leftWallArchPath(354, 92, 66, 224, 453) + "Z"}
         />
-        {/* Warm Walnut Backer Zones flanking Central Arch on Left Wall */}
+        <path
+          fill={forest}
+          fillOpacity=".92"
+          stroke="none"
+          d={leftWallArchPath(354, 102, 46, 246, 453) + "Z"}
+        />
+        {/* Warm Walnut/Bronze Backer Behind Flanking Left Fluted Panels */}
         <path
           fill={deep}
-          fillOpacity=".09"
+          fillOpacity=".16"
           stroke="none"
           d={iPoly([354, 184, 12], [354, 184, 68], [354, 368, 68], [354, 368, 12])}
         />
         <path
           fill={deep}
-          fillOpacity=".09"
+          fillOpacity=".16"
           stroke="none"
           d={iPoly([354, 184, 180], [354, 184, 238], [354, 368, 238], [354, 368, 180])}
         />
-        {/* Right Wall Sculptural Hearth Breast Extrusion + Twin Niche Shading */}
-        {iSolid(128, 236, 110, 19, 170, 453, paper, shade, sand)}
+        {/* Bookmatched Veined Travertine Chimney Breast + Recessed Dark Bookcase Alcoves */}
+        {iSolid(130, 232, 110, 23, 168, 453, paper, shade, sand)}
         <path
           fill={deep}
-          fillOpacity=".14"
+          fillOpacity=".2"
           stroke="none"
-          d={rightWallArchPath(254, 254, 74, 212, 405) + "Z"}
+          d={rightWallArchPath(254, 256, 74, 212, 405) + "Z"}
         />
         <path
           fill={deep}
-          fillOpacity=".14"
+          fillOpacity=".2"
           stroke="none"
           d={rightWallArchPath(254, 30, 74, 212, 405) + "Z"}
         />
       </g>
 
-      {/* 3C: Drawn Architecture on Left Wall — Boiserie Wainscot, Concentric Arches & Fluted Slat Panels */}
+      {/* 3C: Drawn Architecture on Left Wall — Double-Miter Boiserie, Concentric Arch & Timber Flutes */}
       <g data-wall-left-draw="true">
-        {/* Continuous Chair-Rail & Baseboard Plinth */}
+        {/* Continuous Chair-Rail, Dado Cap & Baseboard Skirt */}
         <path
           data-wall-draw="left"
           stroke={forest}
-          strokeWidth="1.35"
+          strokeWidth="1.45"
           d={iLine([354, 372, 2], [354, 372, 250])}
         />
         <path
           data-wall-draw="left"
           stroke={forest}
-          strokeWidth="1.1"
+          strokeWidth="1.15"
           d={iLine([354, 444, 2], [354, 444, 250])}
         />
 
-        {/* Twin Raised Boiserie Picture-Frame Molding Boxes below dado rail */}
-        <path
-          data-wall-draw="left"
-          stroke={brass}
-          strokeWidth="1.1"
-          d={iPoly([354, 386, 16], [354, 386, 66], [354, 434, 66], [354, 434, 16])}
-        />
-        <path
-          data-wall-draw="left"
-          stroke={brass}
-          strokeWidth="1.1"
-          d={iPoly([354, 386, 182], [354, 386, 234], [354, 434, 234], [354, 434, 182])}
-        />
-
-        {/* Triple Concentric Architectural Portal Relief on Left Feature Wall */}
+        {/* Classic Double-Nested Boiserie Picture-Frame Molding Boxes */}
         <path
           data-wall-draw="left"
           stroke={forest}
-          strokeWidth="1.45"
-          d={leftWallArchPath(354, 82, 86, 206, 453)}
+          strokeWidth="1.05"
+          d={
+            iPoly([354, 384, 14], [354, 384, 68], [354, 434, 68], [354, 434, 14]) +
+            iPoly([354, 384, 180], [354, 384, 236], [354, 434, 236], [354, 434, 180])
+          }
         />
         <path
           data-wall-draw="left"
           stroke={brass}
-          strokeWidth="1.2"
-          d={leftWallArchPath(354, 96, 58, 232, 453)}
-        />
-        <path
-          data-wall-draw="left"
-          stroke={brass}
-          strokeWidth=".95"
-          d={leftWallArchPath(354, 110, 30, 260, 453)}
+          strokeWidth="1"
+          d={
+            iPoly([354, 391, 20], [354, 391, 62], [354, 427, 62], [354, 427, 20]) +
+            iPoly([354, 391, 186], [354, 391, 230], [354, 427, 230], [354, 427, 186])
+          }
         />
 
-        {/* Precision Vertical Fluted Timber Millwork Battens Flanking Left & Right of Central Arch */}
+        {/* Stepped Triple Concentric Portal Arch outlines */}
         <path
           data-wall-draw="left"
           stroke={forest}
-          strokeWidth=".95"
+          strokeWidth="1.5"
+          d={leftWallArchPath(354, 80, 90, 200, 453)}
+        />
+        <path
+          data-wall-draw="left"
+          stroke={brass}
+          strokeWidth="1.3"
+          d={leftWallArchPath(354, 92, 66, 224, 453)}
+        />
+        <path
+          data-wall-draw="left"
+          stroke={brass}
+          strokeWidth="1.15"
+          d={leftWallArchPath(354, 102, 46, 246, 453)}
+        />
+
+        {/* Precision Alternating Forest & Brass Fluted Millwork Battens */}
+        <path
+          data-wall-draw="left"
+          stroke={forest}
+          strokeWidth="1.1"
           d={
             repeatSvg(9, (i) =>
               iLine([354, 368, 16 + i * 6.5], [354, 184, 16 + i * 6.5]),
@@ -290,7 +304,6 @@ export function InteriorWallAtelier({ className = "" }: { className?: string }) 
             )
           }
         />
-        {/* Brass Top Trim Frame enclosing Fluted Timber Sections */}
         <path
           data-wall-draw="left"
           stroke={brass}
@@ -302,188 +315,254 @@ export function InteriorWallAtelier({ className = "" }: { className?: string }) 
         />
       </g>
 
-      {/* 3D: Drawn Architecture on Right Wall — Twin Bookcase Arches, Hearth Monolith & Brass Trim */}
+      {/* 3D: Drawn Architecture on Right Wall — Veined Chimney Stone, Mantle & Arched Libraries */}
       <g data-wall-right-draw="true">
-        {/* Horizontal Shelf Display Lines & Dado Trim */}
+        {/* Continuous Wainscot Dado Cap flanking Chimney */}
         <path
           data-wall-draw="right"
           stroke={forest}
           strokeWidth="1.25"
-          d={iLine([8, 372, 254], [128, 372, 254])}
+          d={iLine([6, 372, 254], [130, 372, 254])}
         />
         <path
           data-wall-draw="right"
           stroke={forest}
           strokeWidth="1.25"
-          d={iLine([238, 372, 254], [350, 372, 254])}
+          d={iLine([240, 372, 254], [350, 372, 254])}
         />
 
-        {/* Twin Illuminated Arched Library Alcoves + Internal Floating Shelves */}
+        {/* Twin Recessed Library Arches + Floating Oak Shelves */}
         <path
           data-wall-draw="right"
-          stroke={brass}
+          stroke={forest}
           strokeWidth="1.35"
-          d={rightWallArchPath(254, 254, 74, 212, 405)}
+          d={rightWallArchPath(254, 256, 74, 212, 405)}
         />
         <path
           data-wall-draw="right"
-          stroke={brass}
+          stroke={forest}
           strokeWidth="1.35"
           d={rightWallArchPath(254, 30, 74, 212, 405)}
         />
         <path
           data-wall-draw="right"
+          stroke={brass}
+          strokeWidth="1.15"
+          d={rightWallArchPath(254, 261, 64, 219, 405)}
+        />
+        <path
+          data-wall-draw="right"
+          stroke={brass}
+          strokeWidth="1.15"
+          d={rightWallArchPath(254, 35, 64, 219, 405)}
+        />
+        <path
+          data-wall-draw="right"
           stroke={forest}
-          strokeWidth="1.1"
+          strokeWidth="1.35"
           d={
             repeatSvg(3, (i) =>
-              iLine([258, 272 + i * 44, 254], [324, 272 + i * 44, 254]),
+              iLine([260, 268 + i * 44, 254], [326, 268 + i * 44, 254]),
             ) +
-            repeatSvg(3, (i) => iLine([34, 272 + i * 44, 254], [100, 272 + i * 44, 254]))
+            repeatSvg(3, (i) => iLine([34, 268 + i * 44, 254], [100, 268 + i * 44, 254]))
           }
         />
 
-        {/* Chimney Breast Fluting + Carved Fireplace Hearth Frame & Mantle Shelf */}
+        {/* Chimney Bookmatched Stone Slab Joints, Mantle Slab & Recessed Firebox Frame */}
         <path
           data-wall-draw="right"
           stroke={brass}
-          strokeWidth="1.2"
-          d={iPoly([144, 198, 235], [222, 198, 235], [222, 314, 235], [144, 314, 235])}
+          strokeWidth=".85"
+          d={
+            iLine([134, 264, 231], [236, 264, 231]) +
+            iLine([134, 326, 231], [236, 326, 231])
+          }
         />
         <path
           data-wall-draw="right"
           stroke={forest}
-          strokeWidth="1.4"
-          d={iLine([122, 352, 232], [244, 352, 232])}
+          strokeWidth="1.5"
+          d={iLine([120, 352, 224], [250, 352, 224])}
         />
         <path
           data-wall-draw="right"
           stroke={brass}
-          strokeWidth="1.1"
-          d={iPoly([152, 376, 235], [214, 376, 235], [214, 434, 235], [152, 434, 235])}
+          strokeWidth="1.25"
+          d={iPoly([150, 382, 231], [220, 382, 231], [220, 442, 231], [150, 442, 231])}
         />
       </g>
 
       {/* =====================================================================
-          4. CURATED WALL ARTWORK, BRASS SCONCES, VASES & LIGHT FIXTURES
+          4. CURATED WALL ART, OPEN HEARTH FIREPLACE, ARCH TOTEM & GALLERY STYLING
       ===================================================================== */}
       <g data-wall-styling="true" data-pre-hide="wall-decor">
-        {/* Fireplace Hearth Opening, Marble Bench & Warm Brass Ember Line */}
+        {/* 100% OPEN Sculpted Travertine Fireplace Hearth & Forest Steel Hood */}
+        {iSolid(108, 204, 154, 28, 438, 453, paper, shade, sand)}
+        {iSolid(122, 223, 126, 9, 348, 356, forest, deep, shade)}
         <path
           fill={forest}
-          fillOpacity=".85"
+          stroke={brass}
+          strokeWidth="1.1"
+          d={iPoly([152, 384, 231], [218, 384, 231], [218, 438, 231], [152, 438, 231])}
+        />
+        {/* Glowing Architectural Brass Ember Line inside Firebox */}
+        <path
+          stroke={brass}
+          strokeWidth="2.4"
+          d={iLine([162, 426, 231], [208, 426, 231])}
+        />
+        <ellipse
+          cx={iProj([185, 422, 231])[0]}
+          cy={iProj([185, 422, 231])[1]}
+          rx="18"
+          ry="7"
+          fill={brass}
+          fillOpacity=".35"
           stroke="none"
-          d={iPoly([154, 380, 235], [212, 380, 235], [212, 434, 235], [154, 434, 235])}
+        />
+
+        {/* Framed VVA Abstract Relief Painting + Projecting Brass Picture Light */}
+        <path
+          fill={paper}
+          stroke={forest}
+          strokeWidth="1.4"
+          d={iPoly([148, 194, 231], [222, 194, 231], [222, 316, 231], [148, 316, 231])}
+        />
+        <path
+          fill={sand}
+          fillOpacity=".5"
+          stroke={brass}
+          strokeWidth=".9"
+          d={iPoly([155, 202, 231], [215, 202, 231], [215, 308, 231], [155, 308, 231])}
+        />
+        <circle
+          cx={artCx}
+          cy={artCy}
+          r="15"
+          fill={brass}
+          fillOpacity=".5"
+          stroke={brass}
+        />
+        <path
+          fill={forest}
+          fillOpacity=".9"
+          stroke="none"
+          d={iPoly([164, 294, 231], [186, 258, 231], [208, 294, 231])}
         />
         <path
           stroke={brass}
           strokeWidth="2.2"
-          d={iLine([164, 424, 235], [202, 424, 235])}
-        />
-        {iSolid(108, 210, 148, 26, 434, 453, paper, shade, sand)}
-
-        {/* Centerpiece Relief Geometric Canvas & Picture Light over Chimney Mantle */}
-        <path
-          fill={paper}
-          stroke={forest}
-          strokeWidth="1.15"
-          d={iPoly([152, 208, 235], [214, 208, 235], [214, 304, 235], [152, 304, 235])}
-        />
-        <circle
-          cx={iProj([183, 248, 235])[0]}
-          cy={iProj([183, 248, 235])[1]}
-          r="14"
-          fill={brass}
-          fillOpacity=".28"
-          stroke={brass}
-        />
-        <path
-          stroke={forest}
-          strokeWidth=".95"
-          d={iLine([166, 286, 235], [183, 262, 235], [200, 286, 235])}
-        />
-        <path
-          stroke={brass}
-          strokeWidth="2"
-          d={iLine([166, 192, 232], [200, 192, 232])}
+          d={iLine([164, 184, 224], [206, 184, 224])}
         />
 
-        {/* Twin Linear Brass Tube Wall Sconces on Left Fluted Panels */}
-        <g stroke={brass} strokeWidth="2.1">
-          <path d={iLine([352, 250, 40], [352, 308, 40])} />
-          <path d={iLine([352, 250, 208], [352, 308, 208])} />
-        </g>
+        {/* Forest & Limestone Totem Pedestal + Sculptural Vessel Framed Inside Deep Forest Arch! */}
+        {iSolid(324, 114, 22, 22, 378, 453, sand, shade, paper)}
+        {iSolid(328, 118, 14, 14, 344, 378, paper, brass, brass)}
+
+        {/* Twin Linear Brass & Amber Sconces Centered Cleanly on Left Fluted Panels */}
         <circle
-          cx={iProj([352, 279, 40])[0]}
-          cy={iProj([352, 279, 40])[1]}
-          r="11"
+          cx={sconce1X}
+          cy={sconce1Y}
+          r="12"
           fill={brass}
-          fillOpacity=".2"
+          fillOpacity=".24"
           stroke="none"
         />
         <circle
-          cx={iProj([352, 279, 208])[0]}
-          cy={iProj([352, 279, 208])[1]}
-          r="11"
+          cx={sconce2X}
+          cy={sconce2Y}
+          r="12"
           fill={brass}
-          fillOpacity=".2"
+          fillOpacity=".24"
           stroke="none"
         />
-
-        {/* Curated Minimalist Vessels inside Right Wall Illuminated Alcove Shelves */}
         <path
-          stroke={forest}
-          strokeWidth="1.2"
-          fill={sand}
-          d={iPoly([274, 252, 252], [284, 252, 252], [287, 271, 252], [271, 271, 252])}
+          stroke={brass}
+          strokeWidth="2.2"
+          d={iLine([352, 248, 42], [352, 308, 42])}
         />
         <path
+          stroke={brass}
+          strokeWidth="2.2"
+          d={iLine([352, 248, 208], [352, 308, 208])}
+        />
+
+        {/* Sleek Floating Walnut & Honed Stone Credenza under Left Fluted Bay 1 */}
+        {iSolid(320, 14, 34, 62, 412, 444, forest, deep, paper)}
+        <path stroke={brass} strokeWidth=".8" d={iLine([320, 428, 20], [320, 428, 70])} />
+        {iSolid(328, 34, 14, 18, 392, 412, sand, brass, paper)}
+
+        {/* Library Shelf Styling: Architectural Linen Books & Ribbed Vessels */}
+        <path
+          fill={forest}
           stroke={forest}
-          strokeWidth="1.2"
+          d={iPoly([268, 248, 252], [284, 248, 252], [284, 267, 252], [268, 267, 252])}
+        />
+        <path
           fill={paper}
-          d={iPoly([300, 294, 252], [312, 294, 252], [312, 315, 252], [300, 315, 252])}
+          stroke={brass}
+          d={iPoly([298, 294, 252], [310, 294, 252], [313, 311, 252], [295, 311, 252])}
         />
         <path
-          stroke={forest}
-          strokeWidth="1.2"
           fill={sand}
-          d={iPoly([52, 292, 252], [64, 292, 252], [67, 315, 252], [49, 315, 252])}
+          stroke={forest}
+          d={iPoly([274, 336, 252], [288, 336, 252], [291, 355, 252], [271, 355, 252])}
+        />
+        <path
+          fill={paper}
+          stroke={forest}
+          d={iPoly([48, 246, 252], [60, 246, 252], [63, 267, 252], [45, 267, 252])}
+        />
+        <path
+          fill={forest}
+          stroke={brass}
+          d={iPoly([74, 294, 252], [88, 294, 252], [88, 311, 252], [74, 311, 252])}
+        />
+        <path
+          fill={sand}
+          stroke={forest}
+          d={iPoly([52, 336, 252], [66, 336, 252], [68, 355, 252], [50, 355, 252])}
         />
 
-        {/* Floating Timber Gallery Credenza against Left Arch Wall + Relief Plinth Object */}
-        {iSolid(318, 72, 34, 108, 408, 444, sand, shade, paper)}
+        {/* Subtle Botanical Olive Planter in Far Right Corner */}
+        {iSolid(6, 184, 26, 26, 412, 453, sand, shade, paper)}
         <path
-          strokeWidth=".65"
-          d={repeatSvg(7, (i) => iLine([318, 412, 80 + i * 14], [318, 442, 80 + i * 14]))}
+          stroke={forest}
+          strokeWidth="1.25"
+          d={
+            iLine([19, 412, 197], [19, 356, 197]) +
+            iLine([19, 384, 197], [8, 368, 190]) +
+            iLine([19, 374, 197], [28, 358, 202])
+          }
         />
-        {iSolid(326, 114, 16, 22, 384, 408, paper, sand, brass)}
       </g>
 
       {/* =====================================================================
-          5. COFFERED CEILING CANOPY & DOUBLE BRASS HALO CHANDELIER
+          5. SEAMLESS OVERHANGING COFFERED CEILING & SCULPTED HALO CHANDELIER
       ===================================================================== */}
       <g data-ceiling-canopy="true">
-        {iSolid(-24, -14, 418, 286, 136, 168, paper, sand, paper)}
+        {/* Clean continuous soffit overhanging all 4 outer edges (`x=-20..396, z=-20..284`) */}
+        {iSolid(-20, -20, 416, 304, 134, 168, paper, sand, paper)}
         <path
-          strokeWidth="2.8"
-          d={iLine([394, 168, -14], [-24, 168, -14], [-24, 168, 272])}
+          strokeWidth="3"
+          d={iLine([396, 168, -20], [-20, 168, -20], [-20, 168, 284])}
         />
-        {/* Coffered Timber Grid & LED Cove Shadow Reveal (`DrawSVG`) */}
+        {/* Recessed Timber Coffer Grid Ribs + Perimeter Cove Line (`DrawSVG`) */}
         <path
           data-wall-draw="ceiling"
           stroke={brass}
-          strokeWidth=".95"
-          d={repeatSvg(6, (i) => iLine([22 + i * 64, 168, 0], [22 + i * 64, 168, 248]))}
+          strokeWidth="1"
+          d={repeatSvg(6, (i) => iLine([20 + i * 64, 168, 0], [20 + i * 64, 168, 252]))}
         />
         <path
           data-wall-draw="ceiling"
           stroke={brass}
-          strokeWidth="1.2"
-          d={iPoly([2, 168, 8], [352, 168, 8], [352, 168, 248], [2, 168, 248])}
+          strokeWidth="1.25"
+          d={iPoly([2, 168, 8], [352, 168, 8], [352, 168, 250], [2, 168, 250])}
         />
       </g>
 
-      {/* Suspended Double-Halo Brass Ring Chandelier */}
+      {/* Sculpted Double-Halo Brass & Deep Forest Ring Chandelier (clear above wall arches!) */}
       <g data-chandelier="true" data-pre-hide="wall-decor">
         <line
           data-wall-draw="ceiling"
@@ -502,81 +581,85 @@ export function InteriorWallAtelier({ className = "" }: { className?: string }) 
             cx={chanX}
             cy={chanY}
             rx="56"
-            ry="17"
+            ry="15"
             stroke={brass}
-            strokeWidth="2"
+            strokeWidth="2.1"
             fill={paper}
-            fillOpacity=".35"
+            fillOpacity=".36"
           />
           <ellipse
             cx={chanX}
-            cy={chanY + 14}
+            cy={chanY + 12}
             rx="34"
-            ry="10"
+            ry="9"
             stroke={forest}
-            strokeWidth="1.35"
+            strokeWidth="1.45"
             fill={brass}
-            fillOpacity=".18"
+            fillOpacity=".22"
           />
         </g>
       </g>
 
       {/* =====================================================================
-          6. TACTILE FLOOR STYLING — RUG, MODULAR BOUCLE SOFA, COFFEE MONOLITHS & SUNBEAM
+          6. OPEN EDITORIAL LIVING COURT (ZERO HEARTH OCCLUSION, BACK-TO-FRONT)
       ===================================================================== */}
-      {/* Wool-Silk Bordered Area Rug (`clipPath` unfurl) */}
+      {/* Wool-Silk Bordered Gallery Carpet */}
       <g data-interior-rug="true" data-pre-hide="wall-decor">
         <path
           fill={sand}
-          fillOpacity=".75"
+          fillOpacity=".78"
           stroke={forest}
-          strokeWidth="1"
-          d={iPoly([64, 453, 38], [294, 453, 38], [294, 453, 212], [64, 453, 212])}
+          strokeWidth="1.05"
+          d={iPoly([46, 453, 36], [292, 453, 36], [292, 453, 206], [46, 453, 206])}
         />
         <path
           stroke={brass}
-          strokeWidth="1.15"
-          d={iPoly([74, 453, 48], [284, 453, 48], [284, 453, 202], [74, 453, 202])}
+          strokeWidth="1.2"
+          d={iPoly([56, 453, 46], [282, 453, 46], [282, 453, 196], [56, 453, 196])}
         />
       </g>
 
-      {/* Foreground Low-Profile Luxury Furnishings (Painter's Order: Back-to-Front!) */}
+      {/* Open Living Furniture Composition (Right Bouclé Chaise Sofa, Center Pedestal Table, Front-Left Swivel Chairs) */}
       <g data-interior-furnishings="true" data-pre-hide="wall-decor">
-        {/* 1. Minimal Brass Floor Lamp (deepest corner behind lounge seating) */}
+        {/* 1. Open Bouclé Modular Sofa anchored on RIGHT court facing left toward Forest Arch & Center */}
+        {iSolid(52, 88, 50, 110, 448, 453, forest, deep, forest)}
+        {iSolid(48, 86, 56, 114, 424, 448, paper, shade, sand)}
+        {iSolid(48, 86, 16, 114, 404, 424, sand, shade, paper)}
+        {iSolid(64, 186, 40, 14, 410, 424, sand, forest, paper)}
+
+        {/* 2. Centered Two-Tier Travertine Drum Coffee Table (only height 25 -> Fireplace 100% open!) */}
+        {iSolid(152, 122, 68, 46, 434, 453, forest, deep, sand)}
+        {iSolid(148, 118, 76, 54, 424, 434, paper, shade, paper)}
+        {/* Overlapping side marble tray & Brass Art Book on coffee table */}
+        {iSolid(172, 134, 28, 22, 418, 424, brass, forest, sand)}
+
+        {/* 3. Paired Sculpted Bouclé Barrel Armchairs angled open at Left-Front */}
+        {iSolid(228, 52, 44, 42, 424, 453, sand, shade, paper)}
+        {iSolid(232, 52, 36, 14, 406, 424, paper, forest, sand)}
+
+        {/* 4. Subtle Brass Reading Floor Lamp angled over Right Chaise Arm (clean low architectural silhouette) */}
         <path
           stroke={brass}
           strokeWidth="1.8"
-          d={iLine([276, 453, 186], [276, 338, 186])}
+          d={iLine([52, 453, 72], [52, 368, 72], [72, 372, 88])}
         />
-        <path
-          fill={paper}
-          stroke={brass}
-          strokeWidth="1.2"
-          d={iPoly([264, 326, 174], [288, 326, 174], [284, 342, 194], [268, 342, 194])}
+        <ellipse
+          cx={iProj([72, 372, 88])[0]}
+          cy={iProj([72, 372, 88])[1]}
+          rx="8"
+          ry="4.5"
+          fill={brass}
+          stroke={forest}
         />
-
-        {/* 2. Single Sculptural Lounge Chair & Left Return Wing of Modular Sofa */}
-        {iSolid(252, 124, 44, 42, 416, 453, sand, shade, paper)}
-        {iSolid(82, 96, 46, 86, 412, 453, paper, shade, sand)}
-        {iSolid(82, 96, 16, 86, 396, 412, sand, shade, paper)}
-
-        {/* 3. Sculpted Two-Tier Travertine Stone & Timber Coffee Monoliths */}
-        {iSolid(154, 122, 68, 44, 424, 453, paper, shade, sand)}
-        {iSolid(182, 146, 34, 28, 414, 424, sand, deep, paper)}
-
-        {/* 4. Nearest Low Modular Bouclé Sofa Spine + Brass Throw Cushion */}
-        {iSolid(82, 54, 152, 42, 412, 453, paper, shade, sand)}
-        {iSolid(82, 54, 152, 16, 396, 412, sand, shade, paper)}
-        {iSolid(96, 66, 22, 14, 394, 412, brass, deep, brass)}
       </g>
 
-      {/* Warm Diagonal Architectural Sunbeam Across Designed Wall & Floor */}
+      {/* Warm Afternoon Sunbeam Washing Diagonally Across Designed Walls & Center Coffee Table */}
       <path
         data-daylight-beam="true"
         fill={brass}
-        fillOpacity=".16"
+        fillOpacity=".15"
         stroke="none"
-        d={iPoly([354, 210, 62], [354, 453, 140], [120, 453, 195], [140, 200, 120])}
+        d={iPoly([354, 204, 60], [354, 453, 148], [130, 453, 198], [150, 196, 125])}
       />
     </svg>
   );
