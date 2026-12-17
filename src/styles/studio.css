@@ -1177,12 +1177,17 @@ html.js-motion:not(.motion-lite, .motion-failed) .hero-stage-hud {
   html.js-motion:not(.motion-lite, .motion-failed)
     .studio-practice-engine
     [data-disc-interiors] {
-    transform: translate3d(-74px, -54px, 0);
+    transform: translate3d(-185px, 8px, 0);
   }
   html.js-motion:not(.motion-lite, .motion-failed)
     .studio-practice-engine
     [data-disc-construction] {
-    transform: translate3d(74px, 54px, 0);
+    transform: translate3d(0, 112px, 0);
+  }
+  html.js-motion:not(.motion-lite, .motion-failed)
+    .studio-practice-engine
+    [data-disc-canopy] {
+    transform: translate3d(0, -102px, 0);
   }
   html.js-motion:not(.motion-lite, .motion-failed)
     .process-chronograph
