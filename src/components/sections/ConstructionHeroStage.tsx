@@ -67,11 +67,7 @@ export function ConstructionHeroStage({ children }: ConstructionHeroStageProps) 
   useGSAP(
     (_, safe) => {
       const el = root.current;
-      if (
-        !el ||
-        !safe ||
-        document.documentElement.matches(".motion-lite,.motion-failed")
-      )
+      if (!el || !safe || document.documentElement.matches(".motion-lite,.motion-failed"))
         return;
 
       let disposed = false;
@@ -99,10 +95,14 @@ export function ConstructionHeroStage({ children }: ConstructionHeroStageProps) 
         // Progressive VVA Luxury Villa tiers
         const stFoundation = el.querySelector<SVGGElement>("[data-stage-foundation]");
         const stGroundCore = el.querySelector<SVGGElement>("[data-stage-ground-core]");
-        const stGroundFacade = el.querySelector<SVGGElement>("[data-stage-ground-facade]");
+        const stGroundFacade = el.querySelector<SVGGElement>(
+          "[data-stage-ground-facade]",
+        );
         const stStoreySlab = el.querySelector<SVGGElement>("[data-stage-storey-slab]");
         const stStoreyCore = el.querySelector<SVGGElement>("[data-stage-storey-core]");
-        const stStoreyFacade = el.querySelector<SVGGElement>("[data-stage-storey-facade]");
+        const stStoreyFacade = el.querySelector<SVGGElement>(
+          "[data-stage-storey-facade]",
+        );
         const stRoofCanopy = el.querySelector<SVGGElement>("[data-stage-roof-canopy]");
         const stPenthouse = el.querySelector<SVGGElement>("[data-stage-penthouse]");
 
@@ -179,8 +179,7 @@ export function ConstructionHeroStage({ children }: ConstructionHeroStageProps) 
                 gsap.set(model, { x: prevX, y: prevY, scale: prevScale });
               }
               const usableH = Math.max(heroRect.height - navH, 1);
-              const maxScaleW =
-                (heroRect.width * 0.78) / Math.max(modelRect.width, 1);
+              const maxScaleW = (heroRect.width * 0.78) / Math.max(modelRect.width, 1);
               const maxScaleH = (usableH * 0.7) / Math.max(modelRect.height, 1);
               const targetScale = Math.min(1.26, maxScaleW, maxScaleH);
               const centerDx =

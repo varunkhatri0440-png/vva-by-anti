@@ -1,32 +1,9 @@
-export type FloorId = "base" | "storey" | "roof";
+"use client";
 
-interface FloorMeta {
-  id: FloorId;
-  numeral: string;
-  label: string;
-  title: string;
-}
+import { useEffect } from "react";
+import { FLOOR_CUTAWAYS, type FloorId } from "@/lib/data/floorCutaways";
 
-export const FLOOR_CUTAWAYS: readonly FloorMeta[] = [
-  {
-    id: "base",
-    numeral: "00",
-    label: "Ground Floor",
-    title: "Ground Pavilion — 3D Room Cutaway",
-  },
-  {
-    id: "storey",
-    numeral: "01",
-    label: "First Floor",
-    title: "Private Suites & Void — 3D Room Cutaway",
-  },
-  {
-    id: "roof",
-    numeral: "02",
-    label: "Terrace & Skylight",
-    title: "Terrace Canopy — 3D Structure Cutaway",
-  },
-] as const;
+export type { FloorId };
 
 type P3 = [number, number, number];
 
@@ -235,11 +212,7 @@ function Ground3DCutaway() {
             })}
           </g>
         ))}
-        <path
-          stroke={brass}
-          strokeWidth="1.6"
-          d={p([244, 34, 56], [338, 118, 56])}
-        />
+        <path stroke={brass} strokeWidth="1.6" d={p([244, 34, 56], [338, 118, 56])} />
 
         {/* DINING PAVILION (Back-right sunlit courtyard wing) */}
         {vol(78, 148, 72, 40, 22, 28, { cap: sand, left: paper, right: shade })}
@@ -519,14 +492,23 @@ interface FloorCutaway3DProps {
   activeFloor: FloorId | null;
   onSelectFloor: (floor: FloorId) => void;
   onClose: () => void;
+  onReady?: () => void;
 }
 
 export function FloorCutaway3D({
   activeFloor,
   onSelectFloor,
   onClose,
+  onReady,
 }: FloorCutaway3DProps) {
-  const current = FLOOR_CUTAWAYS.find((f) => f.id === activeFloor) ?? FLOOR_CUTAWAYS[0]!;
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      onReady?.();
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [onReady]);
+
+  const current = FLOOR_CUTAWAYS.find((f) => f.id === activeFloor) ?? FLOOR_CUTAWAYS[0];
   const isOpen = activeFloor !== null;
 
   return (
@@ -545,7 +527,11 @@ export function FloorCutaway3D({
         </div>
 
         <div className="cutaway-controls">
-          <div className="plan-tabs" role="tablist" aria-label="3D floor cutaway selector">
+          <div
+            className="plan-tabs"
+            role="tablist"
+            aria-label="3D floor cutaway selector"
+          >
             {FLOOR_CUTAWAYS.map((plan) => (
               <button
                 key={plan.id}

@@ -61,7 +61,13 @@ function iSolid(
 }
 
 /** Projects a rounded architectural arch path onto the Left Wall plane (constant x, sweeping z). */
-function leftWallArchPath(x: number, zStart: number, width: number, topY: number, floorY: number): string {
+function leftWallArchPath(
+  x: number,
+  zStart: number,
+  width: number,
+  topY: number,
+  floorY: number,
+): string {
   const zMid = zStart + width / 2;
   const springY = topY + width * 0.62;
   return (
@@ -74,7 +80,13 @@ function leftWallArchPath(x: number, zStart: number, width: number, topY: number
 }
 
 /** Projects a rounded architectural arch path onto the Right Wall plane (sweeping x, constant z). */
-function rightWallArchPath(z: number, xStart: number, width: number, topY: number, floorY: number): string {
+function rightWallArchPath(
+  z: number,
+  xStart: number,
+  width: number,
+  topY: number,
+  floorY: number,
+): string {
   const xMid = xStart + width / 2;
   const springY = topY + width * 0.62;
   return (
@@ -124,8 +136,12 @@ export function InteriorWallAtelier({ className = "" }: { className?: string }) 
           strokeWidth=".65"
           opacity=".36"
           d={
-            repeatSvg(10, (i) => iLine([-45, 456, -20 + i * 33], [395, 456, -20 + i * 33])) +
-            repeatSvg(11, (i) => iLine([-45 + i * 44, 456, -20], [-45 + i * 44, 456, 280]))
+            repeatSvg(10, (i) =>
+              iLine([-45, 456, -20 + i * 33], [395, 456, -20 + i * 33]),
+            ) +
+            repeatSvg(11, (i) =>
+              iLine([-45 + i * 44, 456, -20], [-45 + i * 44, 456, 280]),
+            )
           }
         />
         {/* Scale Datum Bar */}
@@ -147,7 +163,11 @@ export function InteriorWallAtelier({ className = "" }: { className?: string }) 
         {/* Bare Right Alcove & Hearth Wall (facing into salon: x=-4..355, z=255) */}
         {iSolid(-4, 255, 381, 22, 168, 454, sand, paper, paper)}
         {/* Corner Shadow Join Seam */}
-        <path stroke={forest} strokeWidth="1.25" d={iLine([355, 168, 255], [355, 454, 255])} />
+        <path
+          stroke={forest}
+          strokeWidth="1.25"
+          d={iLine([355, 168, 255], [355, 454, 255])}
+        />
       </g>
 
       {/* =====================================================================
@@ -209,8 +229,18 @@ export function InteriorWallAtelier({ className = "" }: { className?: string }) 
       {/* 3C: Drawn Architecture on Left Wall — Boiserie Wainscot, Concentric Arches & Fluted Slat Panels */}
       <g data-wall-left-draw="true">
         {/* Continuous Chair-Rail & Baseboard Plinth */}
-        <path data-wall-draw="left" stroke={forest} strokeWidth="1.35" d={iLine([354, 372, 2], [354, 372, 250])} />
-        <path data-wall-draw="left" stroke={forest} strokeWidth="1.1" d={iLine([354, 444, 2], [354, 444, 250])} />
+        <path
+          data-wall-draw="left"
+          stroke={forest}
+          strokeWidth="1.35"
+          d={iLine([354, 372, 2], [354, 372, 250])}
+        />
+        <path
+          data-wall-draw="left"
+          stroke={forest}
+          strokeWidth="1.1"
+          d={iLine([354, 444, 2], [354, 444, 250])}
+        />
 
         {/* Twin Raised Boiserie Picture-Frame Molding Boxes below dado rail */}
         <path
@@ -252,8 +282,12 @@ export function InteriorWallAtelier({ className = "" }: { className?: string }) 
           stroke={forest}
           strokeWidth=".95"
           d={
-            repeatSvg(9, (i) => iLine([354, 368, 16 + i * 6.5], [354, 184, 16 + i * 6.5])) +
-            repeatSvg(9, (i) => iLine([354, 368, 184 + i * 6.5], [354, 184, 184 + i * 6.5]))
+            repeatSvg(9, (i) =>
+              iLine([354, 368, 16 + i * 6.5], [354, 184, 16 + i * 6.5]),
+            ) +
+            repeatSvg(9, (i) =>
+              iLine([354, 368, 184 + i * 6.5], [354, 184, 184 + i * 6.5]),
+            )
           }
         />
         {/* Brass Top Trim Frame enclosing Fluted Timber Sections */}
@@ -271,8 +305,18 @@ export function InteriorWallAtelier({ className = "" }: { className?: string }) 
       {/* 3D: Drawn Architecture on Right Wall — Twin Bookcase Arches, Hearth Monolith & Brass Trim */}
       <g data-wall-right-draw="true">
         {/* Horizontal Shelf Display Lines & Dado Trim */}
-        <path data-wall-draw="right" stroke={forest} strokeWidth="1.25" d={iLine([8, 372, 254], [128, 372, 254])} />
-        <path data-wall-draw="right" stroke={forest} strokeWidth="1.25" d={iLine([238, 372, 254], [350, 372, 254])} />
+        <path
+          data-wall-draw="right"
+          stroke={forest}
+          strokeWidth="1.25"
+          d={iLine([8, 372, 254], [128, 372, 254])}
+        />
+        <path
+          data-wall-draw="right"
+          stroke={forest}
+          strokeWidth="1.25"
+          d={iLine([238, 372, 254], [350, 372, 254])}
+        />
 
         {/* Twin Illuminated Arched Library Alcoves + Internal Floating Shelves */}
         <path
@@ -292,7 +336,9 @@ export function InteriorWallAtelier({ className = "" }: { className?: string }) 
           stroke={forest}
           strokeWidth="1.1"
           d={
-            repeatSvg(3, (i) => iLine([258, 272 + i * 44, 254], [324, 272 + i * 44, 254])) +
+            repeatSvg(3, (i) =>
+              iLine([258, 272 + i * 44, 254], [324, 272 + i * 44, 254]),
+            ) +
             repeatSvg(3, (i) => iLine([34, 272 + i * 44, 254], [100, 272 + i * 44, 254]))
           }
         />
@@ -329,7 +375,11 @@ export function InteriorWallAtelier({ className = "" }: { className?: string }) 
           stroke="none"
           d={iPoly([154, 380, 235], [212, 380, 235], [212, 434, 235], [154, 434, 235])}
         />
-        <path stroke={brass} strokeWidth="2.2" d={iLine([164, 424, 235], [202, 424, 235])} />
+        <path
+          stroke={brass}
+          strokeWidth="2.2"
+          d={iLine([164, 424, 235], [202, 424, 235])}
+        />
         {iSolid(108, 210, 148, 26, 434, 453, paper, shade, sand)}
 
         {/* Centerpiece Relief Geometric Canvas & Picture Light over Chimney Mantle */}
@@ -339,22 +389,66 @@ export function InteriorWallAtelier({ className = "" }: { className?: string }) 
           strokeWidth="1.15"
           d={iPoly([152, 208, 235], [214, 208, 235], [214, 304, 235], [152, 304, 235])}
         />
-        <circle cx={iProj([183, 248, 235])[0]} cy={iProj([183, 248, 235])[1]} r="14" fill={brass} fillOpacity=".28" stroke={brass} />
-        <path stroke={forest} strokeWidth=".95" d={iLine([166, 286, 235], [183, 262, 235], [200, 286, 235])} />
-        <path stroke={brass} strokeWidth="2" d={iLine([166, 192, 232], [200, 192, 232])} />
+        <circle
+          cx={iProj([183, 248, 235])[0]}
+          cy={iProj([183, 248, 235])[1]}
+          r="14"
+          fill={brass}
+          fillOpacity=".28"
+          stroke={brass}
+        />
+        <path
+          stroke={forest}
+          strokeWidth=".95"
+          d={iLine([166, 286, 235], [183, 262, 235], [200, 286, 235])}
+        />
+        <path
+          stroke={brass}
+          strokeWidth="2"
+          d={iLine([166, 192, 232], [200, 192, 232])}
+        />
 
         {/* Twin Linear Brass Tube Wall Sconces on Left Fluted Panels */}
         <g stroke={brass} strokeWidth="2.1">
           <path d={iLine([352, 250, 40], [352, 308, 40])} />
           <path d={iLine([352, 250, 208], [352, 308, 208])} />
         </g>
-        <circle cx={iProj([352, 279, 40])[0]} cy={iProj([352, 279, 40])[1]} r="11" fill={brass} fillOpacity=".2" stroke="none" />
-        <circle cx={iProj([352, 279, 208])[0]} cy={iProj([352, 279, 208])[1]} r="11" fill={brass} fillOpacity=".2" stroke="none" />
+        <circle
+          cx={iProj([352, 279, 40])[0]}
+          cy={iProj([352, 279, 40])[1]}
+          r="11"
+          fill={brass}
+          fillOpacity=".2"
+          stroke="none"
+        />
+        <circle
+          cx={iProj([352, 279, 208])[0]}
+          cy={iProj([352, 279, 208])[1]}
+          r="11"
+          fill={brass}
+          fillOpacity=".2"
+          stroke="none"
+        />
 
         {/* Curated Minimalist Vessels inside Right Wall Illuminated Alcove Shelves */}
-        <path stroke={forest} strokeWidth="1.2" fill={sand} d={iPoly([274, 252, 252], [284, 252, 252], [287, 271, 252], [271, 271, 252])} />
-        <path stroke={forest} strokeWidth="1.2" fill={paper} d={iPoly([300, 294, 252], [312, 294, 252], [312, 315, 252], [300, 315, 252])} />
-        <path stroke={forest} strokeWidth="1.2" fill={sand} d={iPoly([52, 292, 252], [64, 292, 252], [67, 315, 252], [49, 315, 252])} />
+        <path
+          stroke={forest}
+          strokeWidth="1.2"
+          fill={sand}
+          d={iPoly([274, 252, 252], [284, 252, 252], [287, 271, 252], [271, 271, 252])}
+        />
+        <path
+          stroke={forest}
+          strokeWidth="1.2"
+          fill={paper}
+          d={iPoly([300, 294, 252], [312, 294, 252], [312, 315, 252], [300, 315, 252])}
+        />
+        <path
+          stroke={forest}
+          strokeWidth="1.2"
+          fill={sand}
+          d={iPoly([52, 292, 252], [64, 292, 252], [67, 315, 252], [49, 315, 252])}
+        />
 
         {/* Floating Timber Gallery Credenza against Left Arch Wall + Relief Plinth Object */}
         {iSolid(318, 72, 34, 108, 408, 444, sand, shade, paper)}
@@ -400,7 +494,10 @@ export function InteriorWallAtelier({ className = "" }: { className?: string }) 
           stroke={brass}
           strokeWidth="1.5"
         />
-        <g data-chandelier-rings="true" style={{ transformOrigin: `${chanX}px ${chanY}px` }}>
+        <g
+          data-chandelier-rings="true"
+          style={{ transformOrigin: `${chanX}px ${chanY}px` }}
+        >
           <ellipse
             cx={chanX}
             cy={chanY}
@@ -446,7 +543,11 @@ export function InteriorWallAtelier({ className = "" }: { className?: string }) 
       {/* Foreground Low-Profile Luxury Furnishings (Painter's Order: Back-to-Front!) */}
       <g data-interior-furnishings="true" data-pre-hide="wall-decor">
         {/* 1. Minimal Brass Floor Lamp (deepest corner behind lounge seating) */}
-        <path stroke={brass} strokeWidth="1.8" d={iLine([276, 453, 186], [276, 338, 186])} />
+        <path
+          stroke={brass}
+          strokeWidth="1.8"
+          d={iLine([276, 453, 186], [276, 338, 186])}
+        />
         <path
           fill={paper}
           stroke={brass}

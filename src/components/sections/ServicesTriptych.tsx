@@ -4,9 +4,6 @@ import { useRef } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { LineIcon } from "@/components/primitives/LineIcon";
-import { ArchitectureDatumStudy } from "@/components/studies/ArchitectureDatumStudy";
-import { ConstructionTectonicStudy } from "@/components/studies/ConstructionTectonicStudy";
-import { InteriorGalleryStudy } from "@/components/studies/InteriorGalleryStudy";
 import { SERVICE_DIVISIONS } from "@/lib/siteConfig";
 import { scrollToTarget } from "@/motion/lenisStore";
 import { ensureScrollTrigger, scheduleScrollTriggerRefresh } from "@/motion/registerGsap";
@@ -19,19 +16,11 @@ const DIVISION_DISCIPLINES: Record<string, string> = {
   construction: "Site Engineering",
 };
 
-function DivisionIllustration({ id }: { id: string }) {
-  switch (id) {
-    case "architecture":
-      return <ArchitectureDatumStudy tone="light" />;
-    case "construction":
-      return <ConstructionTectonicStudy />;
-    case "interior-design":
-    default:
-      return <InteriorGalleryStudy />;
-  }
+export interface ServicesTriptychProps {
+  illustrations?: Record<string, React.ReactNode>;
 }
 
-export function ServicesTriptych() {
+export function ServicesTriptych({ illustrations }: ServicesTriptychProps) {
   const root = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -99,7 +88,8 @@ export function ServicesTriptych() {
             );
 
             // Subtle architectural layer breathing inside each incoming 3D study
-            const layers = cards[i + 1]?.querySelectorAll<SVGElement>("[data-study-layer]");
+            const layers =
+              cards[i + 1]?.querySelectorAll<SVGElement>("[data-study-layer]");
             if (layers && layers.length > 0) {
               tl.fromTo(
                 layers,
@@ -196,7 +186,8 @@ export function ServicesTriptych() {
                 </p>
                 <h3>
                   <TransitionLink href={d.href} className="division-headline">
-                    {d.label} <LineIcon name="arrow-up-right" className="division-arrow" />
+                    {d.label}{" "}
+                    <LineIcon name="arrow-up-right" className="division-arrow" />
                   </TransitionLink>
                 </h3>
                 <p className="division-summary">{d.summary}</p>
@@ -212,9 +203,7 @@ export function ServicesTriptych() {
                   ))}
                 </ul>
               </div>
-              <div className="division-visual">
-                <DivisionIllustration id={d.id} />
-              </div>
+              <div className="division-visual">{illustrations?.[d.id] ?? null}</div>
             </article>
           ))}
         </div>

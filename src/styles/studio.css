@@ -723,7 +723,8 @@ main nav.arrival-crumb[aria-label="Breadcrumb"] {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   align-items: center;
-  padding: clamp(0.85rem, 2vw, 1.5rem) max(var(--gutter), calc((100% - 1440px) / 2 + var(--gutter)));
+  padding: clamp(0.85rem, 2vw, 1.5rem)
+    max(var(--gutter), calc((100% - 1440px) / 2 + var(--gutter)));
   opacity: 0;
   pointer-events: none;
   overflow-y: auto;

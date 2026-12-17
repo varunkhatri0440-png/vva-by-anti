@@ -175,8 +175,12 @@ function vRailing(x: number, z: number, w: number, d: number, y: number) {
       <path
         strokeWidth=".6"
         d={
-          repeatSvg(8, (i) => vLine([x + (w * i) / 8, y, z], [x + (w * i) / 8, y - 45, z])) +
-          repeatSvg(4, (i) => vLine([x, y, z + (d * i) / 4], [x, y - 45, z + (d * i) / 4]))
+          repeatSvg(8, (i) =>
+            vLine([x + (w * i) / 8, y, z], [x + (w * i) / 8, y - 45, z]),
+          ) +
+          repeatSvg(4, (i) =>
+            vLine([x, y, z + (d * i) / 4], [x, y - 45, z + (d * i) / 4]),
+          )
         }
       />
       <path
@@ -237,8 +241,12 @@ export function ConstructionCraneMachine({ className = "" }: { className?: strin
           strokeWidth=".6"
           opacity=".36"
           d={
-            repeatSvg(11, (i) => vLine([-70, 496, -78 + i * 37], [480, 496, -78 + i * 37])) +
-            repeatSvg(15, (i) => vLine([-86 + i * 40, 496, -83], [-86 + i * 40, 496, 330]))
+            repeatSvg(11, (i) =>
+              vLine([-70, 496, -78 + i * 37], [480, 496, -78 + i * 37]),
+            ) +
+            repeatSvg(15, (i) =>
+              vLine([-86 + i * 40, 496, -83], [-86 + i * 40, 496, 330]),
+            )
           }
         />
         {/* Lower Engineering Scale Bar */}
@@ -274,7 +282,12 @@ export function ConstructionCraneMachine({ className = "" }: { className?: strin
         <rect x="847" y="85" width="18" height="22" fill={paper} stroke={forest} />
 
         {/* A-Frame Apex Peak, Beacon & Stay Tension Rods */}
-        <path fill={paper} stroke={forest} strokeWidth="1.35" d="M879 74L896 20L913 74Z" />
+        <path
+          fill={paper}
+          stroke={forest}
+          strokeWidth="1.35"
+          d="M879 74L896 20L913 74Z"
+        />
         <circle cx="896" cy="20" r="4" fill={brass} stroke={forest} />
         <path
           stroke={brass}
@@ -291,7 +304,8 @@ export function ConstructionCraneMachine({ className = "" }: { className?: strin
           strokeWidth=".85"
           d={repeatSvg(
             33,
-            (i) => `M${132 + i * 28.5} 104L${146.25 + i * 28.5} 74L${160.5 + i * 28.5} 104`,
+            (i) =>
+              `M${132 + i * 28.5} 104L${146.25 + i * 28.5} 74L${160.5 + i * 28.5} 104`,
           )}
         />
 
@@ -370,7 +384,11 @@ export function ConstructionCraneMachine({ className = "" }: { className?: strin
               )}
             </g>
           ))}
-          <path stroke={brass} strokeWidth="1.2" d={vLine([242, 418, 62], [322, 294, 62])} />
+          <path
+            stroke={brass}
+            strokeWidth="1.2"
+            d={vLine([242, 418, 62], [322, 294, 62])}
+          />
         </g>
 
         {/* TIER 0C: Ground Envelope — Glazing, Louver Fin Screens, Entry Door, Steps & Planter */}
@@ -392,7 +410,11 @@ export function ConstructionCraneMachine({ className = "" }: { className?: strin
           {vScreen(14, 163, 52, 75, 308, 465, 5)}
           {/* Entrance Pivot Door + Brass Lever */}
           {vSolid(301, 4, 40, 27, 316, 462, deep, forest)}
-          <path stroke={brass} strokeWidth="1.8" d={vLine([307, 376, 4], [307, 425, 4])} />
+          <path
+            stroke={brass}
+            strokeWidth="1.8"
+            d={vLine([307, 376, 4], [307, 425, 4])}
+          />
           {vSolid(9, 3, 9, 10, 312, 465, forest, forest)}
           {vSolid(-18, 80, 7, 7, 317, 465, forest, forest)}
           {vSolid(-18, 124, 7, 7, 317, 465, forest, forest)}
@@ -428,12 +450,8 @@ export function ConstructionCraneMachine({ className = "" }: { className?: strin
             stroke={brass}
             strokeWidth="1.15"
             d={
-              vLine(
-                [230, 288, 52],
-                [324, 288, 52],
-                [324, 288, 122],
-                [230, 288, 122],
-              ) + "Z"
+              vLine([230, 288, 52], [324, 288, 52], [324, 288, 122], [230, 288, 122]) +
+              "Z"
             }
           />
           {vSolid(176, 48, 10, 134, 168, 288, paper, shade, sand)}
@@ -486,12 +504,8 @@ export function ConstructionCraneMachine({ className = "" }: { className?: strin
             fillOpacity=".14"
             stroke="none"
             d={
-              vLine(
-                [230, 142, 58],
-                [326, 142, 58],
-                [326, 280, 122],
-                [230, 280, 122],
-              ) + "Z"
+              vLine([230, 142, 58], [326, 142, 58], [326, 280, 122], [230, 280, 122]) +
+              "Z"
             }
           />
           {vSolid(224, 55, 164, 139, 41, 128, sand, shade)}
@@ -510,7 +524,15 @@ export function ConstructionCraneMachine({ className = "" }: { className?: strin
           stroke={forest}
           d="M22 574h104l8 12H14zM20 554h16l-6 22H14zM110 554h16l6 22h-16z"
         />
-        <rect x="26" y="544" width="96" height="16" rx="6" fill={forest} stroke={forest} />
+        <rect
+          x="26"
+          y="544"
+          width="96"
+          height="16"
+          rx="6"
+          fill={forest}
+          stroke={forest}
+        />
         <rect x="34" y="514" width="66" height="30" fill={sand} stroke={forest} />
         <rect x="40" y="520" width="22" height="14" fill={paper} stroke={forest} />
         <rect x="52" y="504" width="44" height="10" fill={brass} stroke={forest} />
@@ -519,11 +541,7 @@ export function ConstructionCraneMachine({ className = "" }: { className?: strin
         <g transform="translate(76, 508)">
           <g data-pump-arm-1="true" style={{ transformOrigin: "0px 0px" }}>
             <circle cx="0" cy="0" r="6" fill={brass} stroke={forest} />
-            <path
-              fill={forest}
-              stroke={forest}
-              d="M-6 0L68 -134L80 -127L6 4Z"
-            />
+            <path fill={forest} stroke={forest} d="M-6 0L68 -134L80 -127L6 4Z" />
             {/* Hydraulic Actuating Piston under Arm 1 */}
             <path stroke={brass} strokeWidth="2.2" d="M12 -2L44 -68" />
 
@@ -531,11 +549,7 @@ export function ConstructionCraneMachine({ className = "" }: { className?: strin
             <g transform="translate(74, -130)">
               <g data-pump-arm-2="true" style={{ transformOrigin: "0px 0px" }}>
                 <circle cx="0" cy="0" r="5" fill={brass} stroke={forest} />
-                <path
-                  fill={sand}
-                  stroke={forest}
-                  d="M-4 -4L138 18L136 28L-6 5Z"
-                />
+                <path fill={sand} stroke={forest} d="M-4 -4L138 18L136 28L-6 5Z" />
                 {/* Vertical Concrete Delivery Nozzle & Pouring Brass Guide Stream */}
                 <path stroke={forest} strokeWidth="2" d="M137 23v24" />
                 <rect x="132" y="45" width="10" height="8" fill={brass} stroke={forest} />
@@ -625,7 +639,14 @@ export function ConstructionCraneMachine({ className = "" }: { className?: strin
               strokeWidth="1.6"
               d="M0 16v9c0 3-3 5-5.5 5a4.5 4.5 0 0 1 0-9"
             />
-            <circle cx="0" cy="30" r="2.6" fill={forest} stroke={brass} strokeWidth=".9" />
+            <circle
+              cx="0"
+              cy="30"
+              r="2.6"
+              fill={forest}
+              stroke={brass}
+              strokeWidth=".9"
+            />
           </g>
         </g>
       </g>

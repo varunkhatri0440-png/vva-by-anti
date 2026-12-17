@@ -68,11 +68,7 @@ export function InteriorHeroStage({ children }: InteriorHeroStageProps) {
   useGSAP(
     (_, safe) => {
       const el = root.current;
-      if (
-        !el ||
-        !safe ||
-        document.documentElement.matches(".motion-lite,.motion-failed")
-      )
+      if (!el || !safe || document.documentElement.matches(".motion-lite,.motion-failed"))
         return;
 
       let disposed = false;
@@ -144,8 +140,7 @@ export function InteriorHeroStage({ children }: InteriorHeroStageProps) {
                 gsap.set(model, { x: prevX, y: prevY, scale: prevScale });
               }
               const usableH = Math.max(heroRect.height - navH, 1);
-              const maxScaleW =
-                (heroRect.width * 0.78) / Math.max(modelRect.width, 1);
+              const maxScaleW = (heroRect.width * 0.78) / Math.max(modelRect.width, 1);
               const maxScaleH = (usableH * 0.7) / Math.max(modelRect.height, 1);
               const targetScale = Math.min(1.26, maxScaleW, maxScaleH);
               const centerDx =
@@ -298,7 +293,11 @@ export function InteriorHeroStage({ children }: InteriorHeroStageProps) {
             // Dim blueprint guides softly as afternoon sunbeam warms finished room
             tl.to(drawDatum, { opacity: 0.22, duration: 0.35 }, 2.42);
             if (daylightBeam) {
-              tl.to(daylightBeam, { opacity: 1, duration: 0.45, ease: "power1.out" }, 2.44);
+              tl.to(
+                daylightBeam,
+                { opacity: 1, duration: 0.45, ease: "power1.out" },
+                2.44,
+              );
             }
 
             // ACT V (2.74 -> 3.04): Architectural Hold & Gentle Pull-Back into Scope
@@ -325,14 +324,14 @@ export function InteriorHeroStage({ children }: InteriorHeroStageProps) {
 
         // Mobile & tablet: non-pinned scroll draw creating wall reliefs & room finishes cleanly
         mm.add("(max-width: 959px) and (prefers-reduced-motion: no-preference)", () => {
-          const mobileDecor = [
+          const mobileDecor: SVGElement[] = [
             wallTones,
             wallStyling,
             rug,
             chandelier,
             furnishings,
             daylightBeam,
-          ].filter((node): node is SVGElement => node !== null);
+          ].filter((node): node is SVGGElement | SVGPathElement => node !== null);
 
           gsap.set([drawDatum, drawLeft, drawRight, drawCeiling], {
             drawSVG: "0%",
@@ -351,18 +350,20 @@ export function InteriorHeroStage({ children }: InteriorHeroStageProps) {
 
           mobileTl
             .to(drawDatum, { drawSVG: "100%", duration: 0.25 }, 0)
-            .to([drawLeft, drawRight], { drawSVG: "100%", duration: 0.45, stagger: 0.08 }, 0.14)
             .to(
-              [wallTones].filter((n): n is SVGGElement => n !== null),
-              { opacity: 1, duration: 0.3 },
-              0.35,
+              [drawLeft, drawRight],
+              { drawSVG: "100%", duration: 0.45, stagger: 0.08 },
+              0.14,
             )
             .to(drawCeiling, { drawSVG: "100%", duration: 0.3 }, 0.48)
             .to(
-              mobileDecor.filter((n) => n !== wallTones),
+              mobileDecor.filter((node) => node !== wallTones),
               { opacity: 1, duration: 0.35, stagger: 0.08 },
               0.58,
             );
+          if (wallTones) {
+            mobileTl.to(wallTones, { opacity: 1, duration: 0.3 }, 0.35);
+          }
         });
       });
 

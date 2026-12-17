@@ -7,6 +7,9 @@ import { SectionHeading } from "@/components/primitives/SectionHeading";
 import { TextLink } from "@/components/primitives/TextLink";
 import { HomeHero } from "@/components/sections/HomeHero";
 import type { TestimonialItem } from "@/components/sections/TestimonialsSlider";
+import { ArchitectureDatumStudy } from "@/components/studies/ArchitectureDatumStudy";
+import { ConstructionTectonicStudy } from "@/components/studies/ConstructionTectonicStudy";
+import { InteriorGalleryStudy } from "@/components/studies/InteriorGalleryStudy";
 import {
   getConfirmedTestimonials,
   getPublishedProjects,
@@ -117,7 +120,13 @@ export default async function HomePage() {
         >
           Skip services ↓
         </a>
-        <ServicesTriptych />
+        <ServicesTriptych
+          illustrations={{
+            "interior-design": <InteriorGalleryStudy />,
+            architecture: <ArchitectureDatumStudy tone="light" />,
+            construction: <ConstructionTectonicStudy />,
+          }}
+        />
       </Section>
 
       {featuredProjects.length > 0 && (

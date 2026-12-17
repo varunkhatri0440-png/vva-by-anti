@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
+import { FLOOR_CUTAWAYS, type FloorId } from "@/lib/data/floorCutaways";
 import { usePageReady } from "@/motion/hooks/usePageReady";
 import {
   ensureScrollTrigger,
@@ -10,7 +12,11 @@ import {
   scheduleScrollTriggerRefresh,
 } from "@/motion/registerGsap";
 import { DUR, EASE, MOTION_CONFIG, STUDIO } from "@/motion/tokens";
-import { FLOOR_CUTAWAYS, FloorCutaway3D, type FloorId } from "./FloorCutaway3D";
+
+const FloorCutaway3D = dynamic(
+  () => import("./FloorCutaway3D").then((mod) => mod.FloorCutaway3D),
+  { ssr: false },
+);
 
 interface ModelControlsProps {
   children: React.ReactNode;
@@ -34,11 +40,18 @@ export function ModelControls({ children }: ModelControlsProps) {
   const ready = usePageReady();
   const revealed = useRef(false);
   const [selectedFloor, setSelectedFloor] = useState<FloorId | null>(null);
+  const [cutawayOpened, setCutawayOpened] = useState(false);
+  const [cutawayReady, setCutawayReady] = useState(false);
   const prevFloor = useRef<FloorId | null>(null);
   const planTl = useRef<gsap.core.Timeline | null>(null);
 
   const selectFloor = useCallback((next: FloorId | null) => {
+    if (next !== null) setCutawayOpened(true);
     setSelectedFloor((curr) => (next && curr === next ? null : next));
+  }, []);
+
+  const handleCutawayReady = useCallback(() => {
+    setCutawayReady(true);
   }, []);
 
   // Subtle initial shutter clip entrance on load / transition completion
@@ -73,11 +86,7 @@ export function ModelControls({ children }: ModelControlsProps) {
   useGSAP(
     (_, safe) => {
       const el = root.current;
-      if (
-        !el ||
-        !safe ||
-        document.documentElement.matches(".motion-lite,.motion-failed")
-      )
+      if (!el || !safe || document.documentElement.matches(".motion-lite,.motion-failed"))
         return;
 
       let disposed = false;
@@ -117,8 +126,7 @@ export function ModelControls({ children }: ModelControlsProps) {
               const heroRect = el.getBoundingClientRect();
               const modelRect = model.getBoundingClientRect();
               const usableH = Math.max(heroRect.height - navH, 1);
-              const maxScaleW =
-                (heroRect.width * 0.72) / Math.max(modelRect.width, 1);
+              const maxScaleW = (heroRect.width * 0.72) / Math.max(modelRect.width, 1);
               const maxScaleH = (usableH * 0.6) / Math.max(modelRect.height, 1);
               const targetScale = Math.min(1.3, maxScaleW, maxScaleH);
               const centerDx =
@@ -155,19 +163,11 @@ export function ModelControls({ children }: ModelControlsProps) {
 
             // Phase 1 (0.00 -> 0.56): Copy clears calmly; camera glides building to center stage
             if (copy) {
-              tl.to(
-                copy,
-                { opacity: 0, y: -34, duration: 0.36, ease: "power2.in" },
-                0,
-              );
+              tl.to(copy, { opacity: 0, y: -34, duration: 0.36, ease: "power2.in" }, 0);
               tl.set(copy, { pointerEvents: "none" }, 0.18);
             }
             if (rail) {
-              tl.to(
-                rail,
-                { opacity: 0, y: 24, duration: 0.34, ease: "power2.in" },
-                0,
-              );
+              tl.to(rail, { opacity: 0, y: 24, duration: 0.34, ease: "power2.in" }, 0);
               tl.set(rail, { pointerEvents: "none" }, 0.18);
             }
 
@@ -193,11 +193,7 @@ export function ModelControls({ children }: ModelControlsProps) {
             tl.to(storey, { y: -6, duration: 0.85, ease: EASE.inOut }, 0.56);
             tl.to(base, { y: 58, duration: 0.85, ease: EASE.inOut }, 0.56);
 
-            tl.to(
-              shells,
-              { opacity: 0.14, duration: 0.52, ease: "power2.inOut" },
-              0.62,
-            );
+            tl.to(shells, { opacity: 0.14, duration: 0.52, ease: "power2.inOut" }, 0.62);
             tl.to(
               interiors,
               {
@@ -450,7 +446,7 @@ export function ModelControls({ children }: ModelControlsProps) {
         tl.kill();
       };
     },
-    { scope: root, dependencies: [selectedFloor], revertOnUpdate: false },
+    { scope: root, dependencies: [selectedFloor, cutawayReady], revertOnUpdate: false },
   );
 
   // Subtle interactive mouse-orbit 3D parallax on desktop when viewing a vertical 3D floor cutaway
@@ -562,12 +558,15 @@ export function ModelControls({ children }: ModelControlsProps) {
         </div>
       </div>
 
-      {/* Seamless Frameless 3D Vertical Floor Cutaway View */}
-      <FloorCutaway3D
-        activeFloor={selectedFloor}
-        onSelectFloor={(floor) => setSelectedFloor(floor)}
-        onClose={() => setSelectedFloor(null)}
-      />
+      {/* Seamless Frameless 3D Vertical Floor Cutaway View (loaded on first floor click) */}
+      {cutawayOpened && (
+        <FloorCutaway3D
+          activeFloor={selectedFloor}
+          onSelectFloor={(floor) => setSelectedFloor(floor)}
+          onClose={() => setSelectedFloor(null)}
+          onReady={handleCutawayReady}
+        />
+      )}
     </section>
   );
 }
