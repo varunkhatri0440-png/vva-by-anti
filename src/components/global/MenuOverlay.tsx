@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
+import { MenuPreviewPlate } from "@/components/global/MenuPreviewPlate";
 import { LineIcon } from "@/components/primitives/LineIcon";
-import { MENU_PAGES } from "@/lib/siteConfig";
+import { BRAND_FACTS, MENU_PAGES } from "@/lib/siteConfig";
 import { startLenis, stopLenis } from "@/motion/lenisStore";
 import { registerGsap } from "@/motion/registerGsap";
 import { DUR, EASE, STUDIO } from "@/motion/tokens";
@@ -20,6 +21,16 @@ interface MenuOverlayProps {
 export function MenuOverlay({ open, onClose, restoreFocusTo }: MenuOverlayProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const path = usePathname();
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+
+  const routeIdx = MENU_PAGES.findIndex((p) => p.href === path);
+  const activeIdx = hoveredIdx ?? (routeIdx >= 0 ? routeIdx : 0);
+
+  const handleClose = useCallback(() => {
+    setHoveredIdx(null);
+    onClose();
+  }, [onClose]);
+
   useGSAP(
     () => {
       const el = ref.current;
@@ -33,6 +44,7 @@ export function MenuOverlay({ open, onClose, restoreFocusTo }: MenuOverlayProps)
       stopLenis();
       document.documentElement.dataset.menuOpen = "true";
       el.showModal();
+
       const mm = gsap.matchMedia();
       mm.add(STUDIO.motion, () => {
         gsap.from(el, {
@@ -41,8 +53,36 @@ export function MenuOverlay({ open, onClose, restoreFocusTo }: MenuOverlayProps)
           ease: EASE.inOut,
           clearProps: "clipPath",
         });
+
+        const navLinks = Array.from(el.querySelectorAll<HTMLElement>("[data-menu-item]"));
+        const auxNodes = Array.from(
+          el.querySelectorAll<HTMLElement>(".menu-preview-frame, .menu-foot"),
+        );
+        if (navLinks.length > 0) {
+          gsap.from(navLinks, {
+            y: 16,
+            opacity: 0,
+            duration: 0.5,
+            stagger: 0.024,
+            delay: 0.14,
+            ease: EASE.out,
+            clearProps: "transform,opacity",
+          });
+        }
+        if (auxNodes.length > 0) {
+          gsap.from(auxNodes, {
+            y: 12,
+            opacity: 0,
+            duration: 0.55,
+            stagger: 0.06,
+            delay: 0.2,
+            ease: EASE.out,
+            clearProps: "transform,opacity",
+          });
+        }
       });
-      const close = () => onClose();
+
+      const close = () => handleClose();
       window.addEventListener("popstate", close);
       return () => {
         mm.revert();
@@ -56,8 +96,13 @@ export function MenuOverlay({ open, onClose, restoreFocusTo }: MenuOverlayProps)
         }
       };
     },
-    { scope: ref, dependencies: [open, onClose, restoreFocusTo], revertOnUpdate: true },
+    {
+      scope: ref,
+      dependencies: [open, handleClose, restoreFocusTo],
+      revertOnUpdate: true,
+    },
   );
+
   return (
     <dialog
       ref={ref}
@@ -66,31 +111,76 @@ export function MenuOverlay({ open, onClose, restoreFocusTo }: MenuOverlayProps)
       data-lenis-prevent=""
       data-surface="forest"
       className="site-menu"
-      onCancel={onClose}
+      onCancel={handleClose}
     >
-      <div className="vva-container">
+      <div className="vva-container menu-shell">
         <div className="menu-top">
-          <span className="wordmark">
-            <span>VVA</span>
-          </span>
-          <button type="button" onClick={onClose}>
-            Close <LineIcon name="close" className="size-6" />
+          <div className="menu-brand">
+            <span className="wordmark">
+              <span>{BRAND_FACTS.shortName}</span>
+            </span>
+            <span className="menu-descriptor">{BRAND_FACTS.descriptor}</span>
+          </div>
+          <button
+            type="button"
+            className="menu-close-btn"
+            onClick={handleClose}
+            aria-label="Close navigation menu"
+          >
+            <span className="menu-esc" aria-hidden="true">
+              ESC
+            </span>
+            <span>Close</span>
+            <span className="menu-close-icon" aria-hidden="true">
+              <LineIcon name="close" className="size-4" />
+            </span>
           </button>
         </div>
-        <nav aria-label="All pages">
-          {MENU_PAGES.map((link) => (
-            <TransitionLink
-              href={link.href}
-              key={link.href}
-              aria-current={path === link.href ? "page" : undefined}
-              onClick={onClose}
-            >
-              <small aria-hidden="true">{link.number}</small>
-              {link.label}
-              <LineIcon name="arrow-up-right" className="size-6" />
-            </TransitionLink>
-          ))}
-        </nav>
+
+        <div className="menu-canvas">
+          <nav
+            aria-label="All pages"
+            data-has-hover={hoveredIdx !== null ? "true" : undefined}
+            onMouseLeave={() => setHoveredIdx(null)}
+          >
+            {MENU_PAGES.map((link, i) => {
+              const isCurrent = path === link.href;
+              const isHighlighted = activeIdx === i;
+              return (
+                <TransitionLink
+                  href={link.href}
+                  key={link.href}
+                  data-menu-item=""
+                  data-active-item={isHighlighted ? "true" : undefined}
+                  aria-current={isCurrent ? "page" : undefined}
+                  onMouseEnter={() => setHoveredIdx(i)}
+                  onFocus={() => setHoveredIdx(i)}
+                  onClick={handleClose}
+                >
+                  <small aria-hidden="true">{link.number}</small>
+                  <span className="menu-link-label">{link.label}</span>
+                  <LineIcon name="arrow-up-right" className="size-5" />
+                </TransitionLink>
+              );
+            })}
+          </nav>
+
+          <MenuPreviewPlate
+            activeIndex={activeIdx}
+            title={MENU_PAGES[activeIdx]?.label ?? BRAND_FACTS.shortName}
+          />
+        </div>
+
+        <div className="menu-foot">
+          <div className="menu-foot-brand">
+            <span className="menu-foot-kicker">PAN-INDIA STUDIO PRACTICE</span>
+            <p className="menu-foot-line">{BRAND_FACTS.brandLine}</p>
+          </div>
+          <TransitionLink href="/contact" className="menu-foot-cta" onClick={handleClose}>
+            <span>{BRAND_FACTS.primaryCta}</span>
+            <LineIcon name="arrow-up-right" className="size-4" />
+          </TransitionLink>
+        </div>
       </div>
     </dialog>
   );
