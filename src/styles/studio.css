@@ -923,26 +923,51 @@ html:not(.js-motion) .model-switch,
 html.motion-failed .model-switch {
   display: none;
 }
-.crane-machine [data-payload-item="slab"],
-.crane-machine [data-payload-item="crown"],
-.crane-machine [data-laser-guides] {
+.crane-machine [data-payload-slab],
+.crane-machine [data-payload-roof],
+.crane-machine [data-laser-guides],
+.crane-machine [data-pump-pour] {
   opacity: 0;
+}
+html:not(.js-motion) .crane-machine [data-crane-trolley],
+html.motion-failed .crane-machine [data-crane-trolley],
+html.motion-lite .crane-machine [data-crane-trolley] {
+  transform: translateX(165px);
 }
 html:not(.js-motion) .crane-machine [data-hoist-cable],
 html.motion-failed .crane-machine [data-hoist-cable],
 html.motion-lite .crane-machine [data-hoist-cable] {
-  transform: scaleY(0.42);
+  transform: scaleY(0.18);
 }
-html:not(.js-motion) .crane-machine [data-hoist-payload],
-html.motion-failed .crane-machine [data-hoist-payload],
-html.motion-lite .crane-machine [data-hoist-payload] {
-  transform: translateY(84px);
+html:not(.js-motion) .crane-machine [data-hoist-hook],
+html.motion-failed .crane-machine [data-hoist-hook],
+html.motion-lite .crane-machine [data-hoist-hook] {
+  transform: translateY(54px);
+}
+html:not(.js-motion) .crane-machine [data-pump-arm-1],
+html.motion-failed .crane-machine [data-pump-arm-1],
+html.motion-lite .crane-machine [data-pump-arm-1] {
+  transform: rotate(-34deg);
+}
+html:not(.js-motion) .crane-machine [data-pump-arm-2],
+html.motion-failed .crane-machine [data-pump-arm-2],
+html.motion-lite .crane-machine [data-pump-arm-2] {
+  transform: rotate(122deg);
 }
 @media (prefers-reduced-motion: reduce) {
-  .crane-machine [data-hoist-cable] {
-    transform: scaleY(0.42);
+  .crane-machine [data-crane-trolley] {
+    transform: translateX(165px);
   }
-  .crane-machine [data-hoist-payload] {
-    transform: translateY(84px);
+  .crane-machine [data-hoist-cable] {
+    transform: scaleY(0.18);
+  }
+  .crane-machine [data-hoist-hook] {
+    transform: translateY(54px);
+  }
+  .crane-machine [data-pump-arm-1] {
+    transform: rotate(-34deg);
+  }
+  .crane-machine [data-pump-arm-2] {
+    transform: rotate(122deg);
   }
 }

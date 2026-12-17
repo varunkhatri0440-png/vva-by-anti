@@ -12,10 +12,10 @@ import {
 import { DUR, EASE, STUDIO } from "@/motion/tokens";
 
 const MACHINE_STAGES = [
-  { numeral: "01", label: "Rig & Pick Deck" },
-  { numeral: "02", label: "Lower & Seat Slab" },
-  { numeral: "03", label: "Columns & MEP" },
-  { numeral: "04", label: "Set Roof Crown" },
+  { numeral: "01", label: "Pour Plinth & Structure" },
+  { numeral: "02", label: "Glaze Ground Pavilion" },
+  { numeral: "03", label: "Hoist First-Floor Deck" },
+  { numeral: "04", label: "Set Crown & Penthouse" },
 ] as const;
 
 interface ConstructionHeroStageProps {
@@ -23,18 +23,19 @@ interface ConstructionHeroStageProps {
 }
 
 /**
- * Scroll-locked interactive worksite machine stage for /construction Hero:
- * - Zero manual toggle buttons; clean assembled rig on arrival
- * - Locking scroll moves the crane stage to dead-center main viewport
- * - Scroll advances the trolley, lowers precast Slab 01, sets MEP & upper columns,
- *   seats the Roof Crown, and releases seamlessly down into scope & 5-stage gates.
+ * Scroll-locked Works Site Stage for /construction Hero:
+ * - Zero manual toggle buttons; clean calm site composition on arrival
+ * - Locking scroll centers the construction theater into dead-center viewport
+ * - Articulated Hydraulic Boom Pump + Top-Slewing Lattice Tower Crane actively build
+ *   VVA's signature two-story cantilevered luxury glass villa in 5 choreographed tiers,
+ *   then release seamlessly downward into Execution Governance & Quality Gates.
  */
 export function ConstructionHeroStage({ children }: ConstructionHeroStageProps) {
   const root = useRef<HTMLElement>(null);
   const ready = usePageReady();
   const revealed = useRef(false);
 
-  // Subtle initial shutter entrance when route resolves
+  // Subtle initial architectural shutter reveal on page arrival
   useGSAP(
     () => {
       if (!ready || !root.current || revealed.current) return;
@@ -62,7 +63,7 @@ export function ConstructionHeroStage({ children }: ConstructionHeroStageProps) 
     { scope: root, dependencies: [ready], revertOnUpdate: true },
   );
 
-  // Scroll-locked active Tower Crane work sequence
+  // Scroll-locked dual-machine luxury villa erection sequence
   useGSAP(
     (_, safe) => {
       const el = root.current;
@@ -81,38 +82,82 @@ export function ConstructionHeroStage({ children }: ConstructionHeroStageProps) 
         const copy = el.querySelector<HTMLElement>(".arrival-copy");
         const rail = el.querySelector<HTMLElement>(".arrival-index");
         const model = el.querySelector<HTMLElement>(".study-model");
+
+        // Machine 1: Tower Crane elements
         const trolley = el.querySelector<SVGGElement>("[data-crane-trolley]");
         const cable = el.querySelector<SVGGElement>("[data-hoist-cable]");
-        const payload = el.querySelector<SVGGElement>("[data-hoist-payload]");
-        const slabItem = el.querySelector<SVGGElement>('[data-payload-item="slab"]');
-        const crownItem = el.querySelector<SVGGElement>('[data-payload-item="crown"]');
-        const seatedSlab = el.querySelector<SVGGElement>("[data-work-slab]");
-        const workMep = el.querySelector<SVGGElement>("[data-work-mep]");
-        const upperCols = el.querySelector<SVGGElement>("[data-work-upper]");
-        const seatedCrown = el.querySelector<SVGGElement>("[data-work-crown]");
+        const hook = el.querySelector<SVGGElement>("[data-hoist-hook]");
+        const payloadSlab = el.querySelector<SVGGElement>("[data-payload-slab]");
+        const payloadRoof = el.querySelector<SVGGElement>("[data-payload-roof]");
         const lasers = el.querySelector<SVGGElement>("[data-laser-guides]");
+
+        // Machine 2: Articulated Boom Concrete Pump elements
+        const arm1 = el.querySelector<SVGGElement>("[data-pump-arm-1]");
+        const arm2 = el.querySelector<SVGGElement>("[data-pump-arm-2]");
+        const pumpPour = el.querySelector<SVGPathElement>("[data-pump-pour]");
+
+        // Progressive VVA Luxury Villa tiers
+        const stFoundation = el.querySelector<SVGGElement>("[data-stage-foundation]");
+        const stGroundCore = el.querySelector<SVGGElement>("[data-stage-ground-core]");
+        const stGroundFacade = el.querySelector<SVGGElement>("[data-stage-ground-facade]");
+        const stStoreySlab = el.querySelector<SVGGElement>("[data-stage-storey-slab]");
+        const stStoreyCore = el.querySelector<SVGGElement>("[data-stage-storey-core]");
+        const stStoreyFacade = el.querySelector<SVGGElement>("[data-stage-storey-facade]");
+        const stRoofCanopy = el.querySelector<SVGGElement>("[data-stage-roof-canopy]");
+        const stPenthouse = el.querySelector<SVGGElement>("[data-stage-penthouse]");
+
+        // HUD telemetry elements
         const hud = el.querySelector<HTMLElement>(".hero-stage-hud");
         const captions = el.querySelectorAll<HTMLElement>("[data-machine-step]");
         const progressBar = el.querySelector<HTMLElement>(".hero-stage-progress");
 
-        if (!model || !trolley || !cable || !payload || !slabItem || !crownItem) return;
+        if (
+          !model ||
+          !trolley ||
+          !cable ||
+          !hook ||
+          !payloadSlab ||
+          !payloadRoof ||
+          !arm1 ||
+          !arm2
+        )
+          return;
 
-        // Desktop: lock viewport, center crane, build multi-tier structure on scroll, release
+        // Desktop: lock viewport, glide stage center-screen, erect luxury home step-by-step
         mm.add(
           "(min-width: 960px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)",
           () => {
             el.dataset.heroLocked = "true";
 
-            // Arrival initial state: Crane holds Precast Slab 01 suspended left over staging bay
-            gsap.set(trolley, { x: -125 });
-            gsap.set(cable, { scaleY: 0.55 });
-            gsap.set(payload, { y: 110 });
-            gsap.set(slabItem, { opacity: 1 });
-            gsap.set(crownItem, { opacity: 0 });
-            gsap.set([seatedSlab, workMep, upperCols, seatedCrown, lasers], {
-              opacity: 0,
-            });
-            gsap.set(upperCols, { y: 18 });
+            // Initial arrival state: active VVA construction site with raft, RCC columns & core standing
+            gsap.set([stFoundation, stGroundCore], { opacity: 1, y: 0 });
+            gsap.set(
+              [
+                stGroundFacade,
+                stStoreySlab,
+                stStoreyCore,
+                stStoreyFacade,
+                stRoofCanopy,
+                stPenthouse,
+              ],
+              { opacity: 0 },
+            );
+            gsap.set(stGroundFacade, { y: 14 });
+            gsap.set(stStoreyCore, { y: 20 });
+            gsap.set(stStoreyFacade, { y: 14 });
+            gsap.set(stPenthouse, { y: 16 });
+
+            // Crane idle parked right over staging apron with empty retracted hook
+            gsap.set(trolley, { x: 185 });
+            gsap.set(cable, { scaleY: 0.18, svgOrigin: "0 0" });
+            gsap.set(hook, { y: 54 });
+            gsap.set([payloadSlab, payloadRoof, lasers], { opacity: 0 });
+
+            // Concrete pump poised over left frame ready to sweep & complete ground finish
+            gsap.set(arm1, { rotation: 10, svgOrigin: "0 0" });
+            gsap.set(arm2, { rotation: -16, svgOrigin: "0 0" });
+            if (pumpPour) gsap.set(pumpPour, { opacity: 0 });
+
             if (hud) gsap.set(hud, { opacity: 0, pointerEvents: "none" });
             if (captions.length > 0) gsap.set(captions, { opacity: 0, y: 12 });
             if (progressBar) gsap.set(progressBar, { scaleX: 0 });
@@ -135,9 +180,9 @@ export function ConstructionHeroStage({ children }: ConstructionHeroStageProps) 
               }
               const usableH = Math.max(heroRect.height - navH, 1);
               const maxScaleW =
-                (heroRect.width * 0.74) / Math.max(modelRect.width, 1);
-              const maxScaleH = (usableH * 0.66) / Math.max(modelRect.height, 1);
-              const targetScale = Math.min(1.28, maxScaleW, maxScaleH);
+                (heroRect.width * 0.78) / Math.max(modelRect.width, 1);
+              const maxScaleH = (usableH * 0.7) / Math.max(modelRect.height, 1);
+              const targetScale = Math.min(1.26, maxScaleW, maxScaleH);
               const centerDx =
                 heroRect.left +
                 heroRect.width / 2 -
@@ -145,7 +190,7 @@ export function ConstructionHeroStage({ children }: ConstructionHeroStageProps) 
               const centerDy =
                 heroRect.top +
                 navH +
-                usableH * 0.46 -
+                usableH * 0.455 -
                 (modelRect.top + modelRect.height / 2);
               return { centerDx, centerDy, targetScale };
             };
@@ -156,7 +201,7 @@ export function ConstructionHeroStage({ children }: ConstructionHeroStageProps) 
               scrollTrigger: {
                 trigger: el,
                 start: "top top",
-                end: "+=270%",
+                end: "+=330%",
                 pin: true,
                 pinSpacing: true,
                 scrub: 0.65,
@@ -169,21 +214,21 @@ export function ConstructionHeroStage({ children }: ConstructionHeroStageProps) 
             });
 
             if (progressBar) {
-              tl.to(progressBar, { scaleX: 1, duration: 2.8, ease: "none" }, 0);
+              tl.to(progressBar, { scaleX: 1, duration: 3.1, ease: "none" }, 0);
             }
 
-            // Phase 1 (0.00 -> 0.55): Clear hero copy + move crane rig cleanly into main screen
+            // ACT I (0.00 -> 0.52): Clear copy/rail & sweep construction site to center frame
             if (crumb) {
               tl.to(crumb, { opacity: 0, y: -16, duration: 0.28, ease: "power2.in" }, 0);
               tl.set(crumb, { pointerEvents: "none" }, 0.14);
             }
             if (copy) {
-              tl.to(copy, { opacity: 0, y: -34, duration: 0.36, ease: "power2.in" }, 0);
-              tl.set(copy, { pointerEvents: "none" }, 0.18);
+              tl.to(copy, { opacity: 0, y: -34, duration: 0.34, ease: "power2.in" }, 0);
+              tl.set(copy, { pointerEvents: "none" }, 0.16);
             }
             if (rail) {
-              tl.to(rail, { opacity: 0, y: 24, duration: 0.34, ease: "power2.in" }, 0);
-              tl.set(rail, { pointerEvents: "none" }, 0.18);
+              tl.to(rail, { opacity: 0, y: 24, duration: 0.32, ease: "power2.in" }, 0);
+              tl.set(rail, { pointerEvents: "none" }, 0.16);
             }
 
             tl.to(
@@ -192,110 +237,156 @@ export function ConstructionHeroStage({ children }: ConstructionHeroStageProps) 
                 x: () => camera.centerDx,
                 y: () => camera.centerDy,
                 scale: () => camera.targetScale,
-                duration: 0.56,
+                duration: 0.52,
                 ease: EASE.inOut,
               },
               0.04,
             );
             if (hud) {
-              tl.to(hud, { opacity: 1, duration: 0.25, ease: "power1.out" }, 0.4);
+              tl.to(hud, { opacity: 1, duration: 0.25, ease: "power1.out" }, 0.36);
             }
+
+            const step1 = captions.item(0);
+            const step2 = captions.item(1);
+            const step3 = captions.item(2);
+            const step4 = captions.item(3);
             if (captions.length > 0) {
               tl.to(
                 captions,
-                { opacity: 0.46, y: 0, duration: 0.4, stagger: 0.08, ease: EASE.out },
-                0.44,
+                { opacity: 0.45, y: 0, duration: 0.36, stagger: 0.06, ease: EASE.out },
+                0.38,
               );
-              const step1 = captions.item(0);
-              const step2 = captions.item(1);
-              const step3 = captions.item(2);
-              const step4 = captions.item(3);
-              if (step1) tl.to(step1, { opacity: 1, duration: 0.18 }, 0.52);
-              if (step1 && step2) {
-                tl.to(step1, { opacity: 0.46, duration: 0.18 }, 1.0);
-                tl.to(step2, { opacity: 1, duration: 0.18 }, 1.0);
-              }
-              if (step2 && step3) {
-                tl.to(step2, { opacity: 0.46, duration: 0.18 }, 1.52);
-                tl.to(step3, { opacity: 1, duration: 0.18 }, 1.52);
-              }
-              if (step3 && step4) {
-                tl.to(step3, { opacity: 0.46, duration: 0.18 }, 1.98);
-                tl.to(step4, { opacity: 1, duration: 0.18 }, 1.98);
-              }
+              if (step1) tl.to(step1, { opacity: 1, duration: 0.15 }, 0.44);
             }
 
-            // Phase 2 (0.55 -> 1.48): Machine glides trolley over columns & lowers Slab 01 cleanly
-            tl.to(lasers, { opacity: 0.85, duration: 0.35, ease: "power1.out" }, 0.52);
+            // ACT II (0.46 -> 1.18): Concrete Boom Pump articulates across bay & finishes Ground Glazing/Louvers
             tl.to(
-              trolley,
-              { x: 0, duration: 0.48, ease: EASE.inOut },
-              0.55,
+              arm1,
+              { rotation: 22, svgOrigin: "0 0", duration: 0.36, ease: EASE.inOut },
+              0.46,
             );
+            tl.to(
+              arm2,
+              { rotation: -24, svgOrigin: "0 0", duration: 0.36, ease: EASE.inOut },
+              0.46,
+            );
+            if (pumpPour) {
+              tl.to(pumpPour, { opacity: 0.9, duration: 0.14 }, 0.56);
+            }
+            // Sweep pump delivery nozzle smoothly across structural bay
+            tl.to(
+              arm2,
+              { rotation: -4, svgOrigin: "0 0", duration: 0.36, ease: "power1.inOut" },
+              0.68,
+            );
+            tl.to(
+              stGroundFacade,
+              { opacity: 1, y: 0, duration: 0.38, ease: EASE.out },
+              0.68,
+            );
+
+            // Ground Glazing, Vertical Louvers, Entry Door & Courtyard Steps lock cleanly
+            if (step1 && step2) {
+              tl.to(step1, { opacity: 0.45, duration: 0.15 }, 0.88);
+              tl.to(step2, { opacity: 1, duration: 0.15 }, 0.88);
+            }
+            if (pumpPour) {
+              tl.to(pumpPour, { opacity: 0, duration: 0.14 }, 0.96);
+            }
+
+            // Retract Boom Pump arm cleanly back out of crane swing envelope & completely left of villa
+            tl.to(
+              arm1,
+              { rotation: -34, svgOrigin: "0 0", duration: 0.36, ease: EASE.inOut },
+              1.04,
+            );
+            tl.to(
+              arm2,
+              { rotation: 122, svgOrigin: "0 0", duration: 0.36, ease: EASE.inOut },
+              1.04,
+            );
+
+            // ACT III (1.18 -> 1.92): Tower Crane slews trolley center, hooks & seats Cantilevered First-Floor Deck
+            if (step2 && step3) {
+              tl.to(step2, { opacity: 0.45, duration: 0.15 }, 1.24);
+              tl.to(step3, { opacity: 1, duration: 0.15 }, 1.24);
+            }
+            tl.to(trolley, { x: 0, duration: 0.42, ease: EASE.inOut }, 1.12);
+            tl.to(lasers, { opacity: 0.85, duration: 0.25, ease: "power1.out" }, 1.24);
+
+            // Stage suspended First-Floor Slab seamlessly under pulley hook before controlled descent
             tl.to(
               cable,
-              { scaleY: 1.07, duration: 0.48, ease: EASE.inOut },
-              1.02,
+              { scaleY: 0.16, svgOrigin: "0 0", duration: 0.18, ease: "power1.out" },
+              1.28,
             );
-            tl.to(
-              payload,
-              { y: 214, duration: 0.48, ease: EASE.inOut },
-              1.02,
-            );
+            tl.to(hook, { y: 48, duration: 0.18, ease: "power1.out" }, 1.28);
+            tl.to(payloadSlab, { opacity: 1, duration: 0.16, ease: EASE.out }, 1.38);
 
-            // Lock Slab 01 onto columns & illuminate hydro-tested MEP conduit loop
-            tl.set(seatedSlab, { opacity: 1 }, 1.5);
-            tl.set(slabItem, { opacity: 0 }, 1.5);
-            tl.to(workMep, { opacity: 1, duration: 0.32, ease: EASE.out }, 1.52);
-
-            // Phase 3 (1.55 -> 2.38): Hoist retracts, erects upper columns, & sets Crown Roof Canopy
+            // Laser-plumbed descent down to exact First-Floor elevation (hookY = 193.6, cable scaleY = 0.6453)
             tl.to(
               cable,
-              { scaleY: 0.42, duration: 0.34, ease: "power2.out" },
-              1.54,
+              { scaleY: 0.6453, svgOrigin: "0 0", duration: 0.46, ease: EASE.inOut },
+              1.5,
             );
-            tl.to(
-              payload,
-              { y: 84, duration: 0.34, ease: "power2.out" },
-              1.54,
-            );
-            tl.to(
-              upperCols,
-              { opacity: 1, y: 0, duration: 0.42, ease: EASE.out },
-              1.66,
-            );
+            tl.to(hook, { y: 193.6, duration: 0.46, ease: EASE.inOut }, 1.5);
 
-            // Pick & Set Crown Deck
-            tl.to(trolley, { x: -115, duration: 0.24, ease: "power1.inOut" }, 1.82);
-            tl.set(crownItem, { opacity: 1 }, 1.98);
-            tl.to(trolley, { x: 0, duration: 0.28, ease: EASE.inOut }, 2.0);
+            // Lock permanent First-Floor Deck & immediately release crane rigging
+            tl.set(stStoreySlab, { opacity: 1 }, 1.96);
+            tl.set(payloadSlab, { opacity: 0 }, 1.96);
+
+            // ACT IV (1.96 -> 2.74): Upper Private Suites + Glass Terrace rise -> Crane lowers Crown Canopy
             tl.to(
               cable,
-              { scaleY: 0.6235, duration: 0.34, ease: EASE.inOut },
-              2.22,
+              { scaleY: 0.08, svgOrigin: "0 0", duration: 0.28, ease: "power2.out" },
+              1.98,
+            );
+            tl.to(hook, { y: 24, duration: 0.28, ease: "power2.out" }, 1.98);
+            tl.to(
+              stStoreyCore,
+              { opacity: 1, y: 0, duration: 0.34, ease: EASE.out },
+              1.98,
             );
             tl.to(
-              payload,
-              { y: 124.7, duration: 0.34, ease: EASE.inOut },
-              2.22,
+              stStoreyFacade,
+              { opacity: 1, y: 0, duration: 0.34, ease: EASE.out },
+              2.08,
             );
 
-            // Lock Crown Canopy cleanly and retract hook slightly into proud architectural hold
-            tl.set(seatedCrown, { opacity: 1 }, 2.54);
-            tl.set(crownItem, { opacity: 0 }, 2.54);
-            tl.to(lasers, { opacity: 0, duration: 0.25 }, 2.56);
+            if (step3 && step4) {
+              tl.to(step3, { opacity: 0.45, duration: 0.15 }, 2.26);
+              tl.to(step4, { opacity: 1, duration: 0.15 }, 2.26);
+            }
+
+            // Pick & Lower Giant Cantilevered Crown Roof Slab (hookY: 24 -> 86, cable scaleY: 0.08 -> 0.2867)
+            tl.to(payloadRoof, { opacity: 1, duration: 0.18, ease: EASE.out }, 2.28);
             tl.to(
               cable,
-              { scaleY: 0.42, duration: 0.24, ease: "power2.out" },
-              2.56,
+              { scaleY: 0.2867, svgOrigin: "0 0", duration: 0.38, ease: EASE.inOut },
+              2.38,
             );
+            tl.to(hook, { y: 86, duration: 0.38, ease: EASE.inOut }, 2.38);
+
+            // Seat Roof Canopy -> retract crane cleanly before crowning with Penthouse Pavilion
+            tl.set(stRoofCanopy, { opacity: 1 }, 2.76);
+            tl.set(payloadRoof, { opacity: 0 }, 2.76);
+
+            // ACT V (2.76 -> 3.12): Hoist retracts to standby, Penthouse Pavilion crowns the Home & unlocks
+            tl.to(lasers, { opacity: 0, duration: 0.2 }, 2.76);
             tl.to(
-              payload,
-              { y: 84, duration: 0.24, ease: "power2.out" },
-              2.56,
+              cable,
+              { scaleY: 0.06, svgOrigin: "0 0", duration: 0.24, ease: "power2.out" },
+              2.76,
+            );
+            tl.to(hook, { y: 18, duration: 0.24, ease: "power2.out" }, 2.76);
+            tl.to(trolley, { x: 165, duration: 0.34, ease: EASE.inOut }, 2.8);
+            tl.to(
+              stPenthouse,
+              { opacity: 1, y: 0, duration: 0.32, ease: EASE.out },
+              2.82,
             );
 
-            // Phase 4 (2.56 -> 2.86): Dwell & gentle pull-back into Construction Scope below
+            // Architectural release zoom-back cleanly into Scope
             tl.to(
               model,
               {
@@ -303,10 +394,10 @@ export function ConstructionHeroStage({ children }: ConstructionHeroStageProps) 
                 duration: 0.3,
                 ease: "power2.out",
               },
-              2.58,
+              2.84,
             );
             if (hud) {
-              tl.to(hud, { opacity: 0, duration: 0.26, ease: "power1.in" }, 2.6);
+              tl.to(hud, { opacity: 0, duration: 0.24, ease: "power1.in" }, 2.88);
             }
 
             scheduleScrollTriggerRefresh();
@@ -317,43 +408,56 @@ export function ConstructionHeroStage({ children }: ConstructionHeroStageProps) 
           },
         );
 
-        // Mobile & tablet: non-pinned scroll-driven machine erection without pin friction
+        // Mobile & tablet: non-pinned scroll-driven build erecting full VVA villa & parking machines cleanly
         mm.add("(max-width: 959px) and (prefers-reduced-motion: no-preference)", () => {
-          gsap.set(trolley, { x: -110 });
-          gsap.set(cable, { scaleY: 0.55 });
-          gsap.set(payload, { y: 110 });
-          gsap.set(slabItem, { opacity: 1 });
-          gsap.set(crownItem, { opacity: 0 });
-          gsap.set([seatedSlab, workMep, upperCols, seatedCrown, lasers], {
-            opacity: 0,
-          });
+          gsap.set([stFoundation, stGroundCore], { opacity: 1, y: 0 });
+          gsap.set(
+            [
+              stGroundFacade,
+              stStoreySlab,
+              stStoreyCore,
+              stStoreyFacade,
+              stRoofCanopy,
+              stPenthouse,
+              payloadSlab,
+              payloadRoof,
+              lasers,
+            ],
+            { opacity: 0 },
+          );
+          gsap.set(trolley, { x: 150 });
+          gsap.set(cable, { scaleY: 0.18, svgOrigin: "0 0" });
+          gsap.set(hook, { y: 54 });
+          gsap.set(arm1, { rotation: 10, svgOrigin: "0 0" });
+          gsap.set(arm2, { rotation: -16, svgOrigin: "0 0" });
 
           const mobileTl = gsap.timeline({
             scrollTrigger: {
               trigger: el,
               start: "top top",
-              end: "bottom 15%",
+              end: "bottom 12%",
               scrub: 0.55,
             },
           });
 
           mobileTl
-            .to(trolley, { x: 0, duration: 0.45, ease: EASE.inOut }, 0)
-            .to(cable, { scaleY: 1.07, duration: 0.45, ease: EASE.inOut }, 0.35)
-            .to(payload, { y: 214, duration: 0.45, ease: EASE.inOut }, 0.35)
-            .set(seatedSlab, { opacity: 1 }, 0.8)
-            .set(slabItem, { opacity: 0 }, 0.8)
+            .to(arm1, { rotation: 22, svgOrigin: "0 0", duration: 0.24 }, 0)
+            .to(arm2, { rotation: -4, svgOrigin: "0 0", duration: 0.24 }, 0)
+            .to(stGroundFacade, { opacity: 1, duration: 0.24 }, 0.12)
+            .to(arm1, { rotation: -34, svgOrigin: "0 0", duration: 0.25 }, 0.36)
+            .to(arm2, { rotation: 122, svgOrigin: "0 0", duration: 0.25 }, 0.36)
+            .to(trolley, { x: 0, duration: 0.28, ease: EASE.inOut }, 0.25)
+            .to(cable, { scaleY: 0.6453, svgOrigin: "0 0", duration: 0.25 }, 0.45)
+            .to(hook, { y: 193.6, duration: 0.25 }, 0.45)
+            .set(stStoreySlab, { opacity: 1 }, 0.7)
+            .to(cable, { scaleY: 0.18, svgOrigin: "0 0", duration: 0.25 }, 0.72)
+            .to(hook, { y: 54, duration: 0.25 }, 0.72)
             .to(
-              [workMep, upperCols, seatedCrown],
-              {
-                opacity: 1,
-                duration: 0.4,
-                stagger: 0.08,
-              },
-              0.82,
+              [stStoreyCore, stStoreyFacade, stRoofCanopy, stPenthouse],
+              { opacity: 1, duration: 0.25, stagger: 0.07 },
+              0.72,
             )
-            .to(cable, { scaleY: 0.42, duration: 0.32, ease: "power2.out" }, 0.9)
-            .to(payload, { y: 84, duration: 0.32, ease: "power2.out" }, 0.9);
+            .to(trolley, { x: 165, duration: 0.25, ease: EASE.inOut }, 0.82);
         });
       });
 
@@ -379,7 +483,6 @@ export function ConstructionHeroStage({ children }: ConstructionHeroStageProps) 
     >
       {children}
 
-      {/* Minimal live machine sequence status & progress hairline */}
       <div className="hero-stage-hud" aria-hidden="true">
         <ul className="machine-stage-steps">
           {MACHINE_STAGES.map((step) => (
