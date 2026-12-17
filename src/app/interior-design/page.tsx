@@ -140,8 +140,8 @@ export default function InteriorDesignPage() {
               Line &amp; <em>Form</em>
             </SectionHeading>
             <p className="text-forest/85 mt-5 text-sm leading-relaxed">
-              Drag the divider or use the arrow keys to compare the outline and the
-              finished form.
+              Scroll, drag the optical divider, or use the arrow keys to reveal raw
+              architectural outline transforming into finished VVA form.
             </p>
           </div>
           <div className="lg:col-span-8">
