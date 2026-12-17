@@ -11,8 +11,8 @@ import { PlaceholderImage } from "@/components/primitives/PlaceholderImage";
 import { PrimaryButton } from "@/components/primitives/PrimaryButton";
 import { Section } from "@/components/primitives/Section";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
-import { StudioPracticeStudy } from "@/components/studies/StudioPracticeStudy";
-import { StudyInspector } from "@/components/studies/StudyInspector";
+import { AboutHeroStage } from "@/components/sections/AboutHeroStage";
+import { StudioPracticeEngine } from "@/components/studies/StudioPracticeEngine";
 import { getTeamMembers } from "@/lib/cms/repository";
 import { ABOUT_COPY } from "@/lib/data/about";
 import { BRAND_FACTS, SERVICE_DIVISIONS } from "@/lib/siteConfig";
@@ -37,12 +37,7 @@ export default async function AboutPage() {
 
   return (
     <PageShell page="about">
-      <section
-        id="about-hero"
-        className="arrival"
-        data-surface="white"
-        aria-labelledby="hero-heading"
-      >
+      <AboutHeroStage>
         <div className="vva-container arrival-layout">
           <Breadcrumbs
             className="arrival-crumb"
@@ -85,9 +80,9 @@ export default async function AboutPage() {
                 </a>
               </Reveal>
             </div>
-            <StudyInspector idleLabel="Separate disciplines" activeLabel="Unite practice">
-              <StudioPracticeStudy />
-            </StudyInspector>
+            <div className="study-model">
+              <StudioPracticeEngine />
+            </div>
           </div>
           <ArrivalRail
             scrollHref="#about-story"
@@ -99,7 +94,7 @@ export default async function AboutPage() {
             ]}
           />
         </div>
-      </section>
+      </AboutHeroStage>
 
       <Section surface="forest" id="about-story">
         <PinSection

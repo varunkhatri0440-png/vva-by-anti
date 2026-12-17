@@ -949,8 +949,21 @@ html.js-motion:not(.motion-lite, .motion-failed) .hero-stage-hud {
     :is([data-pre-hide="arch-stage"], [data-arch-draw]),
   html.js-motion:not(.motion-lite, .motion-failed)
     .process-chronograph
-    :is([data-pre-hide="proc-stage"], [data-proc-draw="wire"], [data-proc-arc]) {
+    :is([data-pre-hide="proc-stage"], [data-proc-draw="wire"], [data-proc-arc]),
+  html.js-motion:not(.motion-lite, .motion-failed)
+    .studio-practice-engine
+    :is([data-disc-draw], [data-disc-callouts], [data-disc-sunlight]) {
     opacity: 0;
+  }
+  html.js-motion:not(.motion-lite, .motion-failed)
+    .studio-practice-engine
+    [data-disc-interiors] {
+    transform: translate3d(-74px, -54px, 0);
+  }
+  html.js-motion:not(.motion-lite, .motion-failed)
+    .studio-practice-engine
+    [data-disc-construction] {
+    transform: translate3d(74px, 54px, 0);
   }
   html.js-motion:not(.motion-lite, .motion-failed)
     .process-chronograph
@@ -1023,6 +1036,9 @@ html.motion-lite .crane-machine [data-pump-arm-2] {
   .architecture-masterplan [data-heliodon-rotor] {
     transform: rotate(18deg);
   }
+  .studio-practice-engine [data-disc-guides] {
+    opacity: 0.25;
+  }
 }
 html:not(.js-motion) .interior-atelier [data-wall-datum],
 html.motion-failed .interior-atelier [data-wall-datum],
@@ -1033,4 +1049,9 @@ html:not(.js-motion) .architecture-masterplan [data-heliodon-rotor],
 html.motion-failed .architecture-masterplan [data-heliodon-rotor],
 html.motion-lite .architecture-masterplan [data-heliodon-rotor] {
   transform: rotate(18deg);
+}
+html:not(.js-motion) .studio-practice-engine [data-disc-guides],
+html.motion-failed .studio-practice-engine [data-disc-guides],
+html.motion-lite .studio-practice-engine [data-disc-guides] {
+  opacity: 0.25;
 }
