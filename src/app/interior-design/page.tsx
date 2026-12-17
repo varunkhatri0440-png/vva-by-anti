@@ -143,6 +143,24 @@ export default function InteriorDesignPage() {
               Scroll, drag the optical divider, or use the arrow keys to reveal raw
               architectural outline transforming into finished VVA form.
             </p>
+            <dl className="border-forest/15 mt-7 grid grid-cols-2 gap-4 border-t pt-5 text-xs">
+              <div>
+                <dt className="text-forest/70 tracking-[0.16em] uppercase">
+                  Outline // CAD
+                </dt>
+                <dd className="text-forest mt-1.5 font-medium">
+                  Vault Section &amp; Proportions
+                </dd>
+              </div>
+              <div>
+                <dt className="text-forest/70 tracking-[0.16em] uppercase">
+                  Form // Studio
+                </dt>
+                <dd className="text-forest mt-1.5 font-medium">
+                  Walnut Fluting &amp; Travertine
+                </dd>
+              </div>
+            </dl>
           </div>
           <div className="lg:col-span-8">
             <BeforeAfterSlider

@@ -103,16 +103,15 @@ export function BeforeAfterSlider({
     if (!reduced) {
       void ensureScrollTrigger().then(() => {
         if (cancelled || userControlled.current) return;
-        const proxy = { p: 18 };
-        setPercent(18);
+        const proxy = { p: 22 };
         scrubTween.current = gsap.to(proxy, {
           p: 78,
           ease: "none",
           scrollTrigger: {
             trigger: container,
-            start: "top 82%",
-            end: "center 36%",
-            scrub: 0.55,
+            start: "top 90%",
+            end: "center 52%",
+            scrub: 0.5,
           },
           onUpdate: () => {
             if (!userControlled.current) {
@@ -141,7 +140,7 @@ export function BeforeAfterSlider({
     >
       <div
         ref={stageRef}
-        className="border-forest/20 bg-paper [container-type:inline-size] relative aspect-video w-full cursor-ew-resize touch-pan-y overflow-hidden border select-none"
+        className="border-forest/20 [container-type:inline-size] relative aspect-video w-full cursor-ew-resize touch-pan-y overflow-hidden border bg-white/70 select-none"
       >
         {/* Base Layer: Precision Architectural Drafting CAD Outline */}
         <div className="absolute inset-0">
@@ -161,7 +160,7 @@ export function BeforeAfterSlider({
           aria-hidden="true"
           className="pointer-events-none absolute top-3.5 left-3.5 z-10 flex items-center gap-2"
         >
-          <span className="bg-forest/92 border-gold/40 border px-2.5 py-1 text-[10px] font-medium tracking-[0.16em] text-white uppercase backdrop-blur-xs">
+          <span className="bg-forest/90 border-gold/40 border px-2.5 py-1 text-[10px] font-medium tracking-[0.16em] text-white uppercase backdrop-blur-xs">
             {afterLabel}
           </span>
         </div>
