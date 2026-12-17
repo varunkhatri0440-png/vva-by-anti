@@ -910,6 +910,11 @@ html.js-motion:not(.motion-lite, .motion-failed) .hero-stage-hud {
     background: var(--color-gold);
     transform-origin: left;
   }
+  html.js-motion:not(.motion-lite, .motion-failed)
+    .interior-atelier
+    :is([data-pre-hide="wall-decor"], [data-wall-draw], [data-daylight-beam]) {
+    opacity: 0;
+  }
 }
 html:not(.js-motion) .residence [data-interior],
 html.motion-failed .residence [data-interior],
@@ -970,4 +975,12 @@ html.motion-lite .crane-machine [data-pump-arm-2] {
   .crane-machine [data-pump-arm-2] {
     transform: rotate(122deg);
   }
+  .interior-atelier [data-wall-datum] {
+    opacity: 0.22;
+  }
+}
+html:not(.js-motion) .interior-atelier [data-wall-datum],
+html.motion-failed .interior-atelier [data-wall-datum],
+html.motion-lite .interior-atelier [data-wall-datum] {
+  opacity: 0.22;
 }

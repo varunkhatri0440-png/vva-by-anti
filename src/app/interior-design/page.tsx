@@ -10,9 +10,9 @@ import { PrimaryButton } from "@/components/primitives/PrimaryButton";
 import { Section } from "@/components/primitives/Section";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
 import { DivisionIndex } from "@/components/sections/DivisionIndex";
+import { InteriorHeroStage } from "@/components/sections/InteriorHeroStage";
 import { ServiceFaqAccordion } from "@/components/sections/ServiceFaqAccordion";
-import { InteriorGalleryStudy } from "@/components/studies/InteriorGalleryStudy";
-import { StudyInspector } from "@/components/studies/StudyInspector";
+import { InteriorWallAtelier } from "@/components/studies/InteriorWallAtelier";
 import { SERVICE_HUBS } from "@/lib/data/services";
 import { buildFaqSchema, buildServiceSchema } from "@/lib/schema";
 import { buildPageMetadata } from "@/lib/seo";
@@ -42,12 +42,7 @@ export default function InteriorDesignPage() {
         })}
       />
       <JsonLd data={buildFaqSchema(hub.faqs)} />
-      <section
-        id="interior-hero"
-        className="arrival"
-        data-surface="white"
-        aria-labelledby="hero-heading"
-      >
+      <InteriorHeroStage>
         <div className="vva-container arrival-layout">
           <Breadcrumbs
             className="arrival-crumb"
@@ -88,9 +83,9 @@ export default function InteriorDesignPage() {
                 </a>
               </Reveal>
             </div>
-            <StudyInspector idleLabel="Reveal ceiling plan" activeLabel="Assemble salon">
-              <InteriorGalleryStudy />
-            </StudyInspector>
+            <div className="study-model">
+              <InteriorWallAtelier />
+            </div>
           </div>
           <ArrivalRail
             scrollHref="#interior-scope"
@@ -106,7 +101,7 @@ export default function InteriorDesignPage() {
             ]}
           />
         </div>
-      </section>
+      </InteriorHeroStage>
 
       <Section surface="beige" id="interior-scope">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
