@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
-import { MenuPreviewPlate } from "@/components/global/MenuPreviewPlate";
+import { MENU_PLATE_META, MenuPreviewPlate } from "@/components/global/MenuPreviewPlate";
 import { LineIcon } from "@/components/primitives/LineIcon";
 import { BRAND_FACTS, MENU_PAGES } from "@/lib/siteConfig";
 import { startLenis, stopLenis } from "@/motion/lenisStore";
@@ -113,6 +113,7 @@ export function MenuOverlay({ open, onClose, restoreFocusTo }: MenuOverlayProps)
       className="site-menu"
       onCancel={handleClose}
     >
+      <div className="menu-atmosphere" aria-hidden="true" />
       <div className="vva-container menu-shell">
         <div className="menu-top">
           <div className="menu-brand">
@@ -159,6 +160,9 @@ export function MenuOverlay({ open, onClose, restoreFocusTo }: MenuOverlayProps)
                 >
                   <small aria-hidden="true">{link.number}</small>
                   <span className="menu-link-label">{link.label}</span>
+                  <span className="menu-link-tag" aria-hidden="true">
+                    {MENU_PLATE_META[i]?.tag}
+                  </span>
                   <LineIcon name="arrow-up-right" className="size-5" />
                 </TransitionLink>
               );
