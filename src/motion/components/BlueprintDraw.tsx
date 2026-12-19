@@ -89,6 +89,7 @@ export function BlueprintDraw({
               trigger: containerRef.current,
               start: "top 88%",
               end: "center 50%",
+              refreshPriority: -1,
               scrub: 0.45,
               invalidateOnRefresh: true,
             },

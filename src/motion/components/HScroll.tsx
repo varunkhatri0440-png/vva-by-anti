@@ -2,11 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import {
-  ensureScrollTrigger,
-  registerGsap,
-  scheduleScrollTriggerRefresh,
-} from "@/motion/registerGsap";
+import { ensureScrollTrigger, preserveFocus, registerGsap } from "@/motion/registerGsap";
 import { EASE, MOTION_CONFIG } from "@/motion/tokens";
 
 interface HScrollProps {
@@ -56,8 +52,13 @@ export function HScroll({
           return;
         }
 
-        void ensureScrollTrigger().then(() => {
-          if (cancelled || !wrapperRef.current || !trackRef.current) return;
+        let mmDisposed = false;
+
+        void ensureScrollTrigger().then((ScrollTrigger) => {
+          if (cancelled || mmDisposed || !wrapperRef.current || !trackRef.current) return;
+
+          tween?.scrollTrigger?.kill();
+          tween?.kill();
 
           const getDistance = () =>
             Math.max(0, trackRef.current!.scrollWidth - wrapperRef.current!.clientWidth);
@@ -68,6 +69,7 @@ export function HScroll({
             scrollTrigger: {
               trigger: wrapperRef.current,
               pin: true,
+              refreshPriority: -1,
               start: "top 10%",
               end: () => `+=${Math.max(900, Math.round(getDistance() * 1.25))}`,
               scrub: MOTION_CONFIG.pinScrubLag,
@@ -86,8 +88,18 @@ export function HScroll({
             },
           });
 
-          scheduleScrollTriggerRefresh();
+          preserveFocus(document, () => {
+            ScrollTrigger.sort();
+            ScrollTrigger.refresh();
+          });
         });
+
+        return () => {
+          mmDisposed = true;
+          tween?.scrollTrigger?.kill();
+          tween?.kill();
+          tween = null;
+        };
       },
     );
 

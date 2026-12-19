@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
-import { ensureScrollTrigger } from "@/motion/registerGsap";
+import { ensureScrollTrigger, preserveFocus } from "@/motion/registerGsap";
 import { STUDIO, EASE } from "@/motion/tokens";
 
 export interface PinStepItem {
@@ -38,54 +38,63 @@ export function PinSection({
         return;
       let cancelled = false;
       const mm = gsap.matchMedia();
-      const setup = safe(() => {
-        mm.add(STUDIO.pin, () => {
-          const count = el.querySelector<HTMLElement>("[data-step-number]")!;
-          const cards = Array.from(el.querySelectorAll<HTMLElement>("[data-pin-step]"));
-          const intro = el.querySelector<HTMLElement>(".chapter-intro")!;
-          el.dataset.reading = "true";
-          let last = 0;
-          cards[0]?.setAttribute("data-current", "");
-          const measure = () => {
-            el.dataset.reading = String(
-              intro.offsetHeight < innerHeight - STUDIO.stickyClearance,
-            );
-          };
-          measure();
-          gsap.fromTo(
-            el.querySelector(".chapter-progress"),
-            { scaleX: 1 / cards.length },
-            {
-              scaleX: 1,
-              ease: EASE.scrub,
-              scrollTrigger: {
-                trigger: cards[0],
-                endTrigger: cards[cards.length - 1],
-                start: STUDIO.stepCenter,
-                end: STUDIO.stepCenter,
-                scrub: true,
-                invalidateOnRefresh: true,
-                onRefresh: measure,
-                onUpdate: ({ progress }) => {
-                  const current = Math.round(progress * (cards.length - 1));
-                  if (current === last) return;
-                  cards[last]?.removeAttribute("data-current");
-                  cards[current]?.setAttribute("data-current", "");
-                  count.textContent = steps[current]!.numeral;
-                  last = current;
+      const setup = safe(
+        (ScrollTrigger: Awaited<ReturnType<typeof ensureScrollTrigger>>) => {
+          mm.add(STUDIO.pin, () => {
+            const count = el.querySelector<HTMLElement>("[data-step-number]");
+            const cards = Array.from(el.querySelectorAll<HTMLElement>("[data-pin-step]"));
+            const intro = el.querySelector<HTMLElement>(".chapter-intro");
+            const progressEl = el.querySelector(".chapter-progress");
+            if (!count || !intro || !progressEl || cards.length < 2) return;
+            el.dataset.reading = "true";
+            let last = 0;
+            cards[0]?.setAttribute("data-current", "");
+            const measure = () => {
+              el.dataset.reading = String(
+                intro.offsetHeight < innerHeight - STUDIO.stickyClearance,
+              );
+            };
+            measure();
+            gsap.fromTo(
+              progressEl,
+              { scaleX: 1 / cards.length },
+              {
+                scaleX: 1,
+                ease: EASE.scrub,
+                scrollTrigger: {
+                  trigger: cards[0],
+                  endTrigger: cards[cards.length - 1],
+                  start: STUDIO.stepCenter,
+                  end: STUDIO.stepCenter,
+                  refreshPriority: -1,
+                  scrub: true,
+                  invalidateOnRefresh: true,
+                  onRefresh: measure,
+                  onUpdate: ({ progress }) => {
+                    const current = Math.round(progress * (cards.length - 1));
+                    if (current === last) return;
+                    cards[last]?.removeAttribute("data-current");
+                    cards[current]?.setAttribute("data-current", "");
+                    count.textContent = steps[current]!.numeral;
+                    last = current;
+                  },
                 },
               },
-            },
-          );
-          return () => {
-            delete el.dataset.reading;
-            cards.forEach((card) => card.removeAttribute("data-current"));
-            count.textContent = steps[0]!.numeral;
-          };
-        });
-      });
-      void ensureScrollTrigger().then(() => {
-        if (!cancelled) setup();
+            );
+            preserveFocus(document, () => {
+              ScrollTrigger.sort();
+              ScrollTrigger.refresh();
+            });
+            return () => {
+              delete el.dataset.reading;
+              cards.forEach((card) => card.removeAttribute("data-current"));
+              count.textContent = steps[0]!.numeral;
+            };
+          });
+        },
+      );
+      void ensureScrollTrigger().then((ScrollTrigger) => {
+        if (!cancelled) setup(ScrollTrigger);
       });
       return () => {
         cancelled = true;

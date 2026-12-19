@@ -9,6 +9,7 @@ import {
   ensureScrollTrigger,
   preserveFocus,
   registerGsap,
+  syncPinnedHeroScroll,
 } from "@/motion/registerGsap";
 import { DUR, EASE, STUDIO } from "@/motion/tokens";
 
@@ -282,10 +283,7 @@ export function AboutHeroStage({ children }: AboutHeroStageProps) {
                 tl.to(hud, { opacity: 0, duration: 0.3, ease: "power1.in" }, 4.38);
               }
 
-              preserveFocus(document, () => {
-                ScrollTrigger.sort();
-                ScrollTrigger.refresh();
-              });
+              syncPinnedHeroScroll(ScrollTrigger);
 
               return () => {
                 delete el.dataset.heroLocked;

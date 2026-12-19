@@ -6,6 +6,7 @@ import type { Flip as FlipType } from "gsap/Flip";
 import type { Observer as ObserverType } from "gsap/Observer";
 import type { ScrollTrigger as ScrollTriggerType } from "gsap/ScrollTrigger";
 import type { SplitText as SplitTextType } from "gsap/SplitText";
+import { scrollToTarget } from "@/motion/lenisStore";
 import { registerEases } from "@/motion/tokens";
 
 let coreRegistered = false;
@@ -41,10 +42,46 @@ export function scheduleScrollTriggerRefresh(delayMs = 90): void {
     refreshTimer = null;
     void ensureScrollTrigger().then((ScrollTrigger) => {
       preserveFocus(document, () => {
+        ScrollTrigger.sort();
         ScrollTrigger.refresh();
       });
     });
   }, delayMs);
+}
+
+/** Resolves an in-page hash element and returns its exact document Y offset cleanly. */
+export function resolveHashTargetY(hash: string): number | null {
+  if (!hash || hash.length <= 1) return null;
+  let id = hash.startsWith("#") ? hash.slice(1) : hash;
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    // Keep raw fragment if percent decoding fails
+  }
+  const target = document.getElementById(id);
+  if (!target) return null;
+  if (target.id === "main-content") return 0;
+  const marginTop = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+  return Math.max(
+    0,
+    Math.round(target.getBoundingClientRect().top + window.scrollY - marginTop),
+  );
+}
+
+/**
+ * Sorts and refreshes ScrollTriggers after a pinned hero mounts, and re-aligns
+ * the viewport if a visitor landed mid-boot on a downstream #anchor target.
+ */
+export function syncPinnedHeroScroll(ScrollTrigger: typeof ScrollTriggerType): void {
+  preserveFocus(document, () => {
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
+  });
+
+  const targetY = resolveHashTargetY(window.location.hash);
+  if (targetY === null) return;
+  scrollToTarget(targetY, { immediate: true });
+  ScrollTrigger.update();
 }
 let splitTextPromise: Promise<typeof SplitTextType> | null = null;
 let flipPromise: Promise<typeof FlipType> | null = null;

@@ -3,13 +3,13 @@
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
-import { getLenis } from "@/motion/lenisStore";
 import { usePageReady } from "@/motion/hooks/usePageReady";
 import {
   ensureDrawSVG,
   ensureScrollTrigger,
   preserveFocus,
   registerGsap,
+  syncPinnedHeroScroll,
 } from "@/motion/registerGsap";
 import { DUR, EASE, STUDIO } from "@/motion/tokens";
 
@@ -300,33 +300,7 @@ export function ProcessHeroStage({ children }: ProcessHeroStageProps) {
                 tl.to(hud, { opacity: 0, duration: 0.24, ease: "power1.in" }, 2.9);
               }
 
-              preserveFocus(document, () => {
-                ScrollTrigger.sort();
-                ScrollTrigger.refresh();
-              });
-
-              const hash = window.location.hash;
-              if (hash && hash.length > 1) {
-                const hashTarget = document.querySelector<HTMLElement>(hash);
-                if (hashTarget) {
-                  const hashY = Math.max(
-                    0,
-                    Math.round(
-                      hashTarget.getBoundingClientRect().top + window.scrollY - 16,
-                    ),
-                  );
-                  const lenis = getLenis();
-                  if (lenis) {
-                    lenis.scrollTo(hashY, {
-                      immediate: true,
-                      force: true,
-                    });
-                  } else {
-                    window.scrollTo({ top: hashY, behavior: "auto" });
-                  }
-                  ScrollTrigger.update();
-                }
-              }
+              syncPinnedHeroScroll(ScrollTrigger);
 
               return () => {
                 delete el.dataset.heroLocked;

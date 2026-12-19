@@ -5,7 +5,12 @@ import type Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { gsap } from "gsap";
 import { registerLenis } from "@/motion/lenisStore";
-import { ensureScrollTrigger, registerGsap } from "@/motion/registerGsap";
+import {
+  ensureScrollTrigger,
+  preserveFocus,
+  registerGsap,
+  resolveHashTargetY,
+} from "@/motion/registerGsap";
 import { MOTION_CONFIG } from "@/motion/tokens";
 
 interface SmoothScrollProps {
@@ -21,9 +26,14 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
     let lenis: Lenis | null = null;
     let tick: ((timeSeconds: number) => void) | null = null;
     let scrollHandler: (() => void) | null = null;
+    let anchorHandler: ((event: MouseEvent) => void) | null = null;
     let cancelled = false;
 
     const teardown = () => {
+      if (anchorHandler) {
+        document.removeEventListener("click", anchorHandler);
+        anchorHandler = null;
+      }
       if (tick) {
         gsap.ticker.remove(tick);
         tick = null;
@@ -60,8 +70,64 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
         lerp: 0.1,
         smoothWheel: true,
         syncTouch: false,
-        anchors: true,
+        anchors: false,
       });
+
+      anchorHandler = (event: MouseEvent) => {
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        ) {
+          return;
+        }
+        const anchor =
+          event.target instanceof Element
+            ? event.target.closest<HTMLAnchorElement>("a[href]")
+            : null;
+        if (!anchor || anchor.target || anchor.hasAttribute("download")) return;
+
+        const rawHref = anchor.getAttribute("href");
+        if (!rawHref || !rawHref.includes("#")) return;
+
+        let parsed: URL;
+        try {
+          parsed = new URL(anchor.href, window.location.href);
+        } catch {
+          return;
+        }
+        if (
+          parsed.origin !== window.location.origin ||
+          parsed.pathname !== window.location.pathname ||
+          !lenis
+        ) {
+          return;
+        }
+
+        const preTarget = resolveHashTargetY(parsed.hash);
+        if (preTarget === null) return;
+
+        event.preventDefault();
+        window.history.replaceState(null, "", parsed.hash);
+        preserveFocus(document, () => {
+          ScrollTrigger.sort();
+          ScrollTrigger.refresh();
+        });
+
+        const targetY = resolveHashTargetY(parsed.hash) ?? preTarget;
+        if (Math.abs(lenis.scroll - window.scrollY) > 10) {
+          lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+        }
+        lenis.scrollTo(targetY, {
+          duration: 0.72,
+          force: true,
+          onComplete: () => ScrollTrigger.update(),
+        });
+      };
+      document.addEventListener("click", anchorHandler);
 
       scrollHandler = () => ScrollTrigger.update();
       lenis.on("scroll", scrollHandler);

@@ -42,7 +42,7 @@ export function FooterCurtain({ children }: FooterCurtainProps) {
           return;
         }
 
-        void ensureScrollTrigger().then(() => {
+        void ensureScrollTrigger().then((ScrollTrigger) => {
           if (cancelled) return;
           if (desktop) {
             tweens.push(
@@ -56,6 +56,7 @@ export function FooterCurtain({ children }: FooterCurtainProps) {
                     trigger: footer,
                     start: "top bottom",
                     end: "bottom bottom",
+                    refreshPriority: -2,
                     scrub: true,
                     invalidateOnRefresh: true,
                   },
@@ -78,12 +79,15 @@ export function FooterCurtain({ children }: FooterCurtainProps) {
                   scrollTrigger: {
                     trigger: footer,
                     start: "top 85%",
+                    refreshPriority: -2,
                     once: true,
                   },
                 },
               ),
             );
           }
+          ScrollTrigger.sort();
+          ScrollTrigger.refresh();
         });
       },
     );

@@ -31,11 +31,17 @@ export function ArticleToc({ items }: ArticleTocProps) {
           trigger: el,
           start: "top 35%",
           end: "bottom 35%",
+          refreshPriority: -1,
           onEnter: () => setActiveId(item.id),
           onEnterBack: () => setActiveId(item.id),
+          onToggle: (self) => {
+            if (self.isActive) setActiveId(item.id);
+          },
         });
         triggers.push(st);
       });
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
     });
 
     return () => {

@@ -36,10 +36,13 @@ export function WhyVvaPinned({ whyVva }: { whyVva: WhyVvaCopy }) {
         trigger: probe,
         start: "top bottom",
         end: "bottom top",
+        refreshPriority: -1,
         onUpdate: (self) => {
           probe.setAttribute("data-progress", self.progress.toFixed(3));
         },
       });
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
     });
 
     return () => {

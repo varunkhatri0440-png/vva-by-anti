@@ -101,7 +101,7 @@ export function BeforeAfterSlider({
     });
 
     if (!reduced) {
-      void ensureScrollTrigger().then(() => {
+      void ensureScrollTrigger().then((ScrollTrigger) => {
         if (cancelled || userControlled.current) return;
         const proxy = { p: 22 };
         scrubTween.current = gsap.to(proxy, {
@@ -111,7 +111,9 @@ export function BeforeAfterSlider({
             trigger: container,
             start: "top 90%",
             end: "center 52%",
+            refreshPriority: -1,
             scrub: 0.5,
+            invalidateOnRefresh: true,
           },
           onUpdate: () => {
             if (!userControlled.current) {
@@ -119,6 +121,8 @@ export function BeforeAfterSlider({
             }
           },
         });
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
       });
     }
 
